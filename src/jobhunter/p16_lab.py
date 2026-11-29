@@ -297,6 +297,7 @@ class OfflineRun:
         *,
         clock: Callable[[], float] = time.monotonic,
         diagnostic_only: bool = False,
+        rehearsal_cell: str | None = None,
     ):
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", run_id):
             raise ValueError("invalid run ID")
@@ -312,7 +313,14 @@ class OfflineRun:
         self.conditional_eligible: bool | None = None
         self.paused = False
         self.budget = freeze["budget"]
-        self.cells = tuple(protocol["cells"])
+        if rehearsal_cell is not None:
+            matches = [c for c in protocol["cells"] if c["cell_id"] == rehearsal_cell]
+            if not diagnostic_only or len(matches) != 1:
+                raise ValueError("invalid isolated rehearsal cell")
+            self.cells = tuple(matches)
+        else:
+            self.cells = tuple(protocol["cells"])
+        self.rehearsal_cell = rehearsal_cell
         self.models = {**protocol["model_roles"], "challenger": protocol["model_roles"]["M1"]}
         # Offline default only; actual challenger selection needs preflight evidence.
         path = checked_path(root, "data/local-acceptance/p16-evolution-e3")
@@ -334,6 +342,7 @@ class OfflineRun:
                     "real_dispatch_enabled": False,
                     "simulated_challenger": "M1",
                     "diagnostic_only": diagnostic_only,
+                    "rehearsal_cell": rehearsal_cell,
                     "execution_identity": self.execution,
                 }
             ),
@@ -604,7 +613,12 @@ class OfflineRun:
     def pause(self) -> None:
         """Only explicitly finished sessions may continue in another process."""
         self.require_open()
-        if self.session_start is not None or self.cell is not None or self.in_flight:
+        if (
+            self.rehearsal_cell is not None
+            or self.session_start is not None
+            or self.cell is not None
+            or self.in_flight
+        ):
             self.stop("unsafe_checkpoint")
         try:
             if execution_identity() != self.execution:
@@ -633,6 +647,7 @@ class OfflineRun:
                 rows[0]["event"] != "run_started"
                 or rows[0].get("manifest_sha256") != file_digest(path / "manifest.json")
                 or manifest["requirements_sha256"] != FREEZE_SHA
+                or manifest.get("rehearsal_cell") is not None
                 or manifest["cells"] != protocol["cells"]
                 or manifest["budget"] != freeze["budget"]
                 or manifest["run_id"] != run_id
@@ -650,6 +665,7 @@ class OfflineRun:
             r.cells = tuple(protocol["cells"])
             r.models = {**protocol["model_roles"], "challenger": protocol["model_roles"]["M1"]}
             r.diagnostic_only = manifest["diagnostic_only"]
+            r.rehearsal_cell = None
             r.preflight_results = {}
             r.skipped_cells = []
             r.conditional_eligible = None
@@ -786,6 +802,8 @@ class OfflineRun:
             "stopped": self.stopped,
             "active_seconds": self.active_elapsed,
             "simulated_cells_finished": self.next_index - len(self.skipped_cells),
+            "rehearsal_cell": self.rehearsal_cell,
+            "actual_experiment_cells_executed": 0,
             "skipped_cell_ids": self.skipped_cells,
             "preflight_results": self.preflight_results,
             "preflight_generation_reservations": self.preflight_gen,

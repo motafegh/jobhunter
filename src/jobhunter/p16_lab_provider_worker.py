@@ -1,4 +1,4 @@
-"""Fixed offline V30 provider rehearsal; never accepts a real source or transport.
+"""Offline provider rehearsal; accepts only pinned retained sources or fixed fixtures.
 
 The child uses trusted code with a Python audit hook, not an OS sandbox.
 """
@@ -23,6 +23,7 @@ import httpx
 
 from jobhunter.p16_lab import (
     ROOT,
+    SNAPSHOTS,
     LabStopped,
     OfflineGuard,
     OfflineRun,
@@ -31,6 +32,7 @@ from jobhunter.p16_lab import (
     digest,
     file_digest,
     inspect_journal,
+    load_requirements,
     read_events,
 )
 from jobhunter.p16_lab_qualification import (
@@ -67,12 +69,27 @@ SCENARIOS = frozenset(
 BASE = "http://127.0.0.1:18080/v1"
 
 
+def scenario_cell(root, scenario):
+    if not scenario.startswith("scheduled:"):
+        return None
+    _, protocol = load_requirements(root)
+    matches = [c for c in protocol["cells"] if c["cell_id"] == scenario.removeprefix("scheduled:")]
+    if len(matches) != 1:
+        raise ValueError("unknown scheduled rehearsal")
+    return matches[0]
+
+
 def _child(root: Path, run_id: str, scenario: str) -> dict:
-    if scenario not in SCENARIOS or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", run_id):
+    scheduled = scenario_cell(root, scenario)
+    if (scenario not in SCENARIOS and scheduled is None) or not re.fullmatch(
+        r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", run_id
+    ):
         raise ValueError("unsupported fixed scenario or run ID")
-    a2 = scenario.startswith("a2-")
-    a1 = scenario.startswith("a1-")
-    a0 = scenario in {"a0-retained", "a0-synthetic"}
+    a2 = scenario.startswith("a2-") or bool(scheduled and scheduled["architecture"] == "A2")
+    a1 = scenario.startswith("a1-") or bool(scheduled and scheduled["architecture"] == "A1")
+    a0 = scenario in {"a0-retained", "a0-synthetic"} or bool(
+        scheduled and scheduled["architecture"] == "A0"
+    )
     run_path = checked_path(root, f"data/local-acceptance/p16-evolution-e3/{run_id}")
     allowed_sqlite = (
         {
@@ -83,6 +100,18 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
         if a0
         else set()
     )
+    if scheduled:
+        _, protocol = load_requirements(root)
+        group = next(c["snapshot"] for c in protocol["cases"] if c["alias"] == scheduled["case"])
+        frozen_path = checked_path(root, SNAPSHOTS[group])
+        allowed_sqlite.add(frozen_path.as_uri() + "?mode=ro&immutable=1")
+        if a0:
+            allowed_sqlite.update(
+                {
+                    (run_path / f"{group}.copy.tmp").as_uri() + "?mode=ro&immutable=1",
+                    (run_path / f"{group}.sqlite3").as_uri() + "?mode=ro&immutable=1",
+                }
+            )
     denied = []
     blocked_import_probes = []
 
@@ -132,7 +161,12 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
     # Prevent SDK user-agent platform discovery from spawning a host subprocess.
     # Synthetic header metadata only; no change to semantic messages or schema.
     platform.platform = lambda *args, **kwargs: "offline-rehearsal"
-    run = OfflineRun(root, run_id, diagnostic_only=True)
+    run = OfflineRun(
+        root,
+        run_id,
+        diagnostic_only=True,
+        rehearsal_cell=scheduled["cell_id"] if scheduled else None,
+    )
     run.start_session()
     if a2:
         run.event("a2_rehearsal_scope", actual_experiment_cell=False)
@@ -145,12 +179,22 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
             actual_experiment_cell=False,
         )
     a0_input = None
-    if a0:
+    bound = None
+    replay = []
+    if scheduled:
+        from jobhunter.p16_lab_schedule import bind_rehearsal, prepare_a0, retained_replies
+
+        bound = bind_rehearsal(run, scheduled)
+        if a0:
+            a0_input = prepare_a0(run, bound)
+        if a0 or a1:
+            replay = retained_replies(run, bound)
+    elif a0:
         from jobhunter.p16_lab_a0 import prepare_retained_d1, prepare_synthetic
 
         a0_input = prepare_retained_d1(run) if scenario == "a0-retained" else prepare_synthetic(run)
     run.start_cell(run.cells[0]["cell_id"])
-    model = run.models["M0"]
+    model = run.models[run.cell["model_role"]]
     attempts = {"v15": 0, "v16": 0}
     reply_index = 0
     original15 = rt20.validate_v15_candidate_structured
@@ -190,11 +234,14 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
             user = json.loads(json.loads(req.content)["messages"][1]["content"])
             primary = user["primary_handles"]
             evidence = next(
-                u
-                for u in user["units"]
-                if u["handle"] in primary
-                and u["kind"].startswith("description")
-                and not u.get("structure", {}).get("in_html_heading")
+                (
+                    u
+                    for u in user["units"]
+                    if u["handle"] in primary
+                    and u["kind"].startswith("description")
+                    and not u.get("structure", {}).get("in_html_heading")
+                ),
+                user["units"][0],
             )
             content = json.dumps(
                 {
@@ -238,13 +285,25 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
                 content = json.dumps(payload)
             if scenario == "a2-malformed" or (scenario == "a2-second-fails" and reply_index == 2):
                 content = "not valid JSON"
-        if a1:
+        if a1 and not scheduled:
             from jobhunter.p16_lab_a1 import synthetic_reply
 
             reply = synthetic_reply(motivation=scenario == "a1-motivation")
             if scenario == "a1-missing-duty":
                 reply["responsibilities"] = []
             content = json.dumps(reply)
+        if scheduled and replay:
+            if reply_index >= len(replay):
+                run.event("scheduled_replay_exhausted")
+                content = "not valid JSON"
+            else:
+                content = replay[reply_index]
+                run.event(
+                    "scheduled_retained_reply_supplied",
+                    index=reply_index,
+                    sha256=digest(content.encode()),
+                )
+            reply_index += 1
         if scenario == "a0-retained":
             replies = a0_input[3]
             if reply_index >= len(replies):
@@ -266,13 +325,13 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
                     }
                 ],
                 "usage": None
-                if scenario == "a0-retained"
+                if scenario == "a0-retained" or scheduled
                 else {"prompt_tokens": 10, "completion_tokens": 10},
             },
         )
 
     expected = pinned_artifacts(root)
-    identity = expected["M0"]
+    identity = expected["M1" if run.cell["model_role"] == "challenger" else run.cell["model_role"]]
 
     # These are explicitly synthetic fixtures, not measured tokenizer, rights or
     # runtime evidence. The request digest is computed at the HTTP seam.
@@ -377,8 +436,8 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
             a2_result = execute_a2(
                 run,
                 g,
-                synthetic_case(),
-                language="L2",
+                bound if scheduled else synthetic_case(),
+                language=scheduled["language"] if scheduled else "L2",
                 binding=binding(),
                 expected=identity,
                 measure=measure,
@@ -388,7 +447,11 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
         elif a1:
             from jobhunter.p16_lab_a1 import execute_a1, synthetic_input
 
-            a1_result = execute_a1(run, g, *synthetic_input(motivation=scenario == "a1-motivation"))
+            a1_result = (
+                execute_a1(run, g, bound.source, bound.projection)
+                if scheduled
+                else execute_a1(run, g, *synthetic_input(motivation=scenario == "a1-motivation"))
+            )
         elif a0:
             from jobhunter.p16_lab_a0 import analyze_fresh
 
@@ -442,7 +505,9 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
             else:
                 history_preserved = None
         frozen_preserved = (
-            file_digest(run.path / "nov23.sqlite3") == run.snapshot_hashes["nov23"]
+            file_digest(run.path / f"{bound.snapshot_group}.sqlite3") == bound.snapshot_sha256
+            if scheduled
+            else file_digest(run.path / "nov23.sqlite3") == run.snapshot_hashes["nov23"]
             if scenario == "a0-retained"
             else None
         )
@@ -471,15 +536,43 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
                 run.stop("a0_storage_or_replay_unverified")
             a0_result = None
             error = "A0StorageOrReplayUnverified"
+    if scheduled:
+        from jobhunter.p16_lab import canonical, publish_new
+
+        result = {
+            "cell_id": scheduled["cell_id"],
+            "binding_sha256": file_digest(run.path / "scheduled-binding.json"),
+            "architecture": scheduled["architecture"],
+            "language": scheduled["language"],
+            "actual_experiment_cell": False,
+            "authority": "candidate_only",
+            "fixture_kind": "retained_m0_response_replay" if replay else "authored_mock",
+            "error_type": error,
+            "generation_reservations": run.gen,
+            "control_reservations": run.control,
+            "stopped": run.stopped,
+            "a0_result": a0_result,
+            "a0_storage": a0_storage,
+            "a1_result": a1_result,
+            "a2_result": a2_result,
+        }
+        data = canonical(result)
+        publish_new(run.path / "scheduled-result.json", data)
+        run.event(
+            "scheduled_result_published", result_sha256=digest(data), cell_id=scheduled["cell_id"]
+        )
     report = run.seal()
     return {
         "scenario": scenario,
+        "scheduled_cell": scheduled["cell_id"] if scheduled else None,
         "a0_result": a0_result,
         "a1_result": a1_result,
         "a2_result": a2_result,
         "a0_storage": a0_storage,
         "synthetic_only": True,
-        "fixture_kind": "retained_response_replay" if scenario == "a0-retained" else "synthetic",
+        "fixture_kind": ("retained_m0_response_replay" if replay else "authored_mock")
+        if scheduled
+        else ("retained_response_replay" if scenario == "a0-retained" else "synthetic"),
         "error_type": error,
         "validation_calls": attempts,
         "denied_operations": len(denied),
@@ -496,8 +589,9 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
 
 def rehearse_provider(root: Path, run_id: str, scenario: str, timeout: float = 20) -> dict:
     """Run the fixed child with a parent deadline; never retry an uncertain child."""
+    scheduled = scenario_cell(root, scenario)
     if (
-        scenario not in SCENARIOS
+        (scenario not in SCENARIOS and scheduled is None)
         or not 0 < timeout <= 240
         or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", run_id)
     ):
@@ -555,7 +649,9 @@ def rehearse_provider(root: Path, run_id: str, scenario: str, timeout: float = 2
                 )
             ):
                 status = "child_receipt_unverified"
-    if status == "child_completed" and scenario.startswith("a1-"):
+    if status == "child_completed" and (
+        scenario.startswith("a1-") or scheduled and scheduled["architecture"] == "A1"
+    ):
         candidate = path / "a1-candidate.json"
         summary = report.get("a1_result")
         events = [r for r in read_events(journal) if r["event"] == "a1_candidate_published"]
@@ -572,7 +668,9 @@ def rehearse_provider(root: Path, run_id: str, scenario: str, timeout: float = 2
             or any(events[0].get(k) != v for k, v in summary.items())
         ):
             status = "child_receipt_unverified"
-    if status == "child_completed" and scenario.startswith("a2-"):
+    if status == "child_completed" and (
+        scenario.startswith("a2-") or scheduled and scheduled["architecture"] == "A2"
+    ):
         from jobhunter.p16_lab_a2_execution import verify_manifest
 
         summary = report.get("a2_result")
@@ -585,6 +683,11 @@ def rehearse_provider(root: Path, run_id: str, scenario: str, timeout: float = 2
             or report["stopped"] != summary["failed"]
             or not verify_manifest(path, summary, rows)
         ):
+            status = "child_receipt_unverified"
+    if status == "child_completed" and scheduled:
+        from jobhunter.p16_lab_schedule import verify_scheduled_result
+
+        if not verify_scheduled_result(root, path, scheduled, report, read_events(journal)):
             status = "child_receipt_unverified"
     return {
         "status": status,
@@ -601,7 +704,9 @@ def main() -> int:
     if len(sys.argv) == 5 and sys.argv[1] == "--child":
         print(json.dumps(_child(Path(sys.argv[2]), sys.argv[3], sys.argv[4])))
         return 0
-    if len(sys.argv) != 3 or sys.argv[2] not in SCENARIOS:
+    if len(sys.argv) != 3 or (
+        sys.argv[2] not in SCENARIOS and not sys.argv[2].startswith("scheduled:")
+    ):
         return 2
     print(json.dumps(rehearse_provider(ROOT, sys.argv[1], sys.argv[2]), indent=2))
     return 0

@@ -207,7 +207,7 @@ def analyze_fresh(run: OfflineRun, database: Path, source_job_id: str, projectio
         analysis_store=store,
         diagnostic_store=AnalysisFailureDiagnosticStore(database),
         provider=provider,
-        model=run.models["M0"],
+        model=run.models[run.cell["model_role"]],
         max_tokens=8192,
     )
     result = service.analyze_english_job(source_job_id)

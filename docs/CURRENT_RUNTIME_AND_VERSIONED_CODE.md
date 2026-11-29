@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-11-29 E3.1b increment 8:** [Frozen schedule adapter integration](working-memory/2026-11-29_P16_EVOLUTION_E3_1B_SEMANTIC_INCREMENT8.md) verified (7 new tests, 360 focused; 47/47 isolated scheduled rehearsals, 70 generation/47 control mock reservations, D3 A1 retained replay pending candidate). Remaining E3.1 gates and actual qualification next. No actual model calls, ordered experiment, semantic-quality or production change.
+
 **2026-11-28 E3.1b increment 7:** [A2 run-local aggregation and bounded targeted recovery](working-memory/2026-11-28_P16_EVOLUTION_E3_1B_SEMANTIC_INCREMENT7.md) verified (13 new tests, 353 focused; nine fixed mock scenarios, 16 generation/eight control reservations). Exact duplicate lineage, dependency holds, preserving successor selection and blocked repair receipts; general schedule integration next. Synthetic fit and structural controls only; no actual model calls, semantic-quality or production change.
 
 **2026-11-28 E3.1b increment 6:** [A2 context planning and guarded offline execution](working-memory/2026-11-28_P16_EVOLUTION_E3_1B_SEMANTIC_INCREMENT6.md) verified (20 new tests, 340 focused; five fixed mock scenarios, six generation/four control reservations; durable raw/candidate lineage). Cross-request reconciliation, recovery and schedule integration next. Synthetic fit only; no actual model calls or production change.
