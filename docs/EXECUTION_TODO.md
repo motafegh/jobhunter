@@ -1,5 +1,7 @@
 # JobHunter Execution TODO
 
+**2026-11-29 E3.1 readiness:** [Runtime readiness audit and rights-preflight correction](working-memory/2026-11-29_P16_EVOLUTION_E3_1_RUNTIME_READINESS_AUDIT.md) verified (5 new tests, 365 focused; zero-call rights-blocked synthetic admission and restored preflight accounting, local resource snapshot, partial exact public model provenance). Parent-owned guarded dispatch broker and accounted tokenizer/template route next. Actual rights/runtime, source/reference/scorer and live execution remain gated; no actual calls or production change.
+
 **2026-11-29 E3.1b increment 8:** [Frozen schedule adapter integration](working-memory/2026-11-29_P16_EVOLUTION_E3_1B_SEMANTIC_INCREMENT8.md) verified (7 new tests, 360 focused; 47/47 isolated scheduled rehearsals, 70 generation/47 control mock reservations, D3 A1 retained replay pending candidate). Remaining E3.1 gates and actual qualification next. No actual model calls, ordered experiment, semantic-quality or production change.
 
 **2026-11-28 E3.1b increment 7:** [A2 run-local aggregation and bounded targeted recovery](working-memory/2026-11-28_P16_EVOLUTION_E3_1B_SEMANTIC_INCREMENT7.md) verified (13 new tests, 353 focused; nine fixed mock scenarios, 16 generation/eight control reservations). Exact duplicate lineage, dependency holds, preserving successor selection and blocked repair receipts; general schedule integration next. Synthetic fit and structural controls only; no actual model calls, semantic-quality or production change.

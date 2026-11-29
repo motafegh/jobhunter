@@ -606,7 +606,7 @@ def test_full_budget_with_preflight_and_checkpoints(root):
         r.finish_preflight(
             outcome="blocked" if role == "M1" else "qualified",
             idle_confirmed=True,
-            blocker="rights" if role == "M1" else None,
+            blocker="technical" if role == "M1" else None,
         )
     for i, cell in enumerate(r.cells):
         if i and i % 12 == 0:

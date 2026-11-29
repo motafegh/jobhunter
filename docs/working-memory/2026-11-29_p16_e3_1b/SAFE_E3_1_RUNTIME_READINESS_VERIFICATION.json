@@ -1,0 +1,151 @@
+{
+  "actual_experiment_cells_executed": 0,
+  "checklist": {
+    "E3.1_closed": false,
+    "done": 26,
+    "next": "parent-owned offline dispatch broker and watchdog at actual adapter seam; accounted tokenizer/template route and rights/reference/scorer gates",
+    "total": 45
+  },
+  "design_inputs_matched": 11,
+  "execution_identity": {
+    "contract": "p16-offline-execution-identity-v1",
+    "packages": {
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "instructor": "1.15.4",
+      "jsonschema": "4.26.0",
+      "openai": "2.53.0",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "tenacity": "9.1.4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "source_files": 230,
+    "source_tree_sha256": "da8f1823d25fc08b14e47fd0c3ba3e8c4ca6a570a4761d7403de25224b83c229"
+  },
+  "file_sha256": {
+    "src/jobhunter/p16_lab.py": "d792640749467313ccc668b64c59375d7df92ec39a365ac4e693965376bf6ec3",
+    "tests/test_p16_lab.py": "68fd79d4b298f57698c1c74c0d5874470bf484466df4e6e34f9b878e8b14cb00",
+    "tests/test_p16_lab_preflight_rights.py": "2787dd4ac896b913248be6e1b9e25d859cb9bbe0c51f693ebcf9d569761dc4b2"
+  },
+  "governing_documents_matched": 6,
+  "limitations": [
+    "Synthetic admission only, not actual model rights decision",
+    "No actual runtime, exact template/tokenizer, ownership, resource peak or cancellation qualification",
+    "M1 primary lineage and M2 historical exact pointer unresolved; no final rights receipt",
+    "Both challengers blocked requires amendment; unchanged original denominator",
+    "Source-only reference/scorer and executable seals remain open"
+  ],
+  "local_observation": {
+    "actual_runtime_qualified": false,
+    "app_build_last_recorded": "2",
+    "app_version_last_recorded": "0.4.28",
+    "date": "2026-11-29",
+    "gpu": {
+      "free_mib": 6879,
+      "name": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "temperature_c": 46.4,
+      "total_mib": 8192
+    },
+    "lms_cli_present": true,
+    "previous_backend_directory_present": "llama.cpp-win-x86_64-nvidia-cuda12-avx2-2.83.0",
+    "swap_growth_mib": null,
+    "thermal_or_oom": null,
+    "venv_sdk_availability": {
+      "gguf": false,
+      "jinja2": true,
+      "llama_cpp": false,
+      "lmstudio": false,
+      "tokenizers": false,
+      "transformers": false
+    },
+    "windows_available_gib": null,
+    "wsl_kib": {
+      "MemAvailable": 51409024,
+      "SwapFree": 16777216,
+      "SwapTotal": 16777216
+    }
+  },
+  "model_provenance": {
+    "M0": {
+      "current_bytes": 5101713792,
+      "current_size_match": true,
+      "declared_quant_repo_license": "Apache-2.0",
+      "frozen_sha256": "e8cd1a4c5162dfa355c567b4099206793793b5548951f077f376a0076dc0a058",
+      "key": "gemma-4-e4b-it-ud",
+      "last_full_rehash": "2026-11-27",
+      "later_revision_sha256": "e79f310ba64fa6cc0ba62c1b52c0d80fe348756b0331d6621ec7350c1477a056",
+      "local_rehash_this_increment": false,
+      "public_pointer_match": true,
+      "public_pointer_sha256": "e8cd1a4c5162dfa355c567b4099206793793b5548951f077f376a0076dc0a058",
+      "public_revision": "f7773d3f56d417e6bc784c1631bf5c18badbab7a",
+      "public_source": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/f7773d3f56d417e6bc784c1631bf5c18badbab7a/gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+      "rights_qualified": false
+    },
+    "M1": {
+      "current_bytes": 6202021408,
+      "current_size_match": true,
+      "frozen_sha256": "db6b5e7b5d25525da87f4a3899555215693e8cf4ab1be9fff90ea5dee4ba957d",
+      "key": "mimo-v2.6-distill-qwen-9b",
+      "last_full_rehash": "2026-11-27",
+      "local_rehash_this_increment": false,
+      "primary_revision_verified": false,
+      "public_pointer_match": true,
+      "public_pointer_sha256": "db6b5e7b5d25525da87f4a3899555215693e8cf4ab1be9fff90ea5dee4ba957d",
+      "public_source": "https://huggingface.co/ldov/MiMo-V2.6-Distill-Qwen-9B-GGUF/blob/main/MiMo-V2.6-Distill-Qwen-9B-Q4_K_L.gguf",
+      "rights_qualified": false,
+      "source_kind": "mirror"
+    },
+    "M2": {
+      "current_bytes": 3427873920,
+      "current_size_match": true,
+      "frozen_sha256": "95182e70dd6694a797a3d832547e0dd1e19be3f45f03ecdcee0283276b660028",
+      "historical_pointer_verified": false,
+      "history_source": "https://huggingface.co/lmstudio-community/gemma-4-E2B-it-GGUF/commits/main/gemma-4-E2B-it-Q4_K_M.gguf",
+      "key": "gemma-4-e2b-it",
+      "last_full_rehash": "2026-11-27",
+      "local_rehash_this_increment": false,
+      "public_pointer_match": false,
+      "public_pointer_sha256": "71e6e8cb64a76da1a734fb8f6ba389d2784950d9902f5e87244fca0a15190c94",
+      "public_source": "https://huggingface.co/lmstudio-community/gemma-4-E2B-it-GGUF/blob/main/gemma-4-E2B-it-Q4_K_M.gguf",
+      "rights_qualified": false
+    }
+  },
+  "previous_ci": {
+    "conclusion": "success",
+    "id": 46271161838
+  },
+  "protected_state": {
+    "command": ".venv/bin/python data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/verify_reconciliation_2026_11_24.py",
+    "output": [
+      "BASELINE_MATCH corpus/manifest.json",
+      "BASELINE_MATCH data/jobhunter.sqlite3",
+      "PRIVATE_FROZEN_RECEIPT_MATCH",
+      "INTEGRITY_AND_FK_OK data/jobhunter.sqlite3",
+      "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/data/current-cohort.sqlite3",
+      "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/v9-new-pending-clone.sqlite3",
+      "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-v31-prompt-probe/isolated-probe.sqlite3",
+      "MILESTONE_LINK_PRESENT AGENTS.md",
+      "MILESTONE_LINK_PRESENT README.md",
+      "MILESTONE_LINK_PRESENT docs/WORKING_MEMORY.md",
+      "MILESTONE_LINK_PRESENT docs/EXECUTION_TODO.md",
+      "MILESTONE_LINK_PRESENT docs/ROADMAP.md",
+      "MILESTONE_LINK_PRESENT docs/IMPLEMENTATION_PLAN.md",
+      "MILESTONE_LINK_PRESENT docs/CURRENT_STATE_RECONCILIATION_2026-10-10.md",
+      "MILESTONE_LINK_PRESENT docs/P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md",
+      "MILESTONE_LINK_PRESENT docs/working-memory/2026-11-13_JOBHUNTER_RESEARCH_PROMOTION_AND_MANUAL_REVIEW_INDEX.md",
+      "CHECK_COMPLETE"
+    ]
+  },
+  "real_generation_or_control_calls": 0,
+  "requirements_sha256": "e687bac59e54ed4e137e67a0944325aaecc56149e17c5da8612ef18b0fee8df4",
+  "revision": "f85de74327f7d0fd5153ab7b7c97e22cbace5093",
+  "ruff": "passed",
+  "tests": {
+    "additional": 5,
+    "command": ".venv/bin/pytest -q -W error tests/test_p16_lab.py tests/test_p16_lab_preflight_rights.py tests/test_p16_lab_qualification.py tests/test_p16_lab_semantics.py tests/test_p16_lab_a1_repairs.py tests/test_p16_lab_a1_combined.py tests/test_p16_lab_a2_context.py tests/test_p16_lab_a2_semantic.py tests/test_p16_lab_a2_execution.py tests/test_p16_lab_a2_aggregate.py tests/test_p16_lab_schedule.py tests/test_analysis_current.py tests/test_analysis_v30_currentness.py tests/test_analysis_v16_candidate.py tests/test_analysis_v20_candidate.py tests/test_analysis_item_review.py tests/test_capability_v9_boundary.py tests/test_source_bound_translation_budget_b5.py tests/test_inspect_p16_architecture.py tests/test_analysis_v23_persistence.py tests/test_analysis_v30_prior_experience.py tests/test_source_span_identity.py",
+    "elapsed_seconds": 53.95,
+    "focused_passed": 365,
+    "lab_qualification_semantic_context_execution_aggregate_schedule_rights_total": 268
+  }
+}

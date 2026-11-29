@@ -485,10 +485,12 @@ class OfflineRun:
         self.cell_gen = self.cell_control = self.cell_success = 0
         self.context_reserved = self.output_reserved = 0
 
-    def start_preflight(self, role: str) -> None:
+    def start_preflight(self, role: str, *, rights_blocked: bool = False) -> None:
+        """Synthetic admission only; a known rights blocker cannot dispatch at all."""
         self.check_time()
         if (
             self.diagnostic_only
+            or type(rights_blocked) is not bool
             or self.cell is not None
             or self.next_index
             or role in self.preflight_results
@@ -505,8 +507,15 @@ class OfflineRun:
         )
         if role != expected:
             self.stop("invalid_preflight_order")
-        self._begin_unit({"cell_id": "preflight-" + role, "model_role": role, "phase": "preflight"})
-        self.event("preflight_started", role=role)
+        self._begin_unit(
+            {
+                "cell_id": "preflight-" + role,
+                "model_role": role,
+                "phase": "preflight",
+                "rights_blocked": rights_blocked,
+            }
+        )
+        self.event("preflight_started", role=role, rights_blocked=rights_blocked)
 
     def finish_preflight(
         self, *, outcome: str, idle_confirmed: bool, blocker: str | None = None
@@ -515,6 +524,12 @@ class OfflineRun:
         if not self.is_preflight or self.in_flight or idle_confirmed is not True:
             self.stop("preflight_idle_or_state")
         role = self.cell["model_role"]
+        rights_blocked = self.cell["rights_blocked"]
+        if rights_blocked:
+            if outcome != "blocked" or blocker != "rights" or self.cell_gen or self.cell_control:
+                self.stop("invalid_rights_disposition")
+        elif blocker == "rights":
+            self.stop("rights_blocker_requires_prior_admission")
         if outcome == "qualified":
             if self.cell_gen != 2 or self.cell_success != 2 or blocker is not None:
                 self.stop("preflight_probes_required")
@@ -674,6 +689,10 @@ class OfflineRun:
             r.active_elapsed = 0.0
             active_session = False
             active_unit = None
+            unit_counts = {"generation": 0, "control": 0}
+            unit_success = 0
+            unit_rights_blocked = False
+            pending_reservation = None
             for row in rows[1:]:
                 event = row["event"]
                 if event == "session_started":
@@ -684,6 +703,27 @@ class OfflineRun:
                     if not active_session or active_unit is not None:
                         raise ValueError("invalid unit start")
                     active_unit = (event, row.get("cell_id", row.get("role")))
+                    unit_counts = {"generation": 0, "control": 0}
+                    unit_success = 0
+                    unit_rights_blocked = False
+                    if event == "preflight_started":
+                        expected_role = (
+                            "M0"
+                            if not r.preflight_results
+                            else "M1"
+                            if r.preflight_results == {"M0": "qualified"}
+                            else "M2"
+                            if r.preflight_results == {"M0": "qualified", "M1": "blocked"}
+                            else None
+                        )
+                        if (
+                            r.diagnostic_only
+                            or r.next_index
+                            or row["role"] != expected_role
+                            or type(row.get("rights_blocked")) is not bool
+                        ):
+                            raise ValueError("invalid preflight admission")
+                        unit_rights_blocked = row["rights_blocked"]
                 elif event == "reserved":
                     if active_unit is None:
                         raise ValueError("reservation outside unit")
@@ -691,8 +731,21 @@ class OfflineRun:
                     expected = (
                         "preflight" if active_unit[0] == "preflight_started" else "diagnostic"
                     )
-                    if phase != expected or kind not in {"generation", "control"}:
+                    if (
+                        phase != expected
+                        or kind not in {"generation", "control"}
+                        or unit_rights_blocked
+                        or pending_reservation is not None
+                        or row["cell_id"]
+                        != (
+                            "preflight-" + active_unit[1]
+                            if phase == "preflight"
+                            else active_unit[1]
+                        )
+                    ):
                         raise ValueError("invalid reservation")
+                    pending_reservation = (row["seq"], kind)
+                    unit_counts[kind] += 1
                     if kind == "generation":
                         r.gen += 1
                         if phase == "preflight":
@@ -705,11 +758,52 @@ class OfflineRun:
                             r.preflight_control += 1
                         else:
                             r.diagnostic_control += 1
+                elif event == "result":
+                    if pending_reservation is None or pending_reservation[0] != row["reservation"]:
+                        raise ValueError("invalid reservation outcome")
+                    if (
+                        pending_reservation[1] == "generation"
+                        and row.get("mock_dispatched") is True
+                        and row.get("error") is None
+                        and type(row.get("status")) is int
+                        and 200 <= row["status"] < 300
+                    ):
+                        unit_success += 1
+                    pending_reservation = None
                 elif event == "preflight_finished":
                     role = row["role"]
                     if active_unit != ("preflight_started", role) or role in r.preflight_results:
                         raise ValueError("invalid preflight finish")
-                    r.preflight_results[role] = row["outcome"]
+                    outcome, blocker = row["outcome"], row["blocker"]
+                    if (
+                        pending_reservation is not None
+                        or any(row[k] != v for k, v in unit_counts.items())
+                        or unit_counts["generation"] > r.budget["preflight_posts_per_model"]
+                        or unit_counts["control"]
+                        > r.budget["control_cap_per_cell_or_preflight_model"]
+                        or not (
+                            (
+                                outcome == "qualified"
+                                and blocker is None
+                                and not unit_rights_blocked
+                                and unit_counts["generation"] == unit_success == 2
+                            )
+                            or (
+                                outcome == "blocked"
+                                and role == "M1"
+                                and (
+                                    (
+                                        blocker == "rights"
+                                        and unit_rights_blocked
+                                        and not any(unit_counts.values())
+                                    )
+                                    or (blocker == "technical" and not unit_rights_blocked)
+                                )
+                            )
+                        )
+                    ):
+                        raise ValueError("invalid preflight disposition")
+                    r.preflight_results[role] = outcome
                     active_unit = None
                 elif event in {"cell_finished", "cell_skipped"}:
                     cell_id = row["cell_id"]
@@ -856,6 +950,8 @@ class OfflineGuard(httpx.BaseTransport):
         r.check_time()
         if r.cell is None or r.in_flight:
             r.stop("no_cell_or_concurrent_dispatch")
+        if r.is_preflight and r.cell["rights_blocked"]:
+            r.stop("preflight_rights_dispatch_forbidden")
         url = request.url
         route = (request.method, url.path)
         if (
