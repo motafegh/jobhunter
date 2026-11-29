@@ -143,6 +143,93 @@ def observe_local_resources() -> dict:
     }
 
 
+@dataclass(frozen=True, slots=True)
+class LocalSafetyBaseline:
+    """One WSL boot's counters; never treat a reset as safety evidence."""
+
+    boot_id: str
+    swap_used_kib: int
+    oom_kills: int
+
+
+def _oom_kills(text: str) -> int:
+    rows = [line.split() for line in text.splitlines() if line.split()[:1] == ["oom_kill"]]
+    if len(rows) != 1 or len(rows[0]) != 2:
+        raise ValueError("OOM counter unavailable")
+    count = int(rows[0][1])
+    if count < 0:
+        raise ValueError("invalid OOM counter")
+    return count
+
+
+def local_safety_baseline() -> LocalSafetyBaseline:
+    mem = _meminfo(Path("/proc/meminfo").read_text())
+    boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    if not boot_id:
+        raise ValueError("boot identity unavailable")
+    return LocalSafetyBaseline(
+        boot_id, mem["SwapTotal"] - mem["SwapFree"], _oom_kills(Path("/proc/vmstat").read_text())
+    )
+
+
+def _thermal_flags(text: str) -> bool:
+    rows = text.strip().splitlines()
+    if len(rows) != 1:
+        raise ValueError("single designated GPU required")
+    flags = [v.strip() for v in rows[0].split(",")]
+    if len(flags) != 2 or any(v not in {"Active", "Not Active"} for v in flags):
+        raise ValueError("thermal flags unavailable")
+    return "Active" in flags
+
+
+def sample_local_safety(baseline: LocalSafetyBaseline) -> dict:
+    """Actual GPU throttle and WSL OOM/swap observations, no model calls.
+
+    The caller must supply a run-start baseline. Windows host health remains
+    independent; this cannot authorize live dispatch.
+    """
+    start = time.monotonic()
+    result = {
+        "gpu_thermal_throttling": None,
+        "wsl_oom_kill_delta": None,
+        "wsl_swap_growth_mib": None,
+        "windows_available_gib": None,
+        "windows_oom_or_thermal": None,
+        "qualified": False,
+    }
+    errors = []
+    try:
+        raw = subprocess.check_output(
+            [
+                "nvidia-smi",
+                "--query-gpu=clocks_event_reasons.hw_thermal_slowdown,clocks_event_reasons.sw_thermal_slowdown",
+                "--format=csv,noheader,nounits",
+            ],
+            text=True,
+            timeout=1,
+        )
+        result["gpu_thermal_throttling"] = _thermal_flags(raw)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        errors.append("gpu_thermal_unavailable")
+    try:
+        current = local_safety_baseline()
+        if current.boot_id != baseline.boot_id or current.oom_kills < baseline.oom_kills:
+            raise ValueError("counter identity changed")
+        result["wsl_oom_kill_delta"] = current.oom_kills - baseline.oom_kills
+        result["wsl_swap_growth_mib"] = (
+            max(0, current.swap_used_kib - baseline.swap_used_kib) / 1024
+        )
+    except (OSError, ValueError):
+        errors.append("wsl_counter_unverified")
+    duration = time.monotonic() - start
+    if duration > 1:
+        errors.append("sample_deadline_exceeded")
+    result["duration_seconds"] = duration
+    result["local_observation_complete"] = not errors
+    result["errors"] = errors + ["windows_host_unverified"]
+    return result
+
+
 def _sha(value: object) -> bool:
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 

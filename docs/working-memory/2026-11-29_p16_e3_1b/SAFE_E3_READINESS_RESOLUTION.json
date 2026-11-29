@@ -1,0 +1,208 @@
+{
+  "E3_1_closed": false,
+  "actual_experiment_cells": 0,
+  "base": "cc025794461ab89eede9992e4c822a3f31344d59",
+  "execution_identity": {
+    "contract": "p16-offline-execution-identity-v1",
+    "packages": {
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "instructor": "1.15.4",
+      "jsonschema": "4.26.0",
+      "openai": "2.53.0",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "tenacity": "9.1.4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "source_files": 230,
+    "source_tree_sha256": "4d0a2dad459c526892e779eb624f68046bfd05044c311fa08c3ceb9bbf072ccd"
+  },
+  "fallback_M2": "conditional only; historical pointers 6ca8e92 and 4bb7d5e do not match; review before fallback",
+  "frozen_requirements_unchanged": true,
+  "license_file_retrieval": {
+    "base0": {
+      "error": "HTTPError",
+      "text_matches": false
+    },
+    "base1": {
+      "error": "HTTPError",
+      "text_matches": false
+    },
+    "baseQ": {
+      "bytes": 11544,
+      "declared_license": "apache-2.0",
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "text_matches": true,
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/raw/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE"
+    }
+  },
+  "local_rehash": {
+    "M0": {
+      "bytes": 5101713792,
+      "sha256": "e8cd1a4c5162dfa355c567b4099206793793b5548951f077f376a0076dc0a058",
+      "verified": true
+    },
+    "M1": {
+      "bytes": 6202021408,
+      "sha256": "db6b5e7b5d25525da87f4a3899555215693e8cf4ab1be9fff90ea5dee4ba957d",
+      "verified": true
+    }
+  },
+  "local_safety_samples": [
+    {
+      "duration_seconds": 0.10042119100035052,
+      "errors": [
+        "windows_host_unverified"
+      ],
+      "gpu_thermal_throttling": false,
+      "local_observation_complete": true,
+      "qualified": false,
+      "windows_available_gib": null,
+      "windows_oom_or_thermal": null,
+      "wsl_oom_kill_delta": 0,
+      "wsl_swap_growth_mib": 0.0
+    },
+    {
+      "duration_seconds": 0.11623974399844883,
+      "errors": [
+        "windows_host_unverified"
+      ],
+      "gpu_thermal_throttling": false,
+      "local_observation_complete": true,
+      "qualified": false,
+      "windows_available_gib": null,
+      "windows_oom_or_thermal": null,
+      "wsl_oom_kill_delta": 0,
+      "wsl_swap_growth_mib": 0.0
+    },
+    {
+      "duration_seconds": 0.10420775999955367,
+      "errors": [
+        "windows_host_unverified"
+      ],
+      "gpu_thermal_throttling": false,
+      "local_observation_complete": true,
+      "qualified": false,
+      "windows_available_gib": null,
+      "windows_oom_or_thermal": null,
+      "wsl_oom_kill_delta": 0,
+      "wsl_swap_growth_mib": 0.0
+    }
+  ],
+  "previous_ci": {
+    "conclusion": "success",
+    "id": 46288749346
+  },
+  "protected_state": [
+    "BASELINE_MATCH corpus/manifest.json",
+    "BASELINE_MATCH data/jobhunter.sqlite3",
+    "PRIVATE_FROZEN_RECEIPT_MATCH",
+    "INTEGRITY_AND_FK_OK data/jobhunter.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/data/current-cohort.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/v9-new-pending-clone.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-v31-prompt-probe/isolated-probe.sqlite3",
+    "MILESTONE_LINK_PRESENT AGENTS.md",
+    "MILESTONE_LINK_PRESENT README.md",
+    "MILESTONE_LINK_PRESENT docs/WORKING_MEMORY.md",
+    "MILESTONE_LINK_PRESENT docs/EXECUTION_TODO.md",
+    "MILESTONE_LINK_PRESENT docs/ROADMAP.md",
+    "MILESTONE_LINK_PRESENT docs/IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/CURRENT_STATE_RECONCILIATION_2026-10-10.md",
+    "MILESTONE_LINK_PRESENT docs/P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/working-memory/2026-11-13_JOBHUNTER_RESEARCH_PROMOTION_AND_MANUAL_REVIEW_INDEX.md",
+    "CHECK_COMPLETE"
+  ],
+  "public_metadata": {
+    "M0": {
+      "card": {
+        "base_model": "google/gemma-4-E4B-it",
+        "base_model_relation": null,
+        "license": "apache-2.0"
+      },
+      "file": {
+        "lfs": {
+          "oid": "e8cd1a4c5162dfa355c567b4099206793793b5548951f077f376a0076dc0a058",
+          "pointerSize": 135,
+          "size": 5101713792
+        },
+        "oid": "f3e350a6dfb0add91aea6d6b8df614996096309e",
+        "path": "gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+        "size": 5101713792,
+        "type": "file",
+        "xetHash": "2f8eb788d110de5ec889d3b54a223414de0848ed99de1b884e01de67fb3877ec"
+      },
+      "repo": "unsloth/gemma-4-E4B-it-GGUF",
+      "sha": "f7773d3f56d417e6bc784c1631bf5c18badbab7a"
+    },
+    "M1": {
+      "card": {
+        "base_model": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+        "base_model_relation": "quantized",
+        "license": null
+      },
+      "file": {
+        "lfs": {
+          "oid": "db6b5e7b5d25525da87f4a3899555215693e8cf4ab1be9fff90ea5dee4ba957d",
+          "pointerSize": 135,
+          "size": 6202021408
+        },
+        "oid": "cc118e098d48cc01a08ceb9b94553e6cd343f15f",
+        "path": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_L.gguf",
+        "size": 6202021408,
+        "type": "file",
+        "xetHash": "63f7d206985d79861a90b1702feb6e33a170aeb9215c470fa7039c4b45b0ae10"
+      },
+      "repo": "bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF",
+      "sha": "4371da10c84fb26da3592d4cf312d24aa82b7b65"
+    },
+    "base0": {
+      "card": {
+        "base_model": [
+          "google/gemma-4-E4B"
+        ],
+        "base_model_relation": null,
+        "license": "apache-2.0"
+      },
+      "repo": "google/gemma-4-E4B-it",
+      "sha": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+    },
+    "base1": {
+      "card": {
+        "base_model": "Qwen/Qwen3.5-9B",
+        "base_model_relation": "finetune",
+        "license": "mit"
+      },
+      "repo": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+      "sha": "4ebd5043501b335f24e4968767f3995ab43e60a4"
+    },
+    "baseQ": {
+      "card": {
+        "base_model": [
+          "Qwen/Qwen3.5-9B-Base"
+        ],
+        "base_model_relation": null,
+        "license": "apache-2.0"
+      },
+      "repo": "Qwen/Qwen3.5-9B",
+      "sha": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    }
+  },
+  "real_model_requests": 0,
+  "real_runtime_control_requests": 0,
+  "remaining_live_gates": [
+    "parent-owned model lease/dispatch and cancellation",
+    "accounted exact tokenizer/template route",
+    "approved Windows resource measurements and integrated monitoring",
+    "source-only references/tasks and scorer seal"
+  ],
+  "rights_scope": "private local authorized evaluation only; no affirmative license blocker identified based on declared upstream licenses, exact quantization association and no redistribution; not legal certification or runtime qualification",
+  "tests": {
+    "additional": 14,
+    "command": ".venv/bin/pytest -q -W error tests/test_p16_lab_local_safety.py tests/test_p16_lab_qualification.py",
+    "focused_passed": 45,
+    "full_suite_not_run": true,
+    "ruff": "passed"
+  },
+  "windows_query": "remote command validator refused direct PowerShell; no execution or bypass"
+}
