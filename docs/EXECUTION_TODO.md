@@ -1,5 +1,7 @@
 # JobHunter Execution TODO
 
+**2026-11-30 M1 technical probe:** [Actual challenger structured inference](working-memory/2026-11-30_P16_EVOLUTION_E3_M1_SYNTHETIC_INFERENCE.md) — correct JSON, 38/38 SDK/HTTP input tokens, eight generated/zero reasoning, SDK terminal cancellation and owned cleanup; missing cancelled usage preserved. One-second cadence verified through cleanup, 437 focused tests. Next actual serving prompt/count/HTTP timeout and active backend evidence; no comparative cell.
+
 **2026-11-30 actual synthetic inference:** [M0 structured HTTP and SDK cancellation](working-memory/2026-11-30_P16_EVOLUTION_E3_M0_SYNTHETIC_INFERENCE.md) — correct JSON with 512-token cap, actual server userStopped and owned cleanup, cancelled usage unknown. SDK41/HTTP42 count mismatch retained; cleanup cadence tightened/tested, 436 focused tests. Next M1 and exact serving counts/HTTP timeout cancellation; comparative protocol unchanged.
 
 **2026-11-30 owned runtime:** [Native Windows monitoring and M0 technical probe](working-memory/2026-11-30_P16_EVOLUTION_E3_M0_OWNED_LOAD_AND_HOST_MONITOR.md) — actual native host measurements and two explicitly owned Gemma E4B loads/16384 context/SDK template+41 tokens/confirmed cleanup. Earlier stale monitor stop retained; 423 focused tests. Next bounded structured HTTP parity/cancellation and M1, evaluation seal independent. Zero generation/production changes.

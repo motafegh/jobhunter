@@ -1,4 +1,4 @@
-"""Owned M0 technical qualification: load/tokenization or fixed synthetic generation.
+"""Owned primary-model technical qualification: load/tokenization or fixed synthetic generation.
 
 Parent reserves each fixed SDK operation, supervises time/resources, and
 records actual outcomes. The structured mode admits only two fixed fictional
@@ -199,6 +199,14 @@ def valid_id(run_id):
     return run_id.isascii() and 8 <= len(run_id) <= 48 and run_id.replace("-", "").isalnum()
 
 
+def probe_role(run_id):
+    if run_id == "structured-m1-20261130-01":
+        return "M1"
+    if run_id.startswith("structured-") and run_id != "structured-m0-20261130-02":
+        raise ValueError("no further structured run admitted by the recorded protocol")
+    return "M0"
+
+
 def plan(run_id):
     if not valid_id(run_id) or sha(FREEZE.read_bytes()) != FROZEN:
         raise ValueError("invalid run or freeze")
@@ -210,18 +218,20 @@ def plan(run_id):
     rel = "docs/working-memory/2026-11-26_p16_e2/MODEL_ARTIFACT_IDENTITIES.json"
     if sha((ROOT / rel).read_bytes()) != frozen["design_inputs_sha256"][rel]:
         raise ValueError("model register differs")
-    artifact = next(a for a in artifacts["artifacts"] if a["role"] == "M0")
-    rehash = json.loads(REHASH.read_bytes())
+    role = probe_role(run_id)
+    artifact = next(a for a in artifacts["artifacts"] if a["role"] == role)
+    rehash_path = REHASH if role == "M0" else PRIVATE / "m1-weight-rehash-20261130.json"
+    rehash = json.loads(rehash_path.read_bytes())
     rights = json.loads(RIGHTS.read_bytes())
     if (
         rehash["sha256"] != artifact["sha256"]
         or rehash["bytes"] != artifact["bytes"]
         or rehash["status"] != "bytes_verified"
-        or rights["local_rehash"]["M0"]["sha256"] != artifact["sha256"]
-        or not rights["local_rehash"]["M0"]["verified"]
+        or rights["local_rehash"][role]["sha256"] != artifact["sha256"]
+        or not rights["local_rehash"][role]["verified"]
     ):
         raise ValueError("artifact/provenance receipt mismatch")
-    structured = run_id.startswith("structured-m0-")
+    structured = run_id.startswith("structured-")
     result = {
         "scope": "owned_non_generating_M0_technical_probe",
         "actual_experiment_cell": False,
@@ -229,7 +239,8 @@ def plan(run_id):
         "requirements_sha256": FROZEN,
         "script_sha256": sha(Path(__file__).read_bytes()),
         "host_monitor_sha256": sha((ROOT / "scripts/p16_windows_host_monitor.py").read_bytes()),
-        "rehash_sha256": sha(REHASH.read_bytes()),
+        "model_role": role,
+        "rehash_sha256": sha(rehash_path.read_bytes()),
         "rights_review_sha256": sha(RIGHTS.read_bytes()),
         "artifact": artifact,
         "file_identity": rehash["file_identity"],
@@ -245,12 +256,18 @@ def plan(run_id):
         "operations": list(OPS),
     }
     if structured:
-        if run_id != "structured-m0-20261130-02":
-            raise ValueError("no further structured run admitted by the recorded protocol")
-        protocol = ROOT / "docs/working-memory/2026-11-30_P16_M0_SYNTHETIC_PROBE_REV2.md"
+        protocol = (
+            ROOT
+            / "docs/working-memory"
+            / (
+                "2026-11-30_P16_M0_SYNTHETIC_PROBE_REV2.md"
+                if role == "M0"
+                else "2026-11-30_P16_M1_SYNTHETIC_PROBE_PROTOCOL.md"
+            )
+        )
         result.update(
             {
-                "scope": "owned_synthetic_M0_generation_probe",
+                "scope": f"owned_synthetic_{role}_generation_probe",
                 "generation_allowed": True,
                 "generation_cap": 2,
                 "output_caps": {"http_structured": 512, "cancel_prediction": 512},
@@ -853,7 +870,11 @@ def run(run_id):
                 raise RuntimeError("HTTP generation terminal status unverified")
             cancel_result = invoke("cancel_prediction")
             if not cancel_confirmed(cancel_result, spec["instance"]):
-                error = "cancellation not established"
+                error = (
+                    "cancellation usage unknown or outside budget"
+                    if cancel_terminal_confirmed(cancel_result, spec["instance"])
+                    else "cancellation terminal not established"
+                )
             if not (
                 http_result["correct_answer"]
                 and http_result["usage_count_match"]

@@ -106,3 +106,16 @@ def test_terminal_cancel_without_usage_is_not_accounting_pass():
     assert P["cancel_terminal_confirmed"](r, "owned")
     assert not P["cancel_usage_within_budget"](r)
     assert not P["cancel_confirmed"](r, "owned")
+
+
+def test_primary_role_selection_is_explicit():
+    assert P["probe_role"]("structured-m1-20261130-01") == "M1"
+    assert P["probe_role"]("structured-m0-20261130-02") == "M0"
+    assert P["probe_role"]("owned-m0-20261130-03") == "M0"
+    for name in (
+        "structured-m1-20261130-02",
+        "structured-m2-20261130-01",
+        "structured-m0-20261130-03",
+    ):
+        with pytest.raises(ValueError, match="no further structured"):
+            P["probe_role"](name)
