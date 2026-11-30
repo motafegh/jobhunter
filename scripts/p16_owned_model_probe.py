@@ -49,6 +49,15 @@ OPS = (
     "final_inventory",
 )
 STRUCTURED_OPS = (*OPS[:-2], "http_structured", "cancel_prediction", *OPS[-2:])
+SERVING_OPS = (*OPS[:-2], "http_structured", *OPS[-2:])
+SERVING_RUNS = {"serving-m0-20261130-03": "M0", "serving-m1-20261130-01": "M1"}
+SERVING_PROMPT = {
+    "system": PROMPT["system"],
+    "user": "P16-SYNTHETIC-SERVING-20261130. Fictional catalogue. "
+    + "The red circle and the blue triangle are distractors. "
+    + "The square is green. مربع سبز است. " * 12
+    + "Return the color of the square in English.",
+}
 GEN_OPS = {"http_structured", "cancel_prediction"}
 CANCEL_PROMPT = (
     "Write the numbers from one through five hundred, one number per line. Do not summarize."
@@ -63,7 +72,8 @@ SCHEMA = {
 TECH_PLAN = ROOT / "docs/working-memory/2026-11-30_P16_M0_SYNTHETIC_PROBE_PROTOCOL.md"
 
 
-def structured_body(instance, output_cap=128):
+def structured_body(instance, output_cap=128, prompt=None):
+    prompt = PROMPT if prompt is None else prompt
     if output_cap not in (128, 512):
         raise ValueError("unexpected technical output cap")
     return {
@@ -73,8 +83,8 @@ def structured_body(instance, output_cap=128):
         "seed": 17,
         "max_tokens": output_cap,
         "messages": [
-            {"role": "system", "content": PROMPT["system"]},
-            {"role": "user", "content": PROMPT["user"]},
+            {"role": "system", "content": prompt["system"]},
+            {"role": "user", "content": prompt["user"]},
         ],
         "response_format": {
             "type": "json_schema",
@@ -200,6 +210,10 @@ def valid_id(run_id):
 
 
 def probe_role(run_id):
+    if run_id in SERVING_RUNS:
+        return SERVING_RUNS[run_id]
+    if run_id.startswith("serving-"):
+        raise ValueError("unapproved serving run")
     if run_id == "structured-m1-20261130-01":
         return "M1"
     if run_id.startswith("structured-") and run_id != "structured-m0-20261130-02":
@@ -282,6 +296,30 @@ def plan(run_id):
                 "cancel_prompt": CANCEL_PROMPT,
                 "technical_protocol_sha256": sha(TECH_PLAN.read_bytes()),
                 "technical_revision_sha256": sha(protocol.read_bytes()),
+            }
+        )
+    if run_id in SERVING_RUNS:
+        protocol = ROOT / "docs/working-memory/2026-11-30_P16_SERVING_OBSERVATION_PROTOCOL.md"
+        result.update(
+            {
+                "scope": f"owned_synthetic_{role}_serving_observation",
+                "generation_allowed": True,
+                "generation_cap": 1,
+                "output_caps": {"http_structured": 512},
+                "template_opts": {"omitBosToken": False},
+                "control_cap": 16,
+                "max_tcp": 4,
+                "max_wall_seconds": 120,
+                "ttl_seconds": 150,
+                "operations": list(SERVING_OPS),
+                "http_route": HTTP_ROUTE,
+                "prompt": SERVING_PROMPT,
+                "http_request": structured_body(result["instance"], 512, SERVING_PROMPT),
+                "technical_protocol_sha256": sha(protocol.read_bytes()),
+                "observer_sha256": sha(
+                    (ROOT / "scripts/p16_windows_serving_observer.py").read_bytes()
+                ),
+                "observer_required": True,
             }
         )
     return result
@@ -557,8 +595,8 @@ def child(path):
                         and value["offloadKVCacheToGpu"] is False
                     )
                 elif current == "template":
-                    chat = lmstudio.Chat(PROMPT["system"])
-                    chat.add_user_message(PROMPT["user"])
+                    chat = lmstudio.Chat(spec["prompt"]["system"])
+                    chat.add_user_message(spec["prompt"]["user"])
                     formatted = owned.apply_prompt_template(
                         chat, opts=spec.get("template_opts", {})
                     )
@@ -699,6 +737,46 @@ def cleanup_confirmed(results, instance):
     )
 
 
+def read_observer_heartbeat(path, now=None):
+    raw = path.read_bytes()
+    if not raw or len(raw) > 1024 * 1024:
+        raise ValueError("observer heartbeat unavailable")
+    rows = raw.split(b"\n")[:-1]
+    if not rows:
+        raise ValueError("no complete observer heartbeat")
+    r = json.loads(rows[-1])
+    now = time.time() if now is None else now
+    if not -1 <= now - path.stat().st_mtime <= 2:
+        raise ValueError("stale observer heartbeat")
+    return r
+
+
+def resource_failures(local, safety):
+    """Report each failed observation without changing the existing safety caps."""
+    errors = []
+    g = local["gpu"]
+    w = local["wsl"]
+    if g is None:
+        errors.append("gpu_unavailable")
+    elif g["free_mib"] < 512:
+        errors.append("gpu_below_floor")
+    if w is None:
+        errors.append("wsl_memory_unavailable")
+    elif w["MemAvailable"] < 8 * 1024**2:
+        errors.append("wsl_memory_below_floor")
+    if not safety["local_observation_complete"]:
+        errors.append("local_safety_observation_incomplete")
+    if safety["gpu_thermal_throttling"] is not False:
+        errors.append("gpu_thermal_active_or_unknown")
+    if safety["wsl_oom_kill_delta"] != 0:
+        errors.append("wsl_oom_delta_nonzero_or_unknown")
+    if safety["wsl_swap_growth_mib"] is None or safety["wsl_swap_growth_mib"] > 512:
+        errors.append("wsl_swap_growth_unsafe_or_unknown")
+    if local["duration_seconds"] + safety["duration_seconds"] > 1:
+        errors.append("local_sample_deadline_exceeded")
+    return errors
+
+
 def run(run_id):
     from jobhunter.p16_lab_qualification import (
         _file_identity,
@@ -713,8 +791,18 @@ def run(run_id):
         raise ValueError("weight changed since rehash")
     path = PRIVATE / run_id
     host = PRIVATE / (run_id + ".host.jsonl")
+    if spec.get("observer_required"):
+        ready = PRIVATE / (run_id + ".observer-ready.jsonl")
+        observation = read_observer_heartbeat(ready)
+        if (
+            observation["instance"] != spec["instance"]
+            or observation["script_sha256"] != spec["observer_sha256"]
+            or observation["subscription_reserved"] != 1
+        ):
+            raise ValueError("serving observer not ready")
     path.mkdir(mode=0o700)
     new(path / "plan.json", spec)
+    (path / "executed-script.py").write_bytes(Path(__file__).read_bytes())
     log = path / "parent.jsonl"
     lock = (PRIVATE / "owned-runtime.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -737,21 +825,32 @@ def run(run_id):
         nonlocal samples, last_sample, max_sample_gap
         local = observe_local_resources()
         safety = sample_local_safety(baseline)
-        h = host_samples(host)
+        try:
+            h = host_samples(host)
+        except (OSError, ValueError) as exc:
+            event(
+                log,
+                "resource_sample_rejected",
+                reason="host_observation_invalid",
+                detail=str(exc),
+                local=local,
+                safety=safety,
+            )
+            raise
         g = local["gpu"]
         w = local["wsl"]
-        if (
-            g is None
-            or w is None
-            or g["free_mib"] < 512
-            or w["MemAvailable"] < 8 * 1024**2
-            or not safety["local_observation_complete"]
-            or safety["gpu_thermal_throttling"] is not False
-            or safety["wsl_oom_kill_delta"] != 0
-            or safety["wsl_swap_growth_mib"] > 512
-            or local["duration_seconds"] + safety["duration_seconds"] > 1
-        ):
-            raise ValueError("unsafe local resources")
+        failures = resource_failures(local, safety)
+        if failures:
+            event(
+                log,
+                "resource_sample_rejected",
+                reason="local_observation_invalid",
+                failures=failures,
+                local=local,
+                safety=safety,
+                host=h,
+            )
+            raise ValueError("unsafe local resources: " + ",".join(failures))
         for key, value in (
             ("gpu_free_mib", g["free_mib"]),
             ("windows_available_bytes", h["available_bytes"]),
@@ -868,13 +967,14 @@ def run(run_id):
             ):
                 unknown = True
                 raise RuntimeError("HTTP generation terminal status unverified")
-            cancel_result = invoke("cancel_prediction")
-            if not cancel_confirmed(cancel_result, spec["instance"]):
-                error = (
-                    "cancellation usage unknown or outside budget"
-                    if cancel_terminal_confirmed(cancel_result, spec["instance"])
-                    else "cancellation terminal not established"
-                )
+            if "cancel_prediction" in spec["operations"]:
+                cancel_result = invoke("cancel_prediction")
+                if not cancel_confirmed(cancel_result, spec["instance"]):
+                    error = (
+                        "cancellation usage unknown or outside budget"
+                        if cancel_terminal_confirmed(cancel_result, spec["instance"])
+                        else "cancellation terminal not established"
+                    )
             if not (
                 http_result["correct_answer"]
                 and http_result["usage_count_match"]

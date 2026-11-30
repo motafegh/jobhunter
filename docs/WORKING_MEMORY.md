@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-11-30 serving observation:** [Serving count and native backend evidence](working-memory/2026-11-30_P16_EVOLUTION_E3_SERVING_OBSERVATION.md) — M0 late 178/179 input count after telemetry stop, M1 late load/no generation, no CLI input matches; actual CUDA llama-server/module path and core binary hashes, final inventory empty. Specific resource rejection diagnostics and 451 focused tests. Preserve stopped outcomes; reference/evaluator seal and context-admission decision next.
+
 **2026-11-30 M1 technical probe:** [Actual challenger structured inference](working-memory/2026-11-30_P16_EVOLUTION_E3_M1_SYNTHETIC_INFERENCE.md) — correct JSON, 38/38 SDK/HTTP input tokens, eight generated/zero reasoning, SDK terminal cancellation and owned cleanup; missing cancelled usage preserved. One-second cadence verified through cleanup, 437 focused tests. Next actual serving prompt/count/HTTP timeout and active backend evidence; no comparative cell.
 
 **2026-11-30 actual synthetic inference:** [M0 structured HTTP and SDK cancellation](working-memory/2026-11-30_P16_EVOLUTION_E3_M0_SYNTHETIC_INFERENCE.md) — correct JSON with 512-token cap, actual server userStopped and owned cleanup, cancelled usage unknown. SDK41/HTTP42 count mismatch retained; cleanup cadence tightened/tested, 436 focused tests. Next M1 and exact serving counts/HTTP timeout cancellation; comparative protocol unchanged.

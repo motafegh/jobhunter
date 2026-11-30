@@ -1,0 +1,282 @@
+{
+  "E3_1_closed": false,
+  "actual_experiment_cells": 0,
+  "actual_generation_reservations": 1,
+  "actual_sdk_control_reservations": 24,
+  "all_native_monitor_observers_exited": true,
+  "base": "e85550049d86b228d32ef881c4ea7d5a61a32282",
+  "execution_identity": {
+    "contract": "p16-offline-execution-identity-v1",
+    "packages": {
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "instructor": "1.15.4",
+      "jsonschema": "4.26.0",
+      "openai": "2.53.0",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "tenacity": "9.1.4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "source_files": 231,
+    "source_tree_sha256": "d868ebb9b3fb8b73b0076adbf9c9b40696d136043461b794da25b61a55f26ebe"
+  },
+  "file_sha256": {
+    "docs/working-memory/2026-11-30_P16_SERVING_OBSERVATION_PROTOCOL.md": "88642c1b33d032b1b899450d57e4ee32a683a7189176adc19526918263f6471f",
+    "scripts/p16_owned_model_probe.py": "a7f645ca6bedd30c61fe11f3afa61861cfba8717421d271d7135356f8615fb87",
+    "scripts/p16_windows_serving_observer.py": "f4988332e25fb793171d7dfa482b62327d25ed9bdcbc1f54646b78cb50397067",
+    "tests/test_p16_lab_serving_observation.py": "518bc7bcd92219cf071efec7a57306f815e3d3eb99fb8c8ec8aaef0413228560"
+  },
+  "final_loaded_llm_count": 0,
+  "frozen_requirements_unchanged": true,
+  "limitations": [
+    "Both serving runs stopped; late evidence is not admitted success",
+    "No matching CLI serving input events; no exact serving count mechanism",
+    "M1 longer generation not attempted; failed resource sample unavailable",
+    "Specific rejected sample recording added after probes, not re-exercised live",
+    "Actual backend process/module evidence, not loaded-memory attestation",
+    "HTTP timeout terminal evidence and evaluation seal remain open"
+  ],
+  "native_observer_subscriptions_reserved": 4,
+  "native_process_observation": {
+    "disk_sha256": {
+      "ggml-cuda.dll": "c5b6187b3afe4aa39efc0adfdc662c99211fae760ee3c29328cea15446cd4b1e",
+      "llama-server-impl.dll": "bf52eb2accde6fcd57bce2451b16571320b9e62683a5c2c3fc3a13ba0792204e",
+      "llama-server.exe": "949787bcefd8f358b0e251e59d2f81b13d4f10220f416e804acda2526e58ade6",
+      "llama.dll": "daf25ea66c0fcb39bcf6e25a6d582c737a1087caf45b96f403443f4c5a1efab3"
+    },
+    "engine": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.83.0",
+    "exact_instance_to_process_attestation": false,
+    "observed_modules": [
+      "llama-server.exe",
+      "llama-server-impl.dll",
+      "llama-common.dll",
+      "mtmd.dll",
+      "llama.dll",
+      "ggml-base.dll",
+      "ggml_llamacpp.dll",
+      "ggml-cpu.dll",
+      "ggml-cuda.dll"
+    ],
+    "pid": 26640,
+    "start_epoch_ms": 1796063738778
+  },
+  "previous_ci": {
+    "conclusion": "success",
+    "id": 46472793667
+  },
+  "protected_state": [
+    "BASELINE_MATCH corpus/manifest.json",
+    "BASELINE_MATCH data/jobhunter.sqlite3",
+    "PRIVATE_FROZEN_RECEIPT_MATCH",
+    "INTEGRITY_AND_FK_OK data/jobhunter.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/data/current-cohort.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/v9-new-pending-clone.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-v31-prompt-probe/isolated-probe.sqlite3",
+    "MILESTONE_LINK_PRESENT AGENTS.md",
+    "MILESTONE_LINK_PRESENT README.md",
+    "MILESTONE_LINK_PRESENT docs/WORKING_MEMORY.md",
+    "MILESTONE_LINK_PRESENT docs/EXECUTION_TODO.md",
+    "MILESTONE_LINK_PRESENT docs/ROADMAP.md",
+    "MILESTONE_LINK_PRESENT docs/IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/CURRENT_STATE_RECONCILIATION_2026-10-10.md",
+    "MILESTONE_LINK_PRESENT docs/P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/working-memory/2026-11-13_JOBHUNTER_RESEARCH_PROMOTION_AND_MANUAL_REVIEW_INDEX.md",
+    "CHECK_COMPLETE"
+  ],
+  "read_only_inventory_discoveries": [
+    {
+      "counts": {
+        "getModelInfo": 1,
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "id": "discovery-post-serving-m0-20261130-01",
+      "loaded_count": 1,
+      "receipt_sha256": "0085a3e693444d65c9330513ea40a2371626ad124e8f2f5bbaf459bd3a9af4cb"
+    },
+    {
+      "counts": {
+        "getModelInfo": 1,
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "id": "discovery-post-serving-m0-20261130-02",
+      "loaded_count": 1,
+      "receipt_sha256": "93680f7558550f4bbacba32dd3d816446ff785f3030b1adb6ef2897ce7214f02"
+    },
+    {
+      "counts": {
+        "getModelInfo": 1,
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "id": "discovery-post-serving-m0-20261130-03",
+      "loaded_count": 1,
+      "receipt_sha256": "828adf1006ab3dfca2ef09f2ea2e20634b4a8820aa31c3002d7411a1b5fb82ff"
+    },
+    {
+      "counts": {
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "id": "discovery-post-serving-m0-20261130-04",
+      "loaded_count": 0,
+      "receipt_sha256": "8bcfda239be3950abed8a0f05ed7d06faff5fc3cb41672168f77175276c42668"
+    },
+    {
+      "counts": {
+        "getModelInfo": 1,
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "id": "discovery-post-serving-m1-20261130-01",
+      "loaded_count": 1,
+      "receipt_sha256": "8f73f921f4e26ec37331c5f32fc5a5d7cf688408abdc792dd2233a948b3f3c39"
+    },
+    {
+      "counts": {
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "id": "discovery-post-serving-m1-20261130-02",
+      "loaded_count": 0,
+      "receipt_sha256": "9ba7cee8c0b3967353374144cb59c771769881d344c14ed2a12f96cf1b55fdf7"
+    }
+  ],
+  "refused_predispatch": [
+    {
+      "generation": 0,
+      "native_trace_sha256": "11354626972a9b8b88e0b24b9453722ec2ac668b1ce832a778c7f55c2c4f2038",
+      "run": "serving-m0-20261130-01",
+      "run_directory_created": false
+    },
+    {
+      "generation": 0,
+      "native_trace_sha256": "e4776d3a978d6d4214f260b962d30e18ae5d4ddb883a5e224563510b0c3d0ef7",
+      "run": "serving-m0-20261130-02",
+      "run_directory_created": false
+    }
+  ],
+  "runs": [
+    {
+      "control_reservations": 14,
+      "elapsed_seconds": 16.85408912099956,
+      "error": "ValueError: host sample stale or clock association uncertain",
+      "executed_script_sha256": "eac68e1371e938cccc7b644661dee2661cf58fbaa473690f02adb702ebba35d3",
+      "generation_reservations": 1,
+      "http_request_sha256": "a97f65347ccd1b34ea7674fc4533ea9ad53828180020f583643fe388557855c3",
+      "late_http_observation": {
+        "correct_answer": true,
+        "finish_reason": "stop",
+        "http_status": 200,
+        "model_match": true,
+        "response_sha256": "e3f607f518909b277ab763451d294a7ec04b9060a780ed9c14bcef453b7f2df1",
+        "schema_valid": true,
+        "sdk_prompt_tokens": 178,
+        "terminal_response": true,
+        "usage": {
+          "completion_tokens": 233,
+          "completion_tokens_details": {
+            "reasoning_tokens": 212
+          },
+          "prompt_tokens": 179,
+          "total_tokens": 412
+        },
+        "usage_count_match": false
+      },
+      "late_result_authority": "secondary evidence only; parent stop unchanged",
+      "late_result_sha256": "a0af16f14a71da89052f91da913e8aabd6bdb550eb8b72a501eaf63fb28afe46",
+      "max_sample_gap_seconds": 1.1308130449906457,
+      "minimum": {
+        "gpu_free_mib": 4162.0,
+        "windows_available_bytes": 38998409216,
+        "wsl_available_kib": 50950700
+      },
+      "native_samples": 133,
+      "native_trace_sha256": "5e34f47c0c7b1db613b4341c021b54795e2bebbb4f579b0b258f527aec78da3d",
+      "observed_native_resource_exhaustion_change": false,
+      "observer_backend_matches": 0,
+      "observer_matched_inputs": 0,
+      "observer_receipt_sha256": "e999088ae73e1b67c5028485508466705a67776617aec75bfd126a8cb6e8cc1a",
+      "owned_unload_confirmed": false,
+      "parent_journal_sha256": "30a5b351300e8240eb536240741ee29bde9fcf83931d8f33ef7236acfadda2fa",
+      "plan_sha256": "97464e328c6366d17c8c7cc44f737126f6a8fae1e88af3d72fcc53e9e80b4cc5",
+      "receipt_sha256": "0ae2e45379c9d4c4562f5b0a73eba8c4951179ddb99ad605fb08426e78032559",
+      "resource_samples": 50,
+      "role": "M0",
+      "run": "serving-m0-20261130-03",
+      "sdk_events": {
+        "auth_reserved": 3,
+        "http_generation_reserved": 1,
+        "load_channel_reserved": 1,
+        "rpc_completed": 7,
+        "rpc_reserved": 7,
+        "tcp_reserved": 4,
+        "upgrade_reserved": 3
+      },
+      "sdk_journal_sha256": "ec6a7efdbfc125ec3cf6f8207ce7556848f2415f730ff4402ace67f74febbb5d",
+      "status": "stopped",
+      "unknown_outcome": true
+    },
+    {
+      "control_reservations": 10,
+      "elapsed_seconds": 6.674780842993641,
+      "error": "ValueError: unsafe local resources",
+      "executed_script_sha256": "eac68e1371e938cccc7b644661dee2661cf58fbaa473690f02adb702ebba35d3",
+      "generation_reservations": 0,
+      "late_load_identifier_returned": true,
+      "late_result_authority": "secondary evidence only; parent stop unchanged",
+      "late_result_sha256": "9c199dcd543e3fd840bd3811bf0c7d83ce25ec7cd4ae6e8e396e6ad8f27c665c",
+      "max_sample_gap_seconds": 0.9944294660090236,
+      "minimum": {
+        "gpu_free_mib": 2916.0,
+        "windows_available_bytes": 36513693696,
+        "wsl_available_kib": 50355580
+      },
+      "native_samples": 77,
+      "native_trace_sha256": "6f91880b8f18c15ad8a8a62b8a38bbb92115750cb21d6bac321ec5407db5faf1",
+      "observed_native_resource_exhaustion_change": false,
+      "observer_backend_matches": 0,
+      "observer_matched_inputs": 0,
+      "observer_receipt_sha256": "8ebcf3a4a235f8f367484c5ddfc88eda835cacd1e26e4bde061f175a760c27c1",
+      "owned_unload_confirmed": false,
+      "parent_journal_sha256": "b59831e8a720ed705e31b725f42c67ece6c61ba5b523c2fc277e658d5465e975",
+      "plan_sha256": "2fbb5d79f61ee48d3cf908f1dd659208ab5aaa3f60daee08aa1222c37bf833ae",
+      "receipt_sha256": "c7c03819638c5a51a82eb25bfbcf1565e371b961747dc5e9a7343260ddc8ff6f",
+      "resource_samples": 20,
+      "role": "M1",
+      "run": "serving-m1-20261130-01",
+      "sdk_events": {
+        "auth_reserved": 3,
+        "load_channel_reserved": 1,
+        "rpc_completed": 3,
+        "rpc_reserved": 3,
+        "tcp_reserved": 3,
+        "upgrade_reserved": 3
+      },
+      "sdk_journal_sha256": "6ad4f3d87f38b150f211a740b28871ffe9273ca010ecc2d5813677d7f7afc2be",
+      "status": "stopped",
+      "unknown_outcome": true
+    }
+  ],
+  "tests": {
+    "focused_passed": 451,
+    "focused_seconds": 56.01,
+    "full_suite_not_run": true,
+    "new": 14,
+    "ruff": "passed"
+  }
+}
