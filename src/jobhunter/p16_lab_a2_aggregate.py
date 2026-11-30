@@ -262,3 +262,113 @@ def aggregate(packet, records, requests, *, run_id, repair=None):
         "actual_experiment_cell": False,
     }
     return {**result, "aggregate_sha256": _identity(result)}
+
+
+def aggregate_candidate_view(
+    packet, bound, records, requests, raw_responses, stored, *, run_id, repair=None
+):
+    """Private read-only view, re-reconciled from exact raw fragments and original.
+
+    Callers bind the current source/projection before reading. No reviewed-fact,
+    complete/absence or eligibility claim follows from structural validity.
+    """
+    from jobhunter.p16_lab_a2_context import packet_for_case, verify_packet
+    from jobhunter.p16_lab_a2_semantic import reconcile_response, request_scope
+
+    verify_packet(packet, bound, expected_language=packet["language"])
+    if len(raw_responses) != len(records) or len(requests) > 8:
+        raise ValueError("fragment/raw inventory mismatch")
+    known = {u["handle"]: u for u in packet["units"]}
+    for i, request in enumerate(requests, 1):
+        scope = request["scope"]
+        expected = request_scope(
+            packet,
+            bound,
+            language=packet["language"],
+            run_id=run_id,
+            request_ordinal=i,
+            handles=scope["handles"],
+        )
+        if expected != scope:
+            raise ValueError("stale planned request scope")
+        if len(set(request["primary"])) != len(request["primary"]) or not set(
+            request["primary"]
+        ) <= set(scope["handles"]):
+            raise ValueError("invalid primary context")
+    for record, request, raw in zip(records, requests[: len(records)], raw_responses, strict=True):
+        if (
+            reconcile_response(packet, bound, request["scope"], raw, execution=record["execution"])
+            != record
+        ):
+            raise ValueError("raw fragment reconciliation mismatch")
+    rebuilt = aggregate(packet, records, requests, run_id=run_id, repair=repair)
+    if rebuilt != stored:
+        raise ValueError("aggregate revision mismatch")
+    proposals = []
+    origin_to_aggregate = {}
+    for claim in rebuilt["claims"]:
+        if claim["delivery"] != "unreviewed_proposal":
+            continue
+        for origin in claim["origins"]:
+            origin_to_aggregate[origin["claim_id"]] = claim["aggregate_id"]
+        proposals.append(
+            {
+                "id": claim["aggregate_id"],
+                "proposal": claim["content"],
+                "label": "unreviewed_model_proposal_not_established_fact",
+                "evidence": [known[h] for h in claim["content"]["evidence"]],
+                "origins": claim["origins"],
+                "employer_obligation_established": False,
+            }
+        )
+    relations = []
+    for item in rebuilt["relations"]:
+        rel = item["relation"]
+        if item["delivery"] == "unreviewed_relation":
+            relations.append(
+                {
+                    "relation": rel["content"],
+                    "claim_ids": [origin_to_aggregate[x] for x in rel["claim_ids"]],
+                    "evidence": [known[h] for h in rel["content"]["evidence"]],
+                    "revision_sha256": item["revision_sha256"],
+                    "label": "unreviewed_structural_relation",
+                }
+            )
+    coverage = []
+    primary_planned = {h for req in requests for h in req["primary"]}
+    primary_recorded = {h for req in requests[: len(records)] for h in req["primary"]}
+    for row in rebuilt["coverage"]:
+        h = row["handle"]
+        coverage.append(
+            {
+                **row,
+                "planning": "primary"
+                if h in primary_planned
+                else (
+                    "context_only"
+                    if any(h in req["scope"]["handles"] for req in requests)
+                    else "unplanned"
+                ),
+                "primary_response_recorded": h in primary_recorded,
+                "source_unit": known[h],
+            }
+        )
+    return {
+        "contract": "p16-e3-private-aggregate-view-v1",
+        "authority": "candidate_only",
+        "source": packet_for_case(bound, "L2"),
+        "packet_sha256": packet["packet_sha256"],
+        "delivery": rebuilt["delivery"],
+        "proposals": proposals,
+        "relations": relations,
+        "coverage": coverage,
+        "quarantine_count": len(rebuilt["quarantine"]),
+        "withheld_relations": sum(
+            r["delivery"] != "unreviewed_relation" for r in rebuilt["relations"]
+        ),
+        "semantic_assessment": "unreviewed",
+        "eligibility_summary": None,
+        "whole_candidate_established": False,
+        "absence_established": False,
+        "aggregate_sha256": rebuilt["aggregate_sha256"],
+    }

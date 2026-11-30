@@ -212,3 +212,49 @@ def test_repair_cannot_erase_broken_relation_and_add_unrelated_claim():
     )
     successor = fragment(b, p, 2, [proposal("new", "g3", "Unrelated")])
     assert repair_decision(parent[0], successor[0])["selected"] == "parent"
+
+
+def test_aggregate_view_reconciles_raw_and_preserves_original():
+    from jobhunter.p16_lab_a2_aggregate import aggregate_candidate_view
+
+    b, p = setup()
+    statements = [proposal("a", "g2"), proposal("b", "g4", "Other")]
+    relation = {"type": "any_of", "members": ["a", "b"], "evidence": ["g2", "g4"]}
+    a = fragment(b, p, 1, statements, [relation])
+    raw = canonical({"statements": statements, "relations": [relation]})
+    merged = merge(p, a)
+    view = aggregate_candidate_view(p, b, [a[0]], [a[1]], [raw], merged, run_id="test")
+    assert view["source"] == p and view["delivery"] == "qualified_partial"
+    assert len(view["proposals"]) == 2 and len(view["relations"]) == 1
+    assert all(not x["employer_obligation_established"] for x in view["proposals"])
+    assert view["eligibility_summary"] is None and not view["whole_candidate_established"]
+    assert {x["id"] for x in view["proposals"]} == set(view["relations"][0]["claim_ids"])
+
+
+def test_aggregate_view_rejects_tampered_raw_and_aggregate():
+    from jobhunter.p16_lab_a2_aggregate import aggregate_candidate_view
+
+    b, p = setup()
+    statements = [proposal("a", "g2")]
+    a = fragment(b, p, 1, statements)
+    raw = canonical({"statements": statements, "relations": []})
+    merged = merge(p, a)
+    with pytest.raises(ValueError, match="raw fragment"):
+        aggregate_candidate_view(p, b, [a[0]], [a[1]], [b"{}"], merged, run_id="test")
+    with pytest.raises(ValueError, match="aggregate revision"):
+        aggregate_candidate_view(
+            p, b, [a[0]], [a[1]], [raw], {**merged, "absence_established": True}, run_id="test"
+        )
+
+
+def test_aggregate_view_unattempted_source_only():
+    from jobhunter.p16_lab_a2_aggregate import aggregate_candidate_view
+
+    b, p = setup()
+    a = fragment(b, p, 1, [proposal("a", "g2")], handles=["g2"])
+    merged = aggregate(p, [], [a[1]], run_id="test")
+    view = aggregate_candidate_view(p, b, [], [a[1]], [], merged, run_id="test")
+    assert view["source"] == p and view["delivery"] == "source_only"
+    assert view["proposals"] == [] and not view["absence_established"]
+    assert {r["planning"] for r in view["coverage"]} == {"primary", "unplanned"}
+    assert not any(r["primary_response_recorded"] for r in view["coverage"])
