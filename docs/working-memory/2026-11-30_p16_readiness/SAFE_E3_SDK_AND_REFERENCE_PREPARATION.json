@@ -1,0 +1,280 @@
+{
+  "E3_1_closed": false,
+  "actual_experiment_cells": 0,
+  "actual_sdk_readonly_rpcs": 1,
+  "base": "d92ff6e957e8cb1407ea9c0186c9252823d2c93d",
+  "execution_identity": {
+    "contract": "p16-offline-execution-identity-v1",
+    "packages": {
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "instructor": "1.15.4",
+      "jsonschema": "4.26.0",
+      "openai": "2.53.0",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "tenacity": "9.1.4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "source_files": 231,
+    "source_tree_sha256": "d868ebb9b3fb8b73b0076adbf9c9b40696d136043461b794da25b61a55f26ebe"
+  },
+  "file_sha256": {
+    "scripts/probe_p16_lmstudio_sdk_readonly.py": "c480e21e57b044ce661ed91b7f97bb6fc529cbb271973c1cdb3ab12da72ba78b",
+    "scripts/verify_p16_source_reference_draft.py": "0378644365c35ae35090eb0affeb5248b24ee1b3fe13bbde1beed855f2f54d66",
+    "src/jobhunter/p16_lab_scoring.py": "1a6926ae12efdf182c2469d9fec039d854b4e423b1d720f60d789522d935a805",
+    "tests/test_p16_lab_scoring.py": "1166e6d5e191f8550ba03b886bd9807872c11ba8cf496352a5e51f7b2fdb61c4",
+    "tests/test_p16_lab_sdk_discovery.py": "eca30b1e20aaa6a6005f90a9ab1af6d8b061032714b641d100abe966c995d00e"
+  },
+  "frozen_requirements_unchanged": true,
+  "limitations": [
+    "read-only discovery, not owned model qualification or tokenizer/HTTP parity",
+    "private source-first draft, prior exposure; atomization and adjudication pending",
+    "numerical subset only, not full semantic evaluator or official seal",
+    "Windows host observation and live load/cancel guard not resolved"
+  ],
+  "model_mutations": 0,
+  "previous_ci": {
+    "conclusion": "success",
+    "id": 46297098486
+  },
+  "private_reference_verification": {
+    "assertion_units": 160,
+    "authority": "private_draft_identity_only",
+    "cases": [
+      {
+        "alias": "D1",
+        "assertion_kinds": {
+          "behavioral": 2,
+          "condition": 1,
+          "duty": 15,
+          "qualification": 7,
+          "role_context": 1,
+          "stack": 5
+        },
+        "assertion_units": 31,
+        "description_groups": 56,
+        "exposure": "previously_exposed",
+        "metadata_units": 16,
+        "packet_sha256": "fd174d1b4a59712d9f4a36abc76c6d3a31befbbb2a77c06c32a256f48c445676",
+        "tasks": 5
+      },
+      {
+        "alias": "D2",
+        "assertion_kinds": {
+          "behavioral": 1,
+          "duty": 6,
+          "preferred": 3,
+          "qualification": 5,
+          "role_context": 1
+        },
+        "assertion_units": 16,
+        "description_groups": 20,
+        "exposure": "previously_exposed",
+        "metadata_units": 17,
+        "packet_sha256": "350fb14766697e87ccb31132a25a1f047deb9d91ec8a48e66aecdbe7382ae729",
+        "tasks": 5
+      },
+      {
+        "alias": "D3",
+        "assertion_kinds": {
+          "condition": 4,
+          "duty": 6,
+          "qualification": 6
+        },
+        "assertion_units": 16,
+        "description_groups": 21,
+        "exposure": "previously_exposed",
+        "metadata_units": 16,
+        "packet_sha256": "ece929828779bba6c11fca2013a65653fc356cf1259dea92613f6fdc2a0de9d2",
+        "tasks": 5
+      },
+      {
+        "alias": "D4",
+        "assertion_kinds": {
+          "application": 1,
+          "behavioral": 1,
+          "condition": 3,
+          "duty": 6,
+          "preferred": 1,
+          "qualification": 1
+        },
+        "assertion_units": 13,
+        "description_groups": 22,
+        "exposure": "previously_exposed",
+        "metadata_units": 17,
+        "packet_sha256": "78fbeddbe45029e0cb8af67761a2e001426f50dd2d719e299a41f749ff6cbcb6",
+        "tasks": 5
+      },
+      {
+        "alias": "D5",
+        "assertion_kinds": {
+          "behavioral": 1,
+          "condition": 2,
+          "duty": 9,
+          "preferred": 2,
+          "qualification": 3,
+          "role_context": 1
+        },
+        "assertion_units": 18,
+        "description_groups": 26,
+        "exposure": "previously_exposed",
+        "metadata_units": 24,
+        "packet_sha256": "0b443bd7c04afe6b5a0aa1248e6a0bf36a023f5ea9912c76beec04797cea5e7b",
+        "tasks": 5
+      },
+      {
+        "alias": "D6",
+        "assertion_kinds": {
+          "behavioral": 2,
+          "condition": 4,
+          "duty": 5,
+          "preferred": 2,
+          "qualification": 3
+        },
+        "assertion_units": 16,
+        "description_groups": 24,
+        "exposure": "previously_exposed",
+        "metadata_units": 16,
+        "packet_sha256": "110bf115219f31e049f4293cc0b669185c3a3ed641ceb36f799ff35063a46445",
+        "tasks": 5
+      },
+      {
+        "alias": "D7",
+        "assertion_kinds": {
+          "behavioral": 5,
+          "condition": 3,
+          "qualification": 8
+        },
+        "assertion_units": 16,
+        "description_groups": 21,
+        "exposure": "previously_exposed",
+        "metadata_units": 16,
+        "packet_sha256": "6894e1be8b310538eda37c5554e7c30b1b2f09002751aba931e3d2616a0a510c",
+        "tasks": 5
+      },
+      {
+        "alias": "R1",
+        "assertion_kinds": {
+          "behavioral": 1,
+          "duty": 7,
+          "qualification": 5,
+          "stack": 10
+        },
+        "assertion_units": 23,
+        "description_groups": 26,
+        "exposure": "previously_exposed",
+        "metadata_units": 19,
+        "packet_sha256": "bc1b8ca2d1e78a8a627f9a490ccad4766bbf0d67828edd333739f4eae73f33b7",
+        "tasks": 5
+      },
+      {
+        "alias": "R2",
+        "assertion_kinds": {
+          "behavioral": 2,
+          "condition": 6,
+          "qualification": 3
+        },
+        "assertion_units": 11,
+        "description_groups": 12,
+        "exposure": "previously_exposed",
+        "metadata_units": 16,
+        "packet_sha256": "1d35de0daa7388ec7c8fd661eb8355924f1dfa46c37b8205267abb6b0ff03bfd",
+        "tasks": 5
+      }
+    ],
+    "description_groups": 228,
+    "frozen_design_sha256": "9a0b0d48b6da3bfbd74fad062e6a2ee23821a8477d67e377d55a6c76208fcd62",
+    "independent_adjudication_complete": false,
+    "metadata_units": 157,
+    "semantic_gold_sealed": false,
+    "sha256": "e91387692651eaf6593054837a00ef39bce2b84fddf96e9515e5f34b3becc8f7",
+    "tasks": 45
+  },
+  "protected_state": [
+    "BASELINE_MATCH corpus/manifest.json",
+    "BASELINE_MATCH data/jobhunter.sqlite3",
+    "PRIVATE_FROZEN_RECEIPT_MATCH",
+    "INTEGRITY_AND_FK_OK data/jobhunter.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/data/current-cohort.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/v9-new-pending-clone.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-v31-prompt-probe/isolated-probe.sqlite3",
+    "MILESTONE_LINK_PRESENT AGENTS.md",
+    "MILESTONE_LINK_PRESENT README.md",
+    "MILESTONE_LINK_PRESENT docs/WORKING_MEMORY.md",
+    "MILESTONE_LINK_PRESENT docs/EXECUTION_TODO.md",
+    "MILESTONE_LINK_PRESENT docs/ROADMAP.md",
+    "MILESTONE_LINK_PRESENT docs/IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/CURRENT_STATE_RECONCILIATION_2026-10-10.md",
+    "MILESTONE_LINK_PRESENT docs/P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/working-memory/2026-11-13_JOBHUNTER_RESEARCH_PROMOTION_AND_MANUAL_REVIEW_INDEX.md",
+    "CHECK_COMPLETE"
+  ],
+  "real_generation_requests": 0,
+  "sdk_discovery": {
+    "parent_journal_sha256": "89fb34e0cf1a392df45fa76a4f66c479e1bef0112025f53e99f88284b3d18026",
+    "plan": {
+      "actual_experiment_cell": false,
+      "allowed_rpc": {
+        "getModelInfo": 3,
+        "listLoaded": 1
+      },
+      "dependencies": {
+        "anyio": "4.16.0",
+        "certifi": "2026.11.20",
+        "h11": "0.16.0",
+        "httpcore": "1.0.9",
+        "httpx": "0.29.0",
+        "httpx-ws": "0.10.0",
+        "idna": "3.20",
+        "lmstudio": "1.5.0",
+        "msgspec": "0.23.0",
+        "typing-extensions": "4.16.0",
+        "wsproto": "1.3.2"
+      },
+      "endpoint": "ws://127.0.0.1:18080/llm",
+      "generation_allowed": false,
+      "max_tcp_connects": 1,
+      "max_websocket_upgrades": 1,
+      "model_mutation_allowed": false,
+      "requirements_sha256": "e687bac59e54ed4e137e67a0944325aaecc56149e17c5da8612ef18b0fee8df4",
+      "scope": "read_only_sdk_discovery_not_experiment",
+      "script_sha256": "c480e21e57b044ce661ed91b7f97bb6fc529cbb271973c1cdb3ab12da72ba78b",
+      "timeout_seconds": 15
+    },
+    "receipt": {
+      "actual_experiment_cell": false,
+      "child": {
+        "actual_experiment_cell": false,
+        "counts": {
+          "listLoaded": 1,
+          "tcp": 1,
+          "upgrade": 1,
+          "websocket": 1
+        },
+        "generation_requests": 0,
+        "loaded": [],
+        "model_mutations": 0,
+        "status": "observed"
+      },
+      "elapsed_seconds": 0.2644657820055727,
+      "events_sha256": "73b4bd06726adc5100c7a165fd938e848489f287c78d68840e309b72e2ec60b8",
+      "inference_authorized": false,
+      "loaded_weight_identity_established": false,
+      "plan_sha256": "399401d0d4c257fafa2d075ddb475c53966d7cdf3a6423a7c2bdece9d0517d4f",
+      "server_idle_established": false,
+      "status": "worker_completed"
+    },
+    "receipt_sha256": "ff64e0ab5824aac3596c58ee34bc0999045ab639697aae2997de181f0fb4281a"
+  },
+  "tests": {
+    "focused_seconds": 55.88,
+    "focused_suite_passed": 404,
+    "frozen_scoring_controls": 21,
+    "full_suite_not_run": true,
+    "new": 32,
+    "nonoverlapping_total": 411,
+    "ruff": "passed",
+    "separate_sdk_boundary_passed": 7
+  }
+}
