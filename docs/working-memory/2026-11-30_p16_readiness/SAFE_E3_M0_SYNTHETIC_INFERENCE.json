@@ -1,0 +1,257 @@
+{
+  "E3_1_closed": false,
+  "actual_control_reservations": 32,
+  "actual_experiment_cells": 0,
+  "actual_generation_reservations": 4,
+  "actual_http_generations_completed": 2,
+  "actual_sdk_cancel_messages_sent": 2,
+  "actual_sdk_prediction_channels": 2,
+  "base": "09710f59f3d8d3ecdfe8b7f8f2ee3f05a7f295f0",
+  "cancelled_token_usage_known": false,
+  "embedded_gguf_header": {
+    "add_bos_token": false,
+    "bos_token_id": 2,
+    "causal_http_count_explanation_established": false,
+    "chat_template_mentions_bos_token": true,
+    "chat_template_sha256": "55572b8d3c8342044e25874c73fe5234b661fa0a57a57f6ef75b58e03d7d959a",
+    "eos_token_id": 106
+  },
+  "execution_identity": {
+    "contract": "p16-offline-execution-identity-v1",
+    "packages": {
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "instructor": "1.15.4",
+      "jsonschema": "4.26.0",
+      "openai": "2.53.0",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "tenacity": "9.1.4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "source_files": 231,
+    "source_tree_sha256": "d868ebb9b3fb8b73b0076adbf9c9b40696d136043461b794da25b61a55f26ebe"
+  },
+  "file_sha256": {
+    "docs/working-memory/2026-11-30_P16_M0_SYNTHETIC_PROBE_PROTOCOL.md": "e7ed875afa2980a1401ba1ef520f09bf9981d4144ca0ce3c324318b5c29b42eb",
+    "docs/working-memory/2026-11-30_P16_M0_SYNTHETIC_PROBE_REV2.md": "bc52572de9cf8905a2f1444d60c2441323f94404d2628463b0fb6d70b70e34e4",
+    "scripts/p16_owned_model_probe.py": "1064ce886a5e82588867e5d1de32e1b17387495bd39280a9b0687d70019835aa",
+    "tests/test_p16_lab_structured_probe.py": "bdd31f22e4756855aeae5d79f8684bb2d0d3f6134e55267757beca038619684f"
+  },
+  "frozen_requirements_unchanged": true,
+  "limitations": [
+    "Fixed synthetic only, not comparative execution",
+    "SDK 41 vs HTTP 42 twice; no exact parity",
+    "SDK userStopped terminal observed, cancelled usage unknown; not HTTP timeout or server-wide idle proof",
+    "Recorded sample gaps exceeded 1s; post-probe cadence/cleanup changes only tested",
+    "No independent active backend binary attestation or source-reference/evaluator seal"
+  ],
+  "post_initial_readonly_discoveries": [
+    {
+      "counts": {
+        "getModelInfo": 1,
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "loaded_count": 1,
+      "receipt_sha256": "14f464ebe7285bea685eed4abee4a49202ef04dd46eae2ad3ede4968450c7825",
+      "run": "discovery-post-structured-20261130-01"
+    },
+    {
+      "counts": {
+        "listLoaded": 1,
+        "tcp": 1,
+        "upgrade": 1,
+        "websocket": 1
+      },
+      "loaded_count": 0,
+      "receipt_sha256": "f667e232c0fea02a23c6f71afd1ffa02294f0530e5e8188bdf406addfa428813",
+      "run": "discovery-post-structured-20261130-02"
+    }
+  ],
+  "post_probe_changes_live_reexecuted": false,
+  "previous_ci": {
+    "conclusion": "success",
+    "id": 46427833614
+  },
+  "protected_state": [
+    "BASELINE_MATCH corpus/manifest.json",
+    "BASELINE_MATCH data/jobhunter.sqlite3",
+    "PRIVATE_FROZEN_RECEIPT_MATCH",
+    "INTEGRITY_AND_FK_OK data/jobhunter.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/data/current-cohort.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/v9-new-pending-clone.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-v31-prompt-probe/isolated-probe.sqlite3",
+    "MILESTONE_LINK_PRESENT AGENTS.md",
+    "MILESTONE_LINK_PRESENT README.md",
+    "MILESTONE_LINK_PRESENT docs/WORKING_MEMORY.md",
+    "MILESTONE_LINK_PRESENT docs/EXECUTION_TODO.md",
+    "MILESTONE_LINK_PRESENT docs/ROADMAP.md",
+    "MILESTONE_LINK_PRESENT docs/IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/CURRENT_STATE_RECONCILIATION_2026-10-10.md",
+    "MILESTONE_LINK_PRESENT docs/P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/working-memory/2026-11-13_JOBHUNTER_RESEARCH_PROMOTION_AND_MANUAL_REVIEW_INDEX.md",
+    "CHECK_COMPLETE"
+  ],
+  "runs": [
+    {
+      "elapsed_seconds": 15.90662282401172,
+      "error": "RuntimeError: cancel_prediction: AttributeError",
+      "formatted_prompt": {
+        "characters": 182,
+        "sha256": "fca28977aa84b8a3d47cffa182a019155bb01da746fdee28402082e8ec352ab5"
+      },
+      "generation_reservations": 2,
+      "host_trace_sha256": "36c8c1c56c6dc2b0762e891839ccc950bde9f46018a5d5a0f967ac319af2e381",
+      "http": {
+        "correct_answer": false,
+        "finish_reason": "length",
+        "http_status": 200,
+        "model_match": true,
+        "response_sha256": "f32d85621033b8c1e7a0578614b374ec5a2e696f95e94e43c9083f002abf264c",
+        "schema_valid": false,
+        "sdk_prompt_tokens": 41,
+        "terminal_response": true,
+        "usage": {
+          "completion_tokens": 128,
+          "completion_tokens_details": {
+            "reasoning_tokens": 125
+          },
+          "prompt_tokens": 42,
+          "total_tokens": 170
+        },
+        "usage_count_match": false
+      },
+      "http_request_sha256": "214aa5a2c807da7e0843c00d6f1b521c50a912c409494b161dca2096f32202e6",
+      "minimum": {
+        "gpu_free_mib": 4155.0,
+        "windows_available_bytes": 40258334720,
+        "wsl_available_kib": 50936544
+      },
+      "native_host_samples": 99,
+      "owned_instance_removed": false,
+      "parent_journal_sha256": "8a66c17158415499787aae2444a694ae52c08112bfac4d335441db81c50066a7",
+      "plan_sha256": "236470e2c67d0824746e3db469d846847f115ce9332edbcdc4cffd7c73d973aa",
+      "receipt_sha256": "ff3e4b0e5821cd926eb7f51bbf93dc5e1c5a4d077d6bb21f603fad2723375d01",
+      "reserved_controls": 15,
+      "resource_samples": 40,
+      "run": "structured-m0-20261130-01",
+      "script_sha256_at_execution": "e70a329c5a1e324f3c32416f1c1924c6b674b4613d5ac10af12bdbc04e7a4af8",
+      "sdk_cancel_terminal_established": false,
+      "sdk_cancel_usage": null,
+      "sdk_events": {
+        "auth_reserved": 3,
+        "cancel_message_reserved": 1,
+        "cancel_message_sent": 1,
+        "http_generation_reserved": 1,
+        "load_channel_reserved": 1,
+        "prediction_channel_reserved": 1,
+        "rpc_completed": 7,
+        "rpc_reserved": 7,
+        "tcp_reserved": 4,
+        "upgrade_reserved": 3
+      },
+      "sdk_journal_sha256": "1b876bcf95d183101f058ed4bd835202a6818703c002898ea157f77509c40667",
+      "status": "stopped",
+      "supervisor_max_sample_gap_seconds": 1.2050414085388184,
+      "swap_growth_mib": 0,
+      "thermal_throttling": false,
+      "tokenization": {
+        "token_count": 41,
+        "token_ids_sha256": "b5b5161cb40200d1aeb18ae85e450b445a061fc9b3d30d325f0ec0e453705258"
+      },
+      "unknown_outcome": true,
+      "windows_resource_exhaustion_event_change": false,
+      "wsl_oom_delta": 0
+    },
+    {
+      "cancel_request_sha256": "c203d005d055fd153c9bd1d4e9e05cae4e91a2e078a4dbdc1a3b9679735c7aa7",
+      "cancel_result_sha256": "5c5f0258c2ae302ff76e6177ba3f982a6bcdd82b2f857002a0c0d43be881a3ea",
+      "cancel_terminal_stats": {
+        "stopReason": "userStopped"
+      },
+      "elapsed_seconds": 16.988790923001943,
+      "error": "cancellation not established",
+      "executed_script_sha256": "33c15a82bc9fee699eb4fa6542de7bec6f3fb9189a625904f2e483d4d158b729",
+      "formatted_prompt": {
+        "characters": 182,
+        "sha256": "fca28977aa84b8a3d47cffa182a019155bb01da746fdee28402082e8ec352ab5"
+      },
+      "generation_reservations": 2,
+      "host_trace_sha256": "9a868579d8c415e54b711d740ca55ec68f9323a375c2e44bc6a4de13ab2bc68e",
+      "http": {
+        "correct_answer": true,
+        "finish_reason": "stop",
+        "http_status": 200,
+        "model_match": true,
+        "response_sha256": "f331399ad8ca4a4c06ce4f843b398fde8ca52d95410256713192fbe88f89f6f4",
+        "schema_valid": true,
+        "sdk_prompt_tokens": 41,
+        "terminal_response": true,
+        "usage": {
+          "completion_tokens": 160,
+          "completion_tokens_details": {
+            "reasoning_tokens": 139
+          },
+          "prompt_tokens": 42,
+          "total_tokens": 202
+        },
+        "usage_count_match": false
+      },
+      "http_request_sha256": "be2c55261fae35947d5ff48dd62cd9bfdd8ed399ae2809cbbbb4ed2e2dc0c8bf",
+      "minimum": {
+        "gpu_free_mib": 4032.0,
+        "windows_available_bytes": 40129474560,
+        "wsl_available_kib": 50939204
+      },
+      "native_host_samples": 107,
+      "owned_instance_removed": true,
+      "parent_journal_sha256": "e9c9fb7adbae27c1a67beaaba20c3a8e61553feb32f137868e1c195d1f2704b4",
+      "plan_sha256": "0ad4f7eb945c5e1adfb7e5316491a79c670fe47d0321763753e2430a35889f4d",
+      "receipt_sha256": "2bcf3f02c90865451129eacf7a6f89babc08daef174c1b8dad26ad041c1e3153",
+      "reserved_controls": 17,
+      "resource_samples": 40,
+      "run": "structured-m0-20261130-02",
+      "script_sha256_at_execution": "33c15a82bc9fee699eb4fa6542de7bec6f3fb9189a625904f2e483d4d158b729",
+      "sdk_cancel_full_accounting_gate": false,
+      "sdk_cancel_terminal_established": true,
+      "sdk_cancel_usage": null,
+      "sdk_events": {
+        "auth_reserved": 3,
+        "cancel_message_reserved": 1,
+        "cancel_message_sent": 1,
+        "http_generation_reserved": 1,
+        "load_channel_reserved": 1,
+        "prediction_channel_reserved": 1,
+        "prediction_target_verified": 1,
+        "rpc_completed": 9,
+        "rpc_reserved": 9,
+        "tcp_reserved": 4,
+        "upgrade_reserved": 3
+      },
+      "sdk_journal_sha256": "e5751d98f32bf43d9554dc60734f8c24ab42137689da99d4d81f87265c258f47",
+      "seconds_after_cancel": 0.0015369369939435273,
+      "status": "stopped",
+      "supervisor_max_sample_gap_seconds": 1.223912239074707,
+      "swap_growth_mib": 0,
+      "thermal_throttling": false,
+      "tokenization": {
+        "token_count": 41,
+        "token_ids_sha256": "b5b5161cb40200d1aeb18ae85e450b445a061fc9b3d30d325f0ec0e453705258"
+      },
+      "unknown_outcome": false,
+      "windows_resource_exhaustion_event_change": false,
+      "wsl_oom_delta": 0
+    }
+  ],
+  "server_terminal_cancel_observed": 1,
+  "tests": {
+    "focused_passed": 436,
+    "focused_seconds": 58.21,
+    "full_suite_not_run": true,
+    "new": 13,
+    "ruff": "passed"
+  }
+}

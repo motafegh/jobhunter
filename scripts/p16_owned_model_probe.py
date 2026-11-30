@@ -1,8 +1,8 @@
-"""One owned M0 non-generating load/tokenization qualification.
+"""Owned M0 technical qualification: load/tokenization or fixed synthetic generation.
 
 Parent reserves each fixed SDK operation, supervises time/resources, and
-records the actual child outcomes. This separate technical probe is not a
-frozen comparative cell and cannot send generation or source data.
+records actual outcomes. The structured mode admits only two fixed fictional
+predictions, never a comparative cell or source data.
 """
 
 from __future__ import annotations
@@ -48,6 +48,104 @@ OPS = (
     "unload",
     "final_inventory",
 )
+STRUCTURED_OPS = (*OPS[:-2], "http_structured", "cancel_prediction", *OPS[-2:])
+GEN_OPS = {"http_structured", "cancel_prediction"}
+CANCEL_PROMPT = (
+    "Write the numbers from one through five hundred, one number per line. Do not summarize."
+)
+HTTP_ROUTE = "http://" + HOST + "/v1/chat/completions"
+SCHEMA = {
+    "type": "object",
+    "properties": {"answer": {"type": "string"}},
+    "required": ["answer"],
+    "additionalProperties": False,
+}
+TECH_PLAN = ROOT / "docs/working-memory/2026-11-30_P16_M0_SYNTHETIC_PROBE_PROTOCOL.md"
+
+
+def structured_body(instance, output_cap=128):
+    if output_cap not in (128, 512):
+        raise ValueError("unexpected technical output cap")
+    return {
+        "model": instance,
+        "stream": False,
+        "temperature": 0,
+        "seed": 17,
+        "max_tokens": output_cap,
+        "messages": [
+            {"role": "system", "content": PROMPT["system"]},
+            {"role": "user", "content": PROMPT["user"]},
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "synthetic_color", "schema": SCHEMA},
+        },
+    }
+
+
+def summarize_http(status, body, instance):
+    result = {
+        "http_status": status,
+        "terminal_response": True,
+        "schema_valid": False,
+        "correct_answer": False,
+        "usage": None,
+        "model_match": False,
+        "finish_reason": None,
+    }
+    if status != 200:
+        return result
+    try:
+        data = json.loads(body)
+        result["model_match"] = data.get("model") == instance
+        usage = data.get("usage")
+        if (
+            isinstance(usage, dict)
+            and all(
+                type(usage.get(k)) is int and usage[k] >= 0
+                for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+            )
+            and usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"]
+        ):
+            result["usage"] = usage
+        choice = data["choices"][0]
+        result["finish_reason"] = choice.get("finish_reason")
+        answer = json.loads(choice["message"]["content"])
+        result["schema_valid"] = (
+            isinstance(answer, dict)
+            and set(answer) == {"answer"}
+            and isinstance(answer["answer"], str)
+        )
+        result["correct_answer"] = (
+            result["schema_valid"] and answer["answer"].strip().casefold() == "green"
+        )
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+        pass
+    return result
+
+
+def cancel_terminal_confirmed(value, instance):
+    """Server terminal reason and exact target are separate from usage."""
+    return (
+        value.get("cancel_sent") is True
+        and value.get("requested_model_specifier")
+        == {"type": "query", "query": {"identifier": instance}}
+        and value.get("returned_model_matches") is True
+        and value.get("server_terminal") is True
+        and value.get("stats", {}).get("stopReason") == "userStopped"
+    )
+
+
+def cancel_usage_within_budget(value):
+    count = value.get("stats", {}).get("predictedTokensCount")
+    return type(count) is int and 0 <= count < 512
+
+
+def cancel_confirmed(value, instance):
+    """Full terminal and measured accounting gate; unknown usage is not zero."""
+    return cancel_terminal_confirmed(value, instance) and cancel_usage_within_budget(value)
+
+
 RPC = {
     "catalog": ("system", "listDownloadedModels"),
     "inventory": ("llm", "listLoaded"),
@@ -123,7 +221,8 @@ def plan(run_id):
         or not rights["local_rehash"]["M0"]["verified"]
     ):
         raise ValueError("artifact/provenance receipt mismatch")
-    return {
+    structured = run_id.startswith("structured-m0-")
+    result = {
         "scope": "owned_non_generating_M0_technical_probe",
         "actual_experiment_cell": False,
         "generation_allowed": False,
@@ -145,6 +244,30 @@ def plan(run_id):
         "max_wall_seconds": 100,
         "operations": list(OPS),
     }
+    if structured:
+        if run_id != "structured-m0-20261130-02":
+            raise ValueError("no further structured run admitted by the recorded protocol")
+        protocol = ROOT / "docs/working-memory/2026-11-30_P16_M0_SYNTHETIC_PROBE_REV2.md"
+        result.update(
+            {
+                "scope": "owned_synthetic_M0_generation_probe",
+                "generation_allowed": True,
+                "generation_cap": 2,
+                "output_caps": {"http_structured": 512, "cancel_prediction": 512},
+                "template_opts": {"omitBosToken": False},
+                "control_cap": 17,
+                "max_tcp": 4,
+                "max_wall_seconds": 120,
+                "ttl_seconds": 150,
+                "operations": list(STRUCTURED_OPS),
+                "http_route": HTTP_ROUTE,
+                "http_request": structured_body(result["instance"], 512),
+                "cancel_prompt": CANCEL_PROMPT,
+                "technical_protocol_sha256": sha(TECH_PLAN.read_bytes()),
+                "technical_revision_sha256": sha(protocol.read_bytes()),
+            }
+        )
+    return result
 
 
 def host_samples(path, *, now=None):
@@ -236,10 +359,15 @@ def child(path):
     original_auth = _ws_impl.AsyncWebsocketHandler._authenticate
     original_rpc = sync_api._SyncSession.remote_call
     original_channel = sync_api._SyncSession._create_channel
+    original_cancel = sync_api.SyncChannel.cancel
 
     def audit(name, args):
         if name == "socket.connect":
-            if args[1] != ("127.0.0.1", 18080) or counts["tcp"] >= 3:
+            if (
+                args[1] != ("127.0.0.1", 18080)
+                or counts["tcp"] >= spec["max_tcp"]
+                or (current not in NAMESPACES and current != "http_structured")
+            ):
                 raise RuntimeError("out-of-scope socket")
             counts["tcp"] += 1
             event(journal, "tcp_reserved", op=current)
@@ -294,22 +422,43 @@ def child(path):
 
     @contextmanager
     def channel(self, endpoint):
-        if (
-            current != "load"
-            or self.API_NAMESPACE != "llm"
-            or endpoint._API_ENDPOINT != "loadModel"
-            or counts["op:load"]
-        ):
+        allowed = (current == "load" and endpoint._API_ENDPOINT == "loadModel") or (
+            spec["generation_allowed"]
+            and current == "cancel_prediction"
+            and endpoint._API_ENDPOINT == "predict"
+        )
+        if not allowed or self.API_NAMESPACE != "llm" or counts["op:" + current]:
             raise RuntimeError("unexpected channel")
-        counts["op:load"] += 1
-        event(journal, "load_channel_reserved")
+        counts["op:" + current] += 1
+        if current == "cancel_prediction":
+            selector = endpoint.creation_params["modelSpecifier"]
+            if selector != {"type": "query", "query": {"identifier": spec["instance"]}}:
+                raise RuntimeError("foreign prediction selector")
+            new(path / "cancel-request.json", endpoint.creation_params)
+            event(
+                journal,
+                "prediction_target_verified",
+                request_sha256=sha(encode(endpoint.creation_params)),
+            )
+        event(
+            journal, "load_channel_reserved" if current == "load" else "prediction_channel_reserved"
+        )
         with original_channel(self, endpoint) as ch:
             yield ch
+
+    def cancel(self):
+        if current != "cancel_prediction" or not spec["generation_allowed"] or counts["cancel"]:
+            raise RuntimeError("unexpected cancellation")
+        counts["cancel"] += 1
+        event(journal, "cancel_message_reserved")
+        original_cancel(self)
+        event(journal, "cancel_message_sent")
 
     _ws_impl.aconnect_ws = connect
     _ws_impl.AsyncWebsocketHandler._authenticate = auth
     sync_api._SyncSession.remote_call = rpc
     sync_api._SyncSession._create_channel = channel
+    sync_api.SyncChannel.cancel = cancel
     sys.addaudithook(audit)
     lmstudio.set_sync_api_timeout(55)
     client = lmstudio.Client(HOST)
@@ -317,14 +466,23 @@ def child(path):
     owned = None
     formatted = None
     seen = []
+    operations = spec["operations"]
+    token_count = None
+    verified_info = False
+    verified_config = False
+    http_terminal = False
     empty_inventories = set()
     try:
         for line in sys.stdin:
             command = json.loads(line)
             current = command["op"]
-            if current not in OPS or current in seen or command["ordinal"] != len(seen) + 1:
+            if current not in operations or current in seen or command["ordinal"] != len(seen) + 1:
                 raise ValueError("invalid parent operation")
-            if current != "unload" and current != "final_inventory" and current != OPS[len(seen)]:
+            if (
+                current != "unload"
+                and current != "final_inventory"
+                and current != operations[len(seen)]
+            ):
                 raise ValueError("out-of-order operation")
             seen.append(current)
             try:
@@ -372,12 +530,21 @@ def child(path):
                         or value["contextLength"] != 16384
                     ):
                         raise ValueError("loaded identity/context mismatch")
+                    verified_info = True
                 elif current == "config":
                     value = owned.get_load_config().to_dict()
+                    verified_config = (
+                        value["contextLength"] == 16384
+                        and value["gpu"]["ratio"] == 0.65
+                        and value["gpuStrictVramCap"] is True
+                        and value["offloadKVCacheToGpu"] is False
+                    )
                 elif current == "template":
                     chat = lmstudio.Chat(PROMPT["system"])
                     chat.add_user_message(PROMPT["user"])
-                    formatted = owned.apply_prompt_template(chat)
+                    formatted = owned.apply_prompt_template(
+                        chat, opts=spec.get("template_opts", {})
+                    )
                     if not formatted:
                         raise ValueError("empty formatted prompt")
                     new(path / "formatted-prompt.json", {"formatted": formatted})
@@ -389,7 +556,101 @@ def child(path):
                     if not tokens or any(type(t) is not int or t < 0 for t in tokens):
                         raise ValueError("invalid tokens")
                     new(path / "tokens.json", {"tokens": tokens})
-                    value = {"token_count": len(tokens), "token_ids_sha256": sha(encode(tokens))}
+                    token_count = len(tokens)
+                    value = {"token_count": token_count, "token_ids_sha256": sha(encode(tokens))}
+                elif current == "http_structured":
+                    if (
+                        not verified_info
+                        or not verified_config
+                        or not token_count
+                        or token_count + spec["http_request"]["max_tokens"] > 16384
+                        or owned.identifier != spec["instance"]
+                    ):
+                        raise ValueError("generation prerequisites missing")
+                    body = encode(spec["http_request"])
+                    new(path / "http-request.json", spec["http_request"])
+
+                    def http_hook(req, body=body):
+                        if (
+                            str(req.url) != HTTP_ROUTE
+                            or req.method != "POST"
+                            or req.content != body
+                            or counts["http"]
+                        ):
+                            raise RuntimeError("unexpected HTTP generation")
+                        counts["http"] += 1
+                        event(journal, "http_generation_reserved", request_sha256=sha(body))
+
+                    with (
+                        httpx.Client(
+                            trust_env=False,
+                            follow_redirects=False,
+                            timeout=30,
+                            event_hooks={"request": [http_hook]},
+                        ) as http,
+                        http.stream(
+                            "POST",
+                            HTTP_ROUTE,
+                            content=body,
+                            headers={"Content-Type": "application/json"},
+                        ) as response,
+                    ):
+                        chunks = []
+                        total = 0
+                        for chunk in response.iter_bytes():
+                            total += len(chunk)
+                            if total > 128 * 1024:
+                                raise ValueError("response cap exceeded")
+                            chunks.append(chunk)
+                        raw = b"".join(chunks)
+                        with (path / "http-response.bin").open("xb") as f:
+                            f.write(raw)
+                            f.flush()
+                            os.fsync(f.fileno())
+                        value = summarize_http(response.status_code, raw, spec["instance"])
+                        value["response_sha256"] = sha(raw)
+                        value["sdk_prompt_tokens"] = token_count
+                        value["usage_count_match"] = (
+                            value["usage"] is not None
+                            and value["usage"]["prompt_tokens"] == token_count
+                        )
+                        http_terminal = (
+                            response.status_code == 200
+                            and value["model_match"]
+                            and value["finish_reason"] in {"stop", "length"}
+                        )
+                elif current == "cancel_prediction":
+                    if not http_terminal or not verified_info or not verified_config:
+                        raise ValueError("prediction prerequisites missing")
+                    count = 0
+                    sent_at = None
+                    stream = owned.respond_stream(
+                        CANCEL_PROMPT, config={"maxTokens": 512, "temperature": 0}
+                    )
+                    for _fragment in stream:
+                        count += 1
+                        if sent_at is None:
+                            stream.cancel()
+                            sent_at = time.monotonic()
+                    result = stream.result()
+                    value = {
+                        "cancel_sent": counts["cancel"] == 1,
+                        "fragments_seen": count,
+                        "requested_model_specifier": json.loads(
+                            (path / "cancel-request.json").read_bytes()
+                        )["modelSpecifier"],
+                        "returned_model": result.model_info.to_dict(),
+                        "returned_model_matches": model_matches(
+                            result.model_info.to_dict(), spec["artifact"]
+                        )
+                        and result.model_info.model_key == selected.model_key,
+                        "server_terminal": True,
+                        "stats": result.stats.to_dict(),
+                        "seconds_after_cancel": time.monotonic() - sent_at
+                        if sent_at is not None
+                        else None,
+                    }
+                    new(path / "cancel-result.json", {**value, "content": result.content})
                 elif current == "unload":
                     if owned is None or owned.identifier != spec["instance"]:
                         raise ValueError("no owned instance")
@@ -444,7 +705,11 @@ def run(run_id):
     started = time.monotonic()
     results = {}
     control = 0
+    generation = 0
     samples = 0
+    last_sample = None
+    max_sample_gap = 0.0
+    degraded_cleanup_monitoring = False
     minimum = {"gpu_free_mib": None, "windows_available_bytes": None, "wsl_available_kib": None}
     worker = None
     owned = False
@@ -452,7 +717,7 @@ def run(run_id):
     error = None
 
     def sample():
-        nonlocal samples
+        nonlocal samples, last_sample, max_sample_gap
         local = observe_local_resources()
         safety = sample_local_safety(baseline)
         h = host_samples(host)
@@ -477,34 +742,61 @@ def run(run_id):
         ):
             minimum[key] = value if minimum[key] is None else min(minimum[key], value)
         samples += 1
-        event(log, "resource_sample", host=h, gpu=g, wsl=w, safety=safety)
+        measured_at = time.monotonic()
+        gap = measured_at - last_sample if last_sample is not None else 0.0
+        last_sample = measured_at
+        max_sample_gap = max(max_sample_gap, gap)
+        event(
+            log, "resource_sample", host=h, gpu=g, wsl=w, safety=safety, monotonic_gap_seconds=gap
+        )
+        if gap > 1:
+            raise ValueError("resource sampling cadence exceeded")
 
     def invoke(op, *, cleanup=False):
-        nonlocal control, unknown
-        if not cleanup:
-            sample()
-        cost = 3 if op in NAMESPACES else 1
-        if control + cost > 16 or time.monotonic() - started > 100:
+        nonlocal control, generation, unknown, degraded_cleanup_monitoring
+
+        def monitor():
+            nonlocal degraded_cleanup_monitoring
+            try:
+                sample()
+            except Exception as exc:
+                if not cleanup:
+                    raise
+                degraded_cleanup_monitoring = True
+                event(log, "cleanup_monitor_degraded", error_type=type(exc).__name__)
+
+        monitor()
+        gen = int(op in GEN_OPS)
+        cost = 3 if op in NAMESPACES else 0 if op == "http_structured" else 1
+        if (
+            control + cost > spec["control_cap"]
+            or generation + gen > spec.get("generation_cap", 0)
+            or time.monotonic() - started > spec["max_wall_seconds"]
+        ):
             raise ValueError("probe budget exhausted")
         control += cost
+        generation += gen
         ordinal = len(results) + 1
-        event(log, "operation_reserved", op=op, ordinal=ordinal, control=cost)
+        event(log, "operation_reserved", op=op, ordinal=ordinal, control=cost, generation=gen)
         worker.stdin.write(encode({"op": op, "ordinal": ordinal}))
         worker.stdin.flush()
         target = path / f"result-{ordinal:02d}.json"
-        deadline = min(started + 100, time.monotonic() + (55 if op == "load" else 8))
+        deadline = min(
+            started + spec["max_wall_seconds"],
+            time.monotonic() + (55 if op == "load" else 35 if op in GEN_OPS else 8),
+        )
         next_sample = time.monotonic()
         while not target.is_file():
             if worker.poll() is not None or time.monotonic() >= deadline:
                 unknown = True
                 raise RuntimeError("operation outcome unknown")
-            if not cleanup and time.monotonic() >= next_sample:
+            if time.monotonic() >= next_sample:
                 try:
-                    sample()
+                    monitor()
                 except Exception:
                     unknown = True
                     raise
-                next_sample = time.monotonic() + 0.4
+                next_sample = time.monotonic() + 0.2
             time.sleep(0.05)
         # Exclusive file publication is not atomic; wait for its complete JSON line.
         while True:
@@ -522,7 +814,7 @@ def run(run_id):
         results[op] = result
         event(log, "operation_completed", op=op, status=result["status"])
         if result["status"] != "completed":
-            if op == "load":
+            if op == "load" or op in GEN_OPS:
                 unknown = True
             raise RuntimeError(f"{op}: {result.get('error_type')}")
         return result["value"]
@@ -550,6 +842,24 @@ def run(run_id):
         invoke("config")
         invoke("template")
         invoke("tokenize")
+        if spec["generation_allowed"]:
+            http_result = invoke("http_structured")
+            if (
+                http_result["http_status"] != 200
+                or not http_result["model_match"]
+                or http_result["finish_reason"] not in {"stop", "length"}
+            ):
+                unknown = True
+                raise RuntimeError("HTTP generation terminal status unverified")
+            cancel_result = invoke("cancel_prediction")
+            if not cancel_confirmed(cancel_result, spec["instance"]):
+                error = "cancellation not established"
+            if not (
+                http_result["correct_answer"]
+                and http_result["usage_count_match"]
+                and http_result["finish_reason"] == "stop"
+            ):
+                error = error or "fixed HTTP correctness or token parity not established"
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
     finally:
@@ -583,6 +893,8 @@ def run(run_id):
         error = error or "weight identity changed"
     if error is None and not removed:
         error = "cleanup not confirmed"
+    if degraded_cleanup_monitoring or max_sample_gap > 1:
+        error = error or "resource monitoring cadence/cleanup qualification incomplete"
     result = {
         "scope": spec["scope"],
         "status": "completed" if error is None and not unknown else "stopped",
@@ -590,14 +902,28 @@ def run(run_id):
         "unknown_outcome": unknown,
         "control_reserved": control,
         "resource_samples": samples,
+        "max_sample_gap_seconds": max_sample_gap,
+        "cleanup_monitoring_degraded": degraded_cleanup_monitoring,
         "minimum": minimum,
         "elapsed_seconds": time.monotonic() - started,
         "results": results,
         "owned_instance_removed": removed,
         "weight_identity_stable": stable,
-        "generation_requests": 0,
+        "generation_requests": generation,
         "actual_experiment_cell": False,
         "http_template_parity_established": False,
+        "fixed_http_usage_count_match": results.get("http_structured", {})
+        .get("value", {})
+        .get("usage_count_match"),
+        "sdk_cancellation_confirmed": cancel_terminal_confirmed(
+            results.get("cancel_prediction", {}).get("value", {}), spec["instance"]
+        ),
+        "sdk_cancellation_usage_within_budget": cancel_usage_within_budget(
+            results.get("cancel_prediction", {}).get("value", {})
+        ),
+        "sdk_cancellation_full_gate": cancel_confirmed(
+            results.get("cancel_prediction", {}).get("value", {}), spec["instance"]
+        ),
         "server_idle_established": False,
         "inference_authorized": False,
     }
