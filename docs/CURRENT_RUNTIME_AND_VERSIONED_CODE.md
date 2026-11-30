@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-11-30 owned runtime:** [Native Windows monitoring and M0 technical probe](working-memory/2026-11-30_P16_EVOLUTION_E3_M0_OWNED_LOAD_AND_HOST_MONITOR.md) — actual native host measurements and two explicitly owned Gemma E4B loads/16384 context/SDK template+41 tokens/confirmed cleanup. Earlier stale monitor stop retained; 423 focused tests. Next bounded structured HTTP parity/cancellation and M1, evaluation seal independent. Zero generation/production changes.
+
 **2026-11-30 readiness:** [Actual SDK discovery and source-first preparation](working-memory/2026-11-30_P16_EVOLUTION_E3_SDK_AND_REFERENCE_PREPARATION.md) — isolated SDK 1.5.0 installed and one actual read-only listLoaded RPC succeeded, zero loaded LLM handles. Nine private original-source drafts (160 grouped assertions, 45 questions), frozen numerical scoring subset and 411 focused tests verified. Owned model load/parity and adjudicated evaluation seal next. No generation, mutations or production change.
 
 **2026-11-29 readiness resolution:** [Closure actions and evidence](working-memory/2026-11-29_P16_EVOLUTION_E3_READINESS_RESOLUTION.md) — exact primary M0/M1 weight association and local rehash, scoped license review, actual thermal/WSL OOM/swap sampler verified (45 focused tests). M2 is conditional only. Parallelize applicable remaining gates; no extra generic offline architecture. Windows host query blocked by remote validator; no bypass. No live calls.

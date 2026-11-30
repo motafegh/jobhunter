@@ -1,0 +1,249 @@
+{
+  "E3_1_closed": false,
+  "actual_experiment_cells": 0,
+  "actual_generation_requests": 0,
+  "actual_loads_completed": 2,
+  "actual_owned_unloads_confirmed": 2,
+  "actual_sdk_control_reservations": 41,
+  "base": "848a958a4b3ddfbc7e945703d0d00f2fb5fdbc18",
+  "execution_identity": {
+    "contract": "p16-offline-execution-identity-v1",
+    "packages": {
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "instructor": "1.15.4",
+      "jsonschema": "4.26.0",
+      "openai": "2.53.0",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "tenacity": "9.1.4"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "source_files": 231,
+    "source_tree_sha256": "d868ebb9b3fb8b73b0076adbf9c9b40696d136043461b794da25b61a55f26ebe"
+  },
+  "file_sha256": {
+    "scripts/p16_owned_model_probe.py": "7339b735431458107caa1e4d4046174624c72fc8897ea030b2f5a3724d0243ff",
+    "scripts/p16_windows_host_monitor.py": "7d546c5c0c40d81283b4f4963aba327b298c27c5c4003da650f1ad680233486d",
+    "tests/test_p16_lab_owned_probe.py": "3a9561a19bfd13e9f465b004ef012505409e98f88af1af7d3d068a9c1a9f8496"
+  },
+  "frozen_requirements_unchanged": true,
+  "limitations": [
+    "Non-generating technical probe, not full inference qualification",
+    "Exact weight file hash plus reported path/size; not loaded-byte or active backend binary attestation",
+    "Host receipt arrival freshness, native timestamps recorded; Windows event 2004 is not comprehensive OOM detection",
+    "Cooperative local lease only; no exclusive server-wide admission or cancellation/idle guarantee",
+    "Cleanup bounded but normal safety sampling skipped during cleanup; a stalled resource query can delay deadline enforcement",
+    "HTTP structured-output token parity and source evaluator seal remain open"
+  ],
+  "model_rehash": {
+    "bytes": 5101713792,
+    "file_receipt_sha256": "ce6879658dd329fd952045d8d21960c4a230d7b6b23e91f20499bf61fe7c1baa",
+    "sha256": "e8cd1a4c5162dfa355c567b4099206793793b5548951f077f376a0076dc0a058"
+  },
+  "previous_ci": {
+    "conclusion": "success",
+    "id": 46409560217
+  },
+  "protected_state": [
+    "BASELINE_MATCH corpus/manifest.json",
+    "BASELINE_MATCH data/jobhunter.sqlite3",
+    "PRIVATE_FROZEN_RECEIPT_MATCH",
+    "INTEGRITY_AND_FK_OK data/jobhunter.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/data/current-cohort.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/v9-new-pending-clone.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-v31-prompt-probe/isolated-probe.sqlite3",
+    "MILESTONE_LINK_PRESENT AGENTS.md",
+    "MILESTONE_LINK_PRESENT README.md",
+    "MILESTONE_LINK_PRESENT docs/WORKING_MEMORY.md",
+    "MILESTONE_LINK_PRESENT docs/EXECUTION_TODO.md",
+    "MILESTONE_LINK_PRESENT docs/ROADMAP.md",
+    "MILESTONE_LINK_PRESENT docs/IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/CURRENT_STATE_RECONCILIATION_2026-10-10.md",
+    "MILESTONE_LINK_PRESENT docs/P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/working-memory/2026-11-13_JOBHUNTER_RESEARCH_PROMOTION_AND_MANUAL_REVIEW_INDEX.md",
+    "CHECK_COMPLETE"
+  ],
+  "runs": [
+    {
+      "actual_generation": 0,
+      "elapsed_seconds": 1.6665515579952626,
+      "error": "ValueError: host sample stale or future",
+      "host_monitor_sha256_at_execution": "1698671f08c50095491adf39618c60bcfee2c36511be457634fb785b111c3e13",
+      "host_trace_sha256": "fb33933342a809f12d4ca291c540d6bee1b0b68777eec30ddbab2d55863cd2bc",
+      "late_readonly_embedding_inventory_empty": true,
+      "minimum": {
+        "gpu_free_mib": 6879.0,
+        "windows_available_bytes": 47654612992,
+        "wsl_available_kib": 51124572
+      },
+      "native_host_samples": 26,
+      "native_max_sample_gap_seconds": 0.5071010589599609,
+      "owned_instance_removed": false,
+      "parent_journal_sha256": "63f8f302d56e677006dcfc1f081d20970d0a25e069ce76324b92e62b1e2c3179",
+      "plan_sha256": "f6458c6ee5f3593486010d814bc78a79888bfc6a801438c9e88b8c3717ebc0fe",
+      "receipt_sha256": "73a58db4544873bdc4453cae256a41bfa7e9f0d2117a1da30ccb5324224062fa",
+      "reserved_controls": 9,
+      "resource_samples": 7,
+      "run": "owned-m0-20261130-01",
+      "script_sha256_at_execution": "ccd7e0fee314547fa2b53dc52cfa1da1f6e5b533d64055685e97eeedbf0588ad",
+      "sdk_events": {
+        "auth_reserved": 3,
+        "rpc_completed": 3,
+        "rpc_reserved": 3,
+        "tcp_reserved": 3,
+        "upgrade_reserved": 3
+      },
+      "sdk_journal_sha256": "143c7e8d64fe5779f2359a4d29759af0cbffa33847ad9a50d474b1254c504208",
+      "status": "stopped",
+      "supervisor_max_sample_gap_seconds": 0.4353342056274414,
+      "unknown_at_stop": true
+    },
+    {
+      "actual_generation": 0,
+      "elapsed_seconds": 9.81234825401043,
+      "error": null,
+      "formatted_prompt": {
+        "characters": 182,
+        "sha256": "fca28977aa84b8a3d47cffa182a019155bb01da746fdee28402082e8ec352ab5"
+      },
+      "host_monitor_sha256_at_execution": "7d546c5c0c40d81283b4f4963aba327b298c27c5c4003da650f1ad680233486d",
+      "host_trace_sha256": "b317597b03dc3dc62025aa8c8359c290e9c1aed13c7a41a2b8f7ebca3828804e",
+      "load_config": {
+        "contextLength": 16384,
+        "flashAttention": true,
+        "gpu": {
+          "disabledGpus": [],
+          "ratio": 0.65,
+          "splitStrategy": "evenly"
+        },
+        "gpuStrictVramCap": true,
+        "offloadKVCacheToGpu": false
+      },
+      "max_gpu_temperature_c": 46.1,
+      "max_host_arrival_age_seconds": 0.23173165321350098,
+      "minimum": {
+        "gpu_free_mib": 4296.0,
+        "windows_available_bytes": 41373667328,
+        "wsl_available_kib": 50972604
+      },
+      "model_info": {
+        "architecture": "gemma4",
+        "contextLength": 16384,
+        "maxContextLength": 131072,
+        "modelKey": "gemma-4-e4b-it-ud",
+        "path": "lmstudio-community/gemma-4-E4B-it-UD-Q4_K_XL/gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+        "sizeBytes": 5101713792
+      },
+      "native_host_samples": 93,
+      "native_max_sample_gap_seconds": 0.2762613296508789,
+      "owned_instance_removed": true,
+      "parent_journal_sha256": "043f928c60c221d22bff811a52856a554a5cb77239a533c830ccf9401242821b",
+      "plan_sha256": "d3336105c3ca312d137cbf6650984d8b4fb466ca41104c8231627cdf75f73ed7",
+      "receipt_sha256": "f839dce8b4512f74cf1f6c277e214afc612b7422aa869a673af4ef8a4f46ae36",
+      "reserved_controls": 16,
+      "resource_samples": 27,
+      "run": "owned-m0-20261130-02",
+      "script_sha256_at_execution": "9e71fdfed341563f992eb5cd53ed3727a6ea8a49b9b065f5e0b0c3ac172ff6db",
+      "sdk_events": {
+        "auth_reserved": 3,
+        "load_channel_reserved": 1,
+        "rpc_completed": 9,
+        "rpc_reserved": 9,
+        "tcp_reserved": 3,
+        "upgrade_reserved": 3
+      },
+      "sdk_journal_sha256": "1dc107a9c274a1ad662f5770edc80d4b6114a013121c44b88b3cbf0d1e90edac",
+      "status": "completed",
+      "supervisor_max_sample_gap_seconds": 0.923436164855957,
+      "swap_growth_mib": 0,
+      "thermal_throttling": false,
+      "tokenization": {
+        "token_count": 41,
+        "token_ids_sha256": "b5b5161cb40200d1aeb18ae85e450b445a061fc9b3d30d325f0ec0e453705258"
+      },
+      "unknown_at_stop": false,
+      "windows_resource_exhaustion_event_change": false,
+      "wsl_oom_delta": 0
+    },
+    {
+      "actual_generation": 0,
+      "elapsed_seconds": 7.97122816699266,
+      "error": null,
+      "formatted_prompt": {
+        "characters": 182,
+        "sha256": "fca28977aa84b8a3d47cffa182a019155bb01da746fdee28402082e8ec352ab5"
+      },
+      "host_monitor_sha256_at_execution": "7d546c5c0c40d81283b4f4963aba327b298c27c5c4003da650f1ad680233486d",
+      "host_trace_sha256": "001a64694a8669566382e95f6e5ae6aab887723ece7fb827179e79f3646ece6d",
+      "load_config": {
+        "contextLength": 16384,
+        "flashAttention": true,
+        "gpu": {
+          "disabledGpus": [],
+          "ratio": 0.65,
+          "splitStrategy": "evenly"
+        },
+        "gpuStrictVramCap": true,
+        "offloadKVCacheToGpu": false
+      },
+      "max_gpu_temperature_c": 45.4,
+      "max_host_arrival_age_seconds": 0.23242640495300293,
+      "minimum": {
+        "gpu_free_mib": 4296.0,
+        "windows_available_bytes": 41410977792,
+        "wsl_available_kib": 51179684
+      },
+      "model_info": {
+        "architecture": "gemma4",
+        "contextLength": 16384,
+        "maxContextLength": 131072,
+        "modelKey": "gemma-4-e4b-it-ud",
+        "path": "lmstudio-community/gemma-4-E4B-it-UD-Q4_K_XL/gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+        "sizeBytes": 5101713792
+      },
+      "native_host_samples": 84,
+      "native_max_sample_gap_seconds": 0.2735929489135742,
+      "owned_instance_removed": true,
+      "parent_journal_sha256": "d59c03b567bee913b808a00749dbad926d2ceb9db2ee49cedfbfd28ba525386e",
+      "plan_sha256": "de3ca514993daa677fbe48707fef8deb3d2227e6402e2cd5d11e6c879a00c5f9",
+      "receipt_sha256": "9b192aee3936c70bef65f7ae1bce4d3e4a5ca70c81a79572d4f33017307c27c3",
+      "reserved_controls": 16,
+      "resource_samples": 24,
+      "run": "owned-m0-20261130-03",
+      "script_sha256_at_execution": "7339b735431458107caa1e4d4046174624c72fc8897ea030b2f5a3724d0243ff",
+      "sdk_events": {
+        "auth_reserved": 3,
+        "load_channel_reserved": 1,
+        "rpc_completed": 9,
+        "rpc_reserved": 9,
+        "tcp_reserved": 3,
+        "upgrade_reserved": 3
+      },
+      "sdk_journal_sha256": "b0e58533e476ceaa1653d0d05ce822637f18829fab7b3e640ec4ccb930f1d7c8",
+      "status": "completed",
+      "supervisor_max_sample_gap_seconds": 0.9048902988433838,
+      "swap_growth_mib": 0,
+      "thermal_throttling": false,
+      "tokenization": {
+        "token_count": 41,
+        "token_ids_sha256": "b5b5161cb40200d1aeb18ae85e450b445a061fc9b3d30d325f0ec0e453705258"
+      },
+      "unknown_at_stop": false,
+      "windows_resource_exhaustion_event_change": false,
+      "wsl_oom_delta": 0
+    }
+  ],
+  "tests": {
+    "focused_passed": 423,
+    "focused_seconds": 55.16,
+    "full_suite_not_run": true,
+    "new": 12,
+    "ruff": "passed"
+  },
+  "windows_native_access": {
+    "host_monitor_processes_exited": true,
+    "initial_available_bytes": 48956588032,
+    "native_monitor_smoke_samples": 10
+  }
+}
