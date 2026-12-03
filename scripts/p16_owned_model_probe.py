@@ -269,6 +269,16 @@ def plan(run_id):
         "max_wall_seconds": 100,
         "operations": list(OPS),
     }
+    if run_id.startswith("broker-controls-"):
+        result.update(
+            {
+                "scope": "parent_broker_read_only_controls",
+                "operations": list(OPS[:3]),
+                "control_cap": 9,
+                "max_wall_seconds": 25,
+                "generation_allowed": False,
+            }
+        )
     if structured:
         protocol = (
             ROOT
@@ -786,6 +796,7 @@ def run(run_id):
     )
 
     spec = plan(run_id)
+    broker_controls = spec["scope"] == "parent_broker_read_only_controls"
     weight = Path("/mnt/f/LLM") / spec["artifact"]["artifact_catalog_path"]
     if list(_file_identity(weight)) != spec["file_identity"]:
         raise ValueError("weight changed since rehash")
@@ -881,6 +892,8 @@ def run(run_id):
                 degraded_cleanup_monitoring = True
                 event(log, "cleanup_monitor_degraded", error_type=type(exc).__name__)
 
+        if broker_controls and (op not in OPS[:3] or cleanup):
+            raise ValueError("broker control operation forbidden")
         monitor()
         gen = int(op in GEN_OPS)
         cost = 3 if op in NAMESPACES else 0 if op == "http_structured" else 1
@@ -945,42 +958,49 @@ def run(run_id):
             stdout=subprocess.DEVNULL,
             stderr=(path / "sdk-stderr.log").open("xb"),
         )
-        catalog = invoke("catalog")
-        if not model_matches(catalog, spec["artifact"]):
-            raise ValueError("catalog mismatch")
-        if invoke("inventory") or invoke("embeddings"):
-            raise ValueError("pre-existing loaded model; refuse load")
-        loaded = invoke("load")
-        owned = loaded["identifier"] == spec["instance"]
-        if not owned:
-            raise ValueError("ownership mismatch")
-        invoke("info")
-        invoke("config")
-        invoke("template")
-        invoke("tokenize")
-        if spec["generation_allowed"]:
-            http_result = invoke("http_structured")
-            if (
-                http_result["http_status"] != 200
-                or not http_result["model_match"]
-                or http_result["finish_reason"] not in {"stop", "length"}
-            ):
-                unknown = True
-                raise RuntimeError("HTTP generation terminal status unverified")
-            if "cancel_prediction" in spec["operations"]:
-                cancel_result = invoke("cancel_prediction")
-                if not cancel_confirmed(cancel_result, spec["instance"]):
-                    error = (
-                        "cancellation usage unknown or outside budget"
-                        if cancel_terminal_confirmed(cancel_result, spec["instance"])
-                        else "cancellation terminal not established"
-                    )
-            if not (
-                http_result["correct_answer"]
-                and http_result["usage_count_match"]
-                and http_result["finish_reason"] == "stop"
-            ):
-                error = error or "fixed HTTP correctness or token parity not established"
+        if broker_controls:
+            from jobhunter.p16_lab_broker import OWNED_CONTROL_OPS, OwnedControlBroker
+
+            broker = OwnedControlBroker(invoke)
+            for ordinal, op in enumerate(OWNED_CONTROL_OPS, 1):
+                broker.dispatch({"op": op, "ordinal": ordinal})
+        else:
+            catalog = invoke("catalog")
+            if not model_matches(catalog, spec["artifact"]):
+                raise ValueError("catalog mismatch")
+            if invoke("inventory") or invoke("embeddings"):
+                raise ValueError("pre-existing loaded model; refuse load")
+            loaded = invoke("load")
+            owned = loaded["identifier"] == spec["instance"]
+            if not owned:
+                raise ValueError("ownership mismatch")
+            invoke("info")
+            invoke("config")
+            invoke("template")
+            invoke("tokenize")
+            if spec["generation_allowed"]:
+                http_result = invoke("http_structured")
+                if (
+                    http_result["http_status"] != 200
+                    or not http_result["model_match"]
+                    or http_result["finish_reason"] not in {"stop", "length"}
+                ):
+                    unknown = True
+                    raise RuntimeError("HTTP generation terminal status unverified")
+                if "cancel_prediction" in spec["operations"]:
+                    cancel_result = invoke("cancel_prediction")
+                    if not cancel_confirmed(cancel_result, spec["instance"]):
+                        error = (
+                            "cancellation usage unknown or outside budget"
+                            if cancel_terminal_confirmed(cancel_result, spec["instance"])
+                            else "cancellation terminal not established"
+                        )
+                if not (
+                    http_result["correct_answer"]
+                    and http_result["usage_count_match"]
+                    and http_result["finish_reason"] == "stop"
+                ):
+                    error = error or "fixed HTTP correctness or token parity not established"
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
     finally:
@@ -1012,7 +1032,7 @@ def run(run_id):
     removed = cleanup_confirmed(results, spec["instance"])
     if not stable:
         error = error or "weight identity changed"
-    if error is None and not removed:
+    if error is None and not removed and not broker_controls:
         error = "cleanup not confirmed"
     if degraded_cleanup_monitoring or max_sample_gap > 1:
         error = error or "resource monitoring cadence/cleanup qualification incomplete"
@@ -1029,6 +1049,7 @@ def run(run_id):
         "elapsed_seconds": time.monotonic() - started,
         "results": results,
         "owned_instance_removed": removed,
+        **({"model_mutations": 0, "broker_controls_only": True} if broker_controls else {}),
         "weight_identity_stable": stable,
         "generation_requests": generation,
         "actual_experiment_cell": False,

@@ -115,3 +115,66 @@ def test_broker_cannot_start_unknown_or_reuse(request):
     data["adapter_report"]["finished"] = 999
     (path / "broker-result.json").write_text(json.dumps(data))
     assert not verify_broker_result(root_path, "valid")
+
+
+def test_owned_control_broker_parent_accounting():
+    from jobhunter.p16_lab_broker import OWNED_CONTROL_OPS, OwnedControlBroker
+
+    reservations = []
+
+    def invoke(op):
+        reservations.append((op, 3))
+        return {"op": op}
+
+    broker = OwnedControlBroker(invoke)
+    for ordinal, op in enumerate(OWNED_CONTROL_OPS, 1):
+        assert broker.dispatch({"op": op, "ordinal": ordinal}) == {"op": op}
+    assert reservations == [("catalog", 3), ("inventory", 3), ("embeddings", 3)]
+    assert broker.completed == 3
+    with pytest.raises(ValueError):
+        broker.dispatch({"op": "catalog", "ordinal": 4})
+    assert sum(cost for _, cost in reservations) == 9
+
+
+@pytest.mark.parametrize(
+    "frame",
+    [
+        {"op": "http_structured", "ordinal": 1},
+        {"op": "cancel_prediction", "ordinal": 1},
+        {"op": "load", "ordinal": 1},
+        {"op": "unload", "ordinal": 1},
+        {"op": "info", "ordinal": 1, "instance": "foreign"},
+        {"op": "catalog", "ordinal": 1, "instance": "foreign"},
+        {"op": "template", "ordinal": 1},
+        {"op": "tokenize", "ordinal": 1},
+        {"op": "inventory", "ordinal": 1},
+        {"op": "catalog", "ordinal": True},
+    ],
+)
+def test_owned_control_broker_rejects_before_supervisor(frame):
+    from jobhunter.p16_lab_broker import OwnedControlBroker
+
+    calls = []
+    broker = OwnedControlBroker(calls.append)
+    with pytest.raises(ValueError):
+        broker.dispatch(frame)
+    with pytest.raises(ValueError):
+        broker.dispatch({"op": "catalog", "ordinal": 1})
+    assert not calls and broker.stopped
+
+
+def test_owned_control_broker_failure_cannot_retry():
+    from jobhunter.p16_lab_broker import OwnedControlBroker
+
+    calls = []
+
+    def invoke(op):
+        calls.append(op)
+        raise TimeoutError
+
+    broker = OwnedControlBroker(invoke)
+    with pytest.raises(TimeoutError):
+        broker.dispatch({"op": "catalog", "ordinal": 1})
+    with pytest.raises(ValueError):
+        broker.dispatch({"op": "catalog", "ordinal": 1})
+    assert calls == ["catalog"]

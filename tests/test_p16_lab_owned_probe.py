@@ -99,3 +99,83 @@ def test_fixed_control_accounting_and_no_prediction():
     assert sum(3 if op in P["NAMESPACES"] else 1 for op in P["OPS"]) == 16
     assert not any("predict" in endpoint.lower() for _, endpoint in P["RPC"].values())
     assert P["CONFIG"]["contextLength"] == 16384
+
+
+def test_broker_controls_use_supervisor_reservations(tmp_path, monkeypatch):
+    """Exercise the actual parent run with a fake SDK worker and safe sensors."""
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    import jobhunter.p16_lab_qualification as q
+
+    run = P["run"]
+    g = run.__globals__
+    run_id = "broker-controls-offline"
+    instance = "jobhunter-e3-" + run_id
+    spec = {
+        "scope": "parent_broker_read_only_controls",
+        "artifact": {"artifact_catalog_path": "fake.gguf"},
+        "file_identity": [1],
+        "instance": instance,
+        "generation_allowed": False,
+        "control_cap": 9,
+        "max_wall_seconds": 25,
+        "operations": list(P["OPS"][:3]),
+    }
+    monkeypatch.setitem(g, "PRIVATE", tmp_path)
+    monkeypatch.setitem(g, "plan", lambda _: spec)
+    monkeypatch.setattr(q, "_file_identity", lambda _: [1])
+    monkeypatch.setattr(q, "local_safety_baseline", lambda: {})
+    monkeypatch.setattr(
+        q,
+        "observe_local_resources",
+        lambda: {
+            "gpu": {"free_mib": 1024},
+            "wsl": {"MemAvailable": 16 * 1024**2},
+            "duration_seconds": 0.01,
+        },
+    )
+    monkeypatch.setattr(
+        q,
+        "sample_local_safety",
+        lambda _: {
+            "local_observation_complete": True,
+            "gpu_thermal_throttling": False,
+            "wsl_oom_kill_delta": 0,
+            "wsl_swap_growth_mib": 0,
+            "duration_seconds": 0.01,
+        },
+    )
+    monkeypatch.setitem(g, "host_samples", lambda _: {"available_bytes": 16 * 1024**3})
+    commands = []
+
+    def write(raw):
+        command = json.loads(raw)
+        commands.append(command)
+        rows = [
+            json.loads(line)
+            for line in (tmp_path / run_id / "parent.jsonl").read_text().splitlines()
+        ]
+        assert rows[-1]["event"] == "operation_reserved"
+        assert rows[-1]["op"] == command["op"]
+        assert rows[-1]["control"] == 3 and rows[-1]["generation"] == 0
+        target = tmp_path / run_id / f"result-{command['ordinal']:02d}.json"
+        target.write_text(json.dumps({"op": command["op"], "status": "completed", "value": []}))
+
+    def launch(*args, **kwargs):
+        kwargs["stderr"].close()
+        return SimpleNamespace(
+            stdin=SimpleNamespace(write=write, flush=lambda: None, close=lambda: None),
+            poll=lambda: None,
+            wait=lambda **_: 0,
+        )
+
+    monkeypatch.setattr(g["subprocess"], "Popen", launch)
+    result = run(run_id)
+    assert [c["op"] for c in commands] == ["catalog", "inventory", "embeddings"]
+    assert result["status"] == "completed"
+    assert result["control_reserved"] == 9
+    assert result["generation_requests"] == result["model_mutations"] == 0
+    assert not result["owned_instance_removed"] and not result["server_idle_established"]
+    assert not result["inference_authorized"]
+    assert (Path(tmp_path) / f"{run_id}.host.stop").exists()

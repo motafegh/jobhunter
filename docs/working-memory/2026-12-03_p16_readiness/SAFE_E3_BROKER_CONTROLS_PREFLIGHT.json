@@ -1,0 +1,137 @@
+{
+  "actual_experiment_cells": 0,
+  "actual_generation_requests": 0,
+  "actual_model_mutations": 0,
+  "base": "0746fd0001ed22535fc06a803fc193763c7439b4",
+  "bos_comparison": {
+    "admission_changed": false,
+    "cause_established": false,
+    "first_two_token_ids_sha256": "b5b5161cb40200d1aeb18ae85e450b445a061fc9b3d30d325f0ec0e453705258",
+    "jobhunter_sdk_http_pairs": [
+      [
+        41,
+        42
+      ],
+      [
+        41,
+        42
+      ],
+      [
+        178,
+        179
+      ]
+    ],
+    "mimo_pair": [
+      38,
+      38
+    ],
+    "native_rule": "Explicit verified <bos>/id2 representation, exact runtime count confirmation; not a hardcoded +1",
+    "third_pair_stopped": true,
+    "upgradepilot_revision": "a82bb0eb9d09169e05b1e482983ab4515fb3c1f7"
+  },
+  "control_only_implementation": {
+    "adapter_http_remains_mock": true,
+    "generation_allowed": false,
+    "instance_targeted_operations_allowed": false,
+    "max_control_reservations": 9,
+    "max_tcp": 3,
+    "max_wall_seconds": 25,
+    "mutation_allowed": false,
+    "operations": [
+      "catalog",
+      "inventory",
+      "embeddings"
+    ]
+  },
+  "gates": {
+    "E3_1_closed": false,
+    "continuous_resource_freshness": "unresolved",
+    "exact_http_sizing": "unresolved",
+    "live_control_dispatch": "not_observed_predispatch_stop",
+    "owned_resource_cleanup": "not_exercised_unresolved",
+    "server_terminal_state": "unresolved"
+  },
+  "live_attempt": {
+    "native_monitor_baseline_event": 0,
+    "native_monitor_exit": 0,
+    "native_monitor_samples": 22,
+    "private_evidence_sha256": {
+      "broker-controls-20261203-01.host.jsonl": "7e15060bc4c30d54470a2d117d8ad5aa7c1192a4b130745a15282788ecf21953",
+      "parent.jsonl": "18b0d065be6526ff462367cdbc3c99eebd0d3ac644c1efd1b1312eda5b7e9aa0",
+      "plan.json": "c4ee04ecefd4d393f38d7792c10818fe5d1ec32a356c0a21d931cb7a1c0e12fa",
+      "receipt.json": "2af25d00de06a9e622e2274af23e41de409a9f9cdd658fc8fc5a8fb205205ca1"
+    },
+    "receipt": {
+      "actual_experiment_cell": false,
+      "broker_controls_only": true,
+      "cleanup_monitoring_degraded": false,
+      "control_reserved": 0,
+      "elapsed_seconds": 0.35505825099971844,
+      "error": "ValueError: host sample stale or clock association uncertain",
+      "fixed_http_usage_count_match": null,
+      "generation_requests": 0,
+      "http_template_parity_established": false,
+      "inference_authorized": false,
+      "max_sample_gap_seconds": 0.0,
+      "minimum": {
+        "gpu_free_mib": null,
+        "windows_available_bytes": null,
+        "wsl_available_kib": null
+      },
+      "model_mutations": 0,
+      "owned_instance_removed": false,
+      "resource_samples": 0,
+      "results": {},
+      "scope": "parent_broker_read_only_controls",
+      "sdk_cancellation_confirmed": false,
+      "sdk_cancellation_full_gate": false,
+      "sdk_cancellation_usage_within_budget": false,
+      "server_idle_established": false,
+      "status": "stopped",
+      "unknown_outcome": false,
+      "weight_identity_stable": true
+    },
+    "retry_attempted": false,
+    "run_id": "broker-controls-20261203-01"
+  },
+  "prior_read_only_preflight": {
+    "catalog_contains": [
+      "gemma-4-e4b-it-ud",
+      "mimo-v2.6-distill-qwen-9b"
+    ],
+    "direct_no_proxy_curl_exit": 0,
+    "endpoint": "http://127.0.0.1:18080/v1/models",
+    "initial_curl_exit": 52,
+    "limits": [
+      "Point-in-time only; no continuous safety, loaded identity, exact token sizing, terminal or cleanup proof",
+      "WSL PowerShell invocation rejected by command validator; separate native controller used",
+      "Initial HTTP failure cause unknown"
+    ],
+    "native_monitor_functions_observed": true,
+    "offline_test": {
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab_broker.py -k actual_adapters_through_parent_mock",
+      "deselected": 13,
+      "exit": 0,
+      "mock_control_reservations": 8,
+      "mock_generation_reservations": 8,
+      "passed": 5,
+      "seconds": 6.67
+    },
+    "windows_memory": {
+      "available_bytes": 50925723648,
+      "available_commit_bytes": 74648563712,
+      "resource_exhaustion_record": 0,
+      "total_bytes": 68430585856
+    }
+  },
+  "verification": {
+    "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab_broker.py tests/test_p16_lab_owned_probe.py tests/test_p16_lab_qualification.py",
+    "exit": 0,
+    "full_suite_rerun": false,
+    "git_diff_check": "passed",
+    "new_tests": 13,
+    "passed": 74,
+    "ruff_check_all": "passed",
+    "seconds": 17.0
+  }
+}

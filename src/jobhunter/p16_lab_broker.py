@@ -191,6 +191,45 @@ def decode_request(frame, sequence):
     return httpx.Request(method, url, content=data, headers={"content-type": "application/json"})
 
 
+# Separate SDK control seam: never forward an adapter HTTP generation or
+# mutation to the owned-runtime supervisor. Global discovery has no selector.
+OWNED_CONTROL_OPS = ("catalog", "inventory", "embeddings")
+
+
+class OwnedControlBroker:
+    """One fixed parent-side discovery sequence, with sticky refusal.
+
+    invoke is the existing owned supervisor's monitored, reserving operation
+    dispatcher. Its journal is the physical accounting authority; this seam
+    does not create a second budget or grant instance ownership.
+    """
+
+    def __init__(self, invoke):
+        self.invoke = invoke
+        self.completed = 0
+        self.stopped = False
+
+    def dispatch(self, frame):
+        if (
+            self.stopped
+            or not isinstance(frame, dict)
+            or set(frame) != {"op", "ordinal"}
+            or type(frame["ordinal"]) is not int
+            or frame["ordinal"] != self.completed + 1
+            or self.completed >= len(OWNED_CONTROL_OPS)
+            or frame["op"] != OWNED_CONTROL_OPS[self.completed]
+        ):
+            self.stopped = True
+            raise ValueError("owned control route forbidden")
+        try:
+            result = self.invoke(frame["op"])
+        except BaseException:
+            self.stopped = True
+            raise
+        self.completed += 1
+        return result
+
+
 def _fixture_handler(run, scenario, replay):
     model = run.models[run.cells[0]["model_role"]]
     is_a2 = scenario.startswith("a2-") or run.cells[0]["architecture"] == "A2"
