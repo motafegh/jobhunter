@@ -1,0 +1,335 @@
+{
+  "actual_experiment_cells_executed": 0,
+  "base_commit": "867001c1c249d4da0675e11d7156be820e04ba8d",
+  "checklist": {
+    "E3.1_closed": false,
+    "done": 28,
+    "next": "guarded real transport integration, qualified context and terminal/idle, actual receipt-bound review intake and executable seal",
+    "total": 45
+  },
+  "design_inputs_matched": 11,
+  "evaluation_seal_reverified": {
+    "actual_cells": 0,
+    "delivery_counts": {
+      "qualified_partial": 24
+    },
+    "planned_cells": 47,
+    "previous_receipt_sha256": "b84f65edec45bb2c397c909059b89675eeb41fa21da7467ba03fc6ced97ec6a4",
+    "readback_sha256": "920f8b2c718af11063e7510c8a45e15d74a148925b14a075a656162966a8c667"
+  },
+  "execution_identity": {
+    "contract": "p16-offline-execution-identity-v1",
+    "packages": {
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "instructor": "1.15.4",
+      "jsonschema": "4.26.0",
+      "openai": "2.53.0",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "tenacity": "9.1.4"
+    },
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "source_files": 235,
+    "source_tree_sha256": "697df91641b74ef70486f2b0135b423ac4f2e7b773d7df84b1d3e70ca806a530"
+  },
+  "file_sha256": {
+    "src/jobhunter/p16_lab.py": "a07f97ce6c1425902ed84f6ae33877f71acea9d59e7886044be6f42ccdf1c260",
+    "src/jobhunter/p16_lab_broker.py": "aa5552a0c38e861f415e819bd809975c2d096551fdce9ecce48023bc46380442",
+    "src/jobhunter/p16_lab_provider_worker.py": "51c3ec1c61fa80d59018083d7264ff0d851f14343035ce7f9e36e86b382fff23",
+    "tests/test_p16_lab_broker.py": "7be1caeb769ee29fde572b580c639e9980bcfcdca28c184430d293daa2d6023b"
+  },
+  "governing_documents_matched": 6,
+  "limitations": [
+    "Parent transport mock-only; no real HTTP resource/idle/termination qualification",
+    "Two journals account the same physical mock exchange",
+    "Exact body/route, not arbitrary headers or TLS identity",
+    "Independent rehearsals, not ordered real schedule",
+    "Synthetic context fit and resource values only",
+    "Conservative admission amendment not adopted; prior SDK/HTTP mismatch remains",
+    "No semantic quality or authority promotion"
+  ],
+  "parent_broker_smokes": {
+    "D3-M0-A0-L0": {
+      "adapter_journal_sha256": "3c7bf19f13123388c3c6fa7d374daf2b493073bd74ebd68c19d57a7c8baf7f21",
+      "control": 1,
+      "exchange_count": 3,
+      "generation": 2,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 21
+      },
+      "journal_sha256": "80b8d3597eb1e299517dbf23e354004a31d1582afaa7ef706dbd869e305e897d",
+      "receipt_sha256": "032964a8fe8192a27ca118b0835fd61127f6c462a7f320503f4de55433ce2c78",
+      "result_sha256": "c564ff4ab6f375632e9ed11355f2c0bd68d8545ae6725d571abcc72650c08b2c",
+      "run_id": "e31-broker-D3-M0-A0-L0-final",
+      "status": "verified_adapter_rejection"
+    },
+    "D3-M0-A1-L0": {
+      "adapter_journal_sha256": "f79529e538efb0621b9f0e1eaf5ae4f03e616149810209b850685c2d6c13e4a3",
+      "control": 1,
+      "exchange_count": 3,
+      "generation": 2,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 21
+      },
+      "journal_sha256": "17deb3121aedb77db99579069a7056a000bbeba1796e2dbd2b565d1f5d1739d4",
+      "receipt_sha256": "ecd5bd822d4db5ee4cab22e6eb584988df2799230bad296bf409a6983e5a85cd",
+      "result_sha256": "91da4d2c06d800a3a650e22a31c5435c6783e6d95b653d9b373049026b7e4f11",
+      "run_id": "e31-broker-D3-M0-A1-L0-final",
+      "status": "verified_completed"
+    },
+    "D3-M0-A2-L3": {
+      "adapter_journal_sha256": "7b4c83f0f740e6dc6e8acbe3d93d791651eba3c36bf8fc09a8d4d736dc2d92f2",
+      "control": 1,
+      "exchange_count": 2,
+      "generation": 1,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 16
+      },
+      "journal_sha256": "8df71205a70ceafbb0ff70783591f46520134b86bc6119c76d7c950f17f77880",
+      "receipt_sha256": "0443511eb92679d635f9866ac1a419ae6c7d055418c237422c929b85bf24c1d5",
+      "result_sha256": "298217a245e6791f41ef77cfb35d7faf398899bd8794c3a1de7ed50c142a9c6e",
+      "run_id": "e31-broker-D3-M0-A2-L3-final",
+      "status": "verified_completed"
+    },
+    "R1-challenger-A2-L0": {
+      "adapter_journal_sha256": "d61d75e2226403308843e7b640d4b5654dd573dba294db9aa9ecd18889d38812",
+      "control": 1,
+      "exchange_count": 2,
+      "generation": 1,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 16
+      },
+      "journal_sha256": "cc97469a100fcb92e9687bed270a3e430576af9c87c0db0b5c145f8d4f0fc561",
+      "receipt_sha256": "67e07b3db1ca490f4a148690309ddc0c336dd40dd9bd21d0bf1c16ef817fcc5d",
+      "result_sha256": "33c0d3bbcadb5e484294d12bf7b445a8fd70b5253851f4a47554cdef46bdec4b",
+      "run_id": "e31-broker-R1-challenger-A2-L0-final",
+      "status": "verified_completed"
+    },
+    "a0-synthetic": {
+      "adapter_journal_sha256": "2390bc4a4eaca31145f49e3c85cca8cb6405cce70cecee2b61c46d4f9bc97746",
+      "control": 1,
+      "exchange_count": 2,
+      "generation": 1,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 15
+      },
+      "journal_sha256": "3931f2f96595e92d64f2228559b2f4abfc060aaeea4acec06aab8a22a0cdad84",
+      "receipt_sha256": "1ce7a00bf228d746260353d9d8c082238b4ac86b4f837cc38fee5481c915d303",
+      "result_sha256": "6f31b7458ae336f234b70b2b5b779a0c50bd320b5139e6c8d4d3f08faee5926c",
+      "run_id": "e31-broker-a0-synthetic-final",
+      "status": "verified_completed"
+    },
+    "a1-synthetic": {
+      "adapter_journal_sha256": "f1cd6217ae7d0bf29665d969bf834fbdb771bcf7e497acbfe8eff4d2d8a8e214",
+      "control": 1,
+      "exchange_count": 2,
+      "generation": 1,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 15
+      },
+      "journal_sha256": "b33b71e9c7e417fedf0a8dcd3bdbfbb7ade9657d4ce88ff06bff32efeba4d491",
+      "receipt_sha256": "91e6493d408b51ddd01dcc103dcff88a8720a07e02c7c22ce56ab07dbdc2a4e4",
+      "result_sha256": "c467dfba447386945518ae88e6b1c672b65b336bfa0599061acb5ad7d9738aa7",
+      "run_id": "e31-broker-a1-synthetic-final",
+      "status": "verified_completed"
+    },
+    "a2-malformed": {
+      "adapter_journal_sha256": "b87d5af88ac2bed8fbc44cb73d9c1967b6c5c73f9ab88707a04a883198d083f2",
+      "control": 1,
+      "exchange_count": 2,
+      "generation": 1,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 15
+      },
+      "journal_sha256": "d05c73147087b2f3c028d219b12712e8833d9757b037cc2ca0c51f371578709a",
+      "receipt_sha256": "3e56bb7093be67c5a9d03e74ed2a60ff733b919ae153b0400e0abcedec8a05a0",
+      "result_sha256": "e3e4bc66af317c7ba8566714cbcefdcd8b4a4eb08e8c4499621ac7e568df75db",
+      "run_id": "e31-broker-a2-malformed-final",
+      "status": "verified_adapter_rejection"
+    },
+    "a2-whole": {
+      "adapter_journal_sha256": "76d005296147a4ec47316d4e13b00d077f6c7ab96afbe4d825e52b835157cfa6",
+      "control": 1,
+      "exchange_count": 2,
+      "generation": 1,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 15
+      },
+      "journal_sha256": "700f63b6dd39f4a5fbc7448b53ae37cd39fdc926ed0d9f5e09f8acd4db99e44a",
+      "receipt_sha256": "441516f9a580a0795a08c571fc4f3065b9e7c1ccf12b81cd5ac129e53d0d50e2",
+      "result_sha256": "6003dbe30e3bad9c19af2f2ad348bd4ba969f0bb9803f69ce618420e81b75b30",
+      "run_id": "e31-broker-a2-whole-final",
+      "status": "verified_completed"
+    },
+    "nested": {
+      "adapter_journal_sha256": "e45075ead3c0febff2690f77523ed1ee7914ce4d0a173e4098fdd7a2a3aff41d",
+      "control": 4,
+      "exchange_count": 8,
+      "generation": 4,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 39
+      },
+      "journal_sha256": "1bce598316d2e678170a43798f89a04d6ce144ebcb030e6fb9d34ed2f8d17cb7",
+      "receipt_sha256": "a642167ffc774696b5b0992b811ff8a68992cbb54bdf37910cfdfcc17baa6962",
+      "result_sha256": "d175fc372552c7e634fcedf3da097272d94149a6741b278b1c4f379067d59212",
+      "run_id": "e31-broker-nested-final",
+      "status": "verified_completed"
+    },
+    "stall": {
+      "adapter_journal_sha256": "806c1e9f8ef029370ea5c1cc2eb00c6dcf1b5ada1b8f580d57efb78b64c06164",
+      "control": 1,
+      "exchange_count": 2,
+      "generation": 1,
+      "journal": {
+        "damaged_suffix": false,
+        "journal_final_event": true,
+        "outstanding_reservations": [],
+        "resume_allowed": false,
+        "sealed": true,
+        "valid_events": 14
+      },
+      "journal_sha256": "a700b4fe0c789f38f78837cc6af000e37c587ada4efb2370684d83fd1bf6fd0c",
+      "receipt_sha256": "ea6a7842ca3cd49d6c8c4620a3810c25afe160acf1cb74db4ac79da7475df5a0",
+      "result_sha256": "318b6084ed3996de9e111d495dcdaad38f923380acb6821edd2a45011af7acb5",
+      "run_id": "e31-broker-stall-final",
+      "status": "adapter_deadline"
+    }
+  },
+  "pip_check": "passed",
+  "prepared_wire_shape_inventory": [
+    {
+      "count": 4,
+      "format_type": "json_schema",
+      "keys": [
+        "max_tokens",
+        "messages",
+        "model",
+        "response_format",
+        "seed",
+        "stream",
+        "temperature"
+      ],
+      "roles": [
+        "system",
+        "user"
+      ]
+    },
+    {
+      "count": 9,
+      "format_type": "json_schema",
+      "keys": [
+        "max_tokens",
+        "messages",
+        "model",
+        "response_format",
+        "seed",
+        "temperature"
+      ],
+      "roles": [
+        "system",
+        "user"
+      ]
+    },
+    {
+      "count": 2,
+      "format_type": "json_schema",
+      "keys": [
+        "max_tokens",
+        "messages",
+        "model",
+        "response_format",
+        "seed",
+        "temperature"
+      ],
+      "roles": [
+        "system",
+        "user",
+        "assistant",
+        "user"
+      ]
+    }
+  ],
+  "prior_ci": {
+    "conclusion": "success",
+    "id": 46492761477
+  },
+  "protected_state_checks": [
+    "BASELINE_MATCH corpus/manifest.json",
+    "BASELINE_MATCH data/jobhunter.sqlite3",
+    "PRIVATE_FROZEN_RECEIPT_MATCH",
+    "INTEGRITY_AND_FK_OK data/jobhunter.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/data/current-cohort.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-fresh-e2e-manual-audit/v9-new-pending-clone.sqlite3",
+    "INTEGRITY_AND_FK_OK data/local-acceptance/2026-11-23-v31-prompt-probe/isolated-probe.sqlite3",
+    "MILESTONE_LINK_PRESENT AGENTS.md",
+    "MILESTONE_LINK_PRESENT README.md",
+    "MILESTONE_LINK_PRESENT docs/WORKING_MEMORY.md",
+    "MILESTONE_LINK_PRESENT docs/EXECUTION_TODO.md",
+    "MILESTONE_LINK_PRESENT docs/ROADMAP.md",
+    "MILESTONE_LINK_PRESENT docs/IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/CURRENT_STATE_RECONCILIATION_2026-10-10.md",
+    "MILESTONE_LINK_PRESENT docs/P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md",
+    "MILESTONE_LINK_PRESENT docs/working-memory/2026-11-13_JOBHUNTER_RESEARCH_PROMOTION_AND_MANUAL_REVIEW_INDEX.md",
+    "CHECK_COMPLETE"
+  ],
+  "real_generation_or_control_calls": 0,
+  "requirements_sha256": "e687bac59e54ed4e137e67a0944325aaecc56149e17c5da8612ef18b0fee8df4",
+  "response_format_sha256": [
+    "064af3ef45905c9031ae3471ad3629a34063808d93c223f983e33872b53e4253",
+    "21c3d7358f9229d8cf01457ed5a7f31afd95f59e3d5da333f221a763f057ab0a",
+    "34ad503dcec37f455e1868516278e645d39756d93f327eb5011ab54e9f724e64"
+  ],
+  "ruff": "passed",
+  "tests": {
+    "additional": 18,
+    "command": ".venv/bin/pytest -q -W error",
+    "elapsed_seconds": 124.74,
+    "full_passed": 1698
+  }
+}

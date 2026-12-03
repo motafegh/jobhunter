@@ -992,7 +992,7 @@ class OfflineGuard(httpx.BaseTransport):
         ):
             r.stop("resource_limit")
         generation = route == GEN_ROUTE
-        reservation = {}
+        reservation = {"request_sha256": digest(request.content)}
         if generation:
             unit_cap = (
                 b["preflight_posts_per_model"]
@@ -1107,6 +1107,7 @@ class OfflineGuard(httpx.BaseTransport):
         mock_dispatched = False
         status = None
         usage = None
+        response_sha256 = None
         error = None
         try:
             r.check_time()
@@ -1115,6 +1116,7 @@ class OfflineGuard(httpx.BaseTransport):
             mock_dispatched = True
             response = self.inner.handle_request(request)
             response.read()
+            response_sha256 = digest(response.content)
             status = response.status_code
             if generation and 200 <= status < 300:
                 r.cell_success += 1
@@ -1147,6 +1149,7 @@ class OfflineGuard(httpx.BaseTransport):
                 reservation=seq,
                 status=status,
                 usage=usage,
+                response_sha256=response_sha256,
                 error=error,
                 mock_dispatched=mock_dispatched,
                 elapsed_seconds=r.clock() - started,

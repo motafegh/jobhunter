@@ -79,7 +79,7 @@ def scenario_cell(root, scenario):
     return matches[0]
 
 
-def _child(root: Path, run_id: str, scenario: str) -> dict:
+def _child(root: Path, run_id: str, scenario: str, *, broker=None) -> dict:
     scheduled = scenario_cell(root, scenario)
     if (scenario not in SCENARIOS and scheduled is None) or not re.fullmatch(
         r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", run_id
@@ -380,9 +380,28 @@ def _child(root: Path, run_id: str, scenario: str) -> dict:
     def proof(req):
         return measure(req.content)
 
+    def broker_request(req):
+        nonlocal reply_index
+        response = broker(req)
+        # Fixed fault injection: parent already returned the mock generation
+        # result; stall the adapter before consuming it. Never a real request.
+        if scenario == "stall" and req.method == "POST" and req.url.path == "/v1/chat/completions":
+            time.sleep(3600)
+        if scheduled and replay and req.method == "POST" and req.url.path == "/v1/chat/completions":
+            content = response.json()["choices"][0]["message"]["content"]
+            if reply_index >= len(replay) or content != replay[reply_index]:
+                run.stop("broker_retained_response_mismatch")
+            run.event(
+                "scheduled_retained_reply_supplied",
+                index=reply_index,
+                sha256=digest(content.encode()),
+            )
+            reply_index += 1
+        return response
+
     g = OfflineGuard(
         run,
-        inner=httpx.MockTransport(mock),
+        inner=httpx.MockTransport(mock if broker is None else broker_request),
         fit=guarded_synthetic_fit(run, expected, binding=binding, proof=proof),
         resources=lambda: Resources(run.clock(), 1024, 16, 16, 0),
     )
@@ -629,6 +648,21 @@ def rehearse_provider(root: Path, run_id: str, scenario: str, timeout: float = 2
         status = "child_timeout"
     except (OSError, ValueError):
         status = "child_or_report_failed"
+    status, inspection = verify_child_report(root, path, scenario, status, report)
+    return {
+        "status": status,
+        "elapsed_seconds": time.monotonic() - start,
+        "journal": inspection,
+        "child": report if status == "child_completed" else None,
+        "real_dispatch_enabled": False,
+        "server_idle_established": False,
+        "retry_allowed": False,
+    }
+
+
+def verify_child_report(root, path, scenario, status, report):
+    """Reuse candidate and receipt checks for local and parent-broker workers."""
+    scheduled = scenario_cell(root, scenario)
     journal = path / "dispatch.jsonl"
     inspection = inspect_journal(journal) if journal.is_file() else None
     if status == "child_completed":
@@ -689,18 +723,16 @@ def rehearse_provider(root: Path, run_id: str, scenario: str, timeout: float = 2
 
         if not verify_scheduled_result(root, path, scheduled, report, read_events(journal)):
             status = "child_receipt_unverified"
-    return {
-        "status": status,
-        "elapsed_seconds": time.monotonic() - start,
-        "journal": inspection,
-        "child": report if status == "child_completed" else None,
-        "real_dispatch_enabled": False,
-        "server_idle_established": False,
-        "retry_allowed": False,
-    }
+    return status, inspection
 
 
 def main() -> int:
+    if len(sys.argv) == 5 and sys.argv[1] == "--broker-child":
+        from jobhunter.p16_lab_broker import child_transport
+
+        result = _child(Path(sys.argv[2]), sys.argv[3], sys.argv[4], broker=child_transport)
+        print(json.dumps({"kind": "done", "report": result}), flush=True)
+        return 0
     if len(sys.argv) == 5 and sys.argv[1] == "--child":
         print(json.dumps(_child(Path(sys.argv[2]), sys.argv[3], sys.argv[4])))
         return 0
