@@ -235,14 +235,15 @@ def test_deterministic_replay():
     print(a.decode())
 
 
-@pytest.mark.parametrize("mode", ["valid_alias", "duplicate_alias", "missing_group", "unnamed"])
+@pytest.mark.parametrize("mode", ["valid_alias", "alias_review_missing", "duplicate_alias", "missing_group", "unnamed"])
 def test_actual_group_controls(mode):
     base = DATA["nested"]
     inputs = setup(base)
     claims, rels, notes, reviews = authored(base, inputs[-1])
-    if mode == "valid_alias":
+    if mode in {"valid_alias", "alias_review_missing"}:
         claims.append({**claims[0], "ref": "alias"})
-        notes["alias"] = deepcopy(notes["a"])
+        if mode == "valid_alias":
+            notes["alias"] = deepcopy(notes["a"])
         rels[0]["members"] = ["alias", "b"]
         reviews["0"]["shape"] = {"type": "eligibility_any_of", "members": ["alias", "b"]}
     elif mode == "duplicate_alias":
@@ -255,13 +256,15 @@ def test_actual_group_controls(mode):
         rels = [dict(rels[0])]
         rels[0].pop("ref")
         reviews.pop("1")
-        notes["p"]["depends_on"] = []
     _, record, _, out = apply(inputs, claims, rels, notes, reviews)
     keep, hold, rk, rh = sets(out)
     assert "d" in keep
     if mode == "valid_alias":
         assert any(c["local_refs"] == ["a", "alias"] for c in record["claims"])
         assert keep == {"a", "alias", "b", "c", "d", "p"} and rk == {"i", "o"}
+    elif mode == "alias_review_missing":
+        assert {"a", "alias", "p"} == hold and {"b", "c", "d"} == keep
+        assert rh == {"i", "o"}
     elif mode == "duplicate_alias":
         assert any(q["reason"] == "duplicate_relation_leaf" for q in record["quarantine"])
         assert {"a", "alias", "p"} <= hold
@@ -269,7 +272,7 @@ def test_actual_group_controls(mode):
         assert any(q["reason"] == "missing_or_cyclic_dependency" for q in record["quarantine"])
         assert "p" in hold and "c" in hold and "a" in keep and "b" in keep
     else:
-        assert None in rk and not rh
+        assert None in rk and not rh and "p" in hold
 
 
 @pytest.mark.parametrize("mode", ["review_source_hold", "review_edge_missing", "bad_edge"])
@@ -331,3 +334,45 @@ def test_actual_binding_controls(fault):
         review = seal({k: v for k, v in review.items() if k != "review_sha256"})
     with pytest.raises(ValueError):
         compose(p, b, s, raw, record, review)
+
+
+@pytest.mark.parametrize("target_stance", ["candidate_consistent", "unsupported"])
+def test_directed_target_hold_reaches_dependents_not_source(target_stance):
+    base = DATA["nested"]
+    inputs = setup(base)
+    h = inputs[-1]
+    # Explicit fixture judgment: the duty supports a work-derived ability
+    # candidate, not an employer requirement or prior paid experience.
+    claims = [
+        {"ref": "work", "meaning": "Maintain API services", "evidence": [h["d"]],
+         "basis": "explicit"},
+        {"ref": "ability", "meaning": "Ability to maintain API services", "evidence": [h["d"]],
+         "basis": "inferred"},
+        {"ref": "summary", "meaning": "Work suggests API maintenance ability",
+         "evidence": [h["d"]], "basis": "inferred"},
+    ]
+    def note(stance, depends):
+        return {
+            "direct": [h["d"]], "context": [], "counter": [],
+            "stance": stance, "depends_on": depends,
+            "reason": "Authored work-to-capability fixture judgment; not eligibility.",
+        }
+    notes = {
+        "work": note("candidate_consistent", []),
+        "ability": note(target_stance, []),
+        "summary": note("candidate_consistent", ["link"]),
+    }
+    shape = {"type": "work_implies_capability", "from": "work", "to": "ability"}
+    rels = [{"ref": "link", **shape, "evidence": [h["d"]]}]
+    reviews = {"0": {
+        "shape": shape, "direct": [h["d"]], "context": [], "counter": [],
+        "stance": "candidate_consistent", "reason": "Authored relation association.",
+    }}
+    _, _, _, result = apply(inputs, claims, rels, notes, reviews)
+    keep, hold, rk, rh = sets(result)
+    if target_stance == "candidate_consistent":
+        assert keep == {"work", "ability", "summary"} and not hold
+        assert rk == {"link"} and not rh
+    else:
+        assert keep == {"work"} and hold == {"ability", "summary"}
+        assert not rk and rh == {"link"}

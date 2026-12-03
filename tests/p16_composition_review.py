@@ -180,7 +180,10 @@ def compose(packet, bound, scope, raw, record, review):
             raise ValueError("review relation mismatch")
         rows[node] = {"relation": deepcopy(r), **evidence(node, r, note)}
         content = r["content"]
-        shape = {k: v for k, v in content.items() if k in {"type", "members", "from", "to", "scope"}}
+        shape = {
+            k: v for k, v in content.items()
+            if k in {"type", "members", "from", "to", "scope"}
+        }
         if note is not None and note["shape"] != shape:
             reasons[node].append("reviewed_relation_shape_differs")
         if r["consistency"] != "resolved_candidate":
@@ -218,18 +221,18 @@ def compose(packet, bound, scope, raw, record, review):
             node for node, children in deps.items()
             if any(child not in deps or child in blocked for child in children)
         } - blocked
-        if not new:
+        # A directed relation cannot be delivered if its target is unsupported.
+        # Propagate that hold to claims relying on the relation, not its source.
+        target_holds = {
+            node for node, target in directed.items() if target in blocked
+        } - blocked
+        if not new and not target_holds:
             break
         for node in new:
             reasons[node].append("dependent_review_hold")
-        blocked |= new
-
-    # A directed relation cannot be delivered if its target is unsupported,
-    # even when its independent source remains valid.
-    for node, target in directed.items():
-        if target in blocked and node not in blocked:
+        for node in target_holds:
             reasons[node].append("directed_target_held")
-            blocked.add(node)
+        blocked |= new | target_holds
 
     for node, row in rows.items():
         row.update(
