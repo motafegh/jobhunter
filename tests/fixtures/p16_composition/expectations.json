@@ -1,0 +1,62 @@
+{
+  "contract": "fabricated-composition-expectations-v1",
+  "authority": "assistant_authored_source_first_not_blinded_or_human_independent",
+  "nested": {
+    "original": {
+      "outer": "Both the following qualification route and Linux knowledge are required.",
+      "inner": "Either of the following credentials is sufficient for the qualification route:",
+      "a": "A security certificate.",
+      "b": "Equivalent practical knowledge.",
+      "c": "Knowledge of Linux.",
+      "d": "Maintain API services."
+    },
+    "claim_meanings": {"a": "Security certificate is one option", "b": "Practical knowledge is another option", "c": "Linux knowledge is required", "d": "Maintain API services", "p": "The complete route requires Linux and either credential"},
+    "direct": {"a": ["a"], "b": ["b"], "c": ["c"], "d": ["d"], "p": ["outer"]},
+    "relations": {"i": {"type": "eligibility_any_of", "members": ["a", "b"], "direct": ["inner"]}, "o": {"type": "all_of", "members": ["i", "c"], "direct": ["outer"]}},
+    "rationale": "Connectives describe the relationships; exact option citations belong to their own claims. Independently stated option descriptions are not assertions of sufficient standalone eligibility. Only p depends on the full route."
+  },
+  "changed_shape": {
+    "original": {
+      "outer": "Either the combined experience route or a certificate is sufficient.",
+      "inner": "The combined route requires both database experience and Linux knowledge.",
+      "a": "Database experience.",
+      "b": "Knowledge of Linux.",
+      "c": "A security certificate.",
+      "d": "Review incident reports."
+    },
+    "claim_meanings": {"a": "Database experience is part of the combined route", "b": "Linux knowledge is part of the combined route", "c": "Certificate is an alternative", "d": "Review incident reports", "p": "Either the combined route or a certificate is sufficient"},
+    "direct": {"a": ["a"], "b": ["b"], "c": ["c"], "d": ["d"], "p": ["outer"]},
+    "relations": {"i": {"type": "all_of", "members": ["a", "b"], "direct": ["inner"]}, "o": {"type": "eligibility_any_of", "members": ["i", "c"], "direct": ["outer"]}},
+    "rationale": "Different nesting and eligibility meaning; inner failure does not invalidate the independent certificate observation, but the complete relationship remains unresolved."
+  },
+  "translation": {
+    "original": {"n": "داشتن مدرک دانشگاهی الزامی نیست", "k": "آشنایی با Go مزیت است", "d": "نگهداری سرویس‌های API"},
+    "projection": "A university degree is mandatory. Familiarity with Go is an advantage. Maintain API services.",
+    "board": {"education": "University degree", "skills": "Go"},
+    "claim_meanings": {"n": "A university degree is not required", "t": "A university degree is mandatory", "k": "Go familiarity is preferred", "d": "Maintain API services", "h": "Go is mandatory"},
+    "direct": {"n": ["n"], "t": ["translation"], "k": ["translation"], "d": ["d"], "h": ["skills", "k"]},
+    "review": {"n": {"stance": "candidate_consistent", "context": [], "counter": ["translation", "education"]}, "t": {"stance": "contradicted", "context": [], "counter": ["n"]}, "k": {"stance": "candidate_consistent", "context": ["k"], "counter": []}, "d": {"stance": "candidate_consistent", "context": [], "counter": []}, "h": {"stance": "unsupported", "context": [], "counter": ["k"]}},
+    "rationale": "The fabricated translation reverses credential negation but preserves the Go preference. A field-level projection is not a verified aligned child. Do not blanket-reject every statement from the translated field or treat metadata as a requirement."
+  },
+  "board_scope": {
+    "original": {"a": "For the trainee route, prior experience is not required.", "b": "Lead engineers need at least five years of experience.", "d": "Document service incidents."},
+    "board": {"minimum_experience": "5 years"},
+    "claim_meanings": {"a": "Trainee route does not require prior experience", "b": "Lead route requires five years", "h": "All routes require five years", "d": "Document service incidents"},
+    "direct": {"a": ["a"], "b": ["b"], "h": ["minimum_experience", "b"], "d": ["d"]},
+    "review": {"a": {"stance": "candidate_consistent", "context": [], "counter": []}, "b": {"stance": "candidate_consistent", "context": [], "counter": []}, "h": {"stance": "contradicted", "context": ["minimum_experience", "b"], "counter": ["a"]}, "d": {"stance": "candidate_consistent", "context": [], "counter": []}},
+    "rationale": "Different prose scopes are compatible; the board summary has unspecified scope, not confirmation of a universal requirement. A later source revision must not silently corroborate the earlier review."
+  },
+  "cases": [
+    {"id": "nested-connectives-only", "base": "nested", "change": "none", "keep": ["a", "b", "c", "d", "p"], "hold": [], "relations_keep": ["i", "o"], "relations_hold": []},
+    {"id": "nested-missing-option", "base": "nested", "change": "b_cites_a", "keep": ["a", "c", "d"], "hold": ["b", "p"], "relations_keep": [], "relations_hold": ["i", "o"]},
+    {"id": "nested-missing-relationship-review", "base": "nested", "change": "omit_inner_review", "keep": ["a", "b", "c", "d"], "hold": ["p"], "relations_keep": [], "relations_hold": ["i", "o"]},
+    {"id": "nested-wrong-operator", "base": "nested", "change": "inner_operator_all_of", "keep": ["a", "b", "c", "d"], "hold": ["p"], "relations_keep": [], "relations_hold": ["i", "o"]},
+    {"id": "changed-shape-connectives-only", "base": "changed_shape", "change": "none", "keep": ["a", "b", "c", "d", "p"], "hold": [], "relations_keep": ["i", "o"], "relations_hold": []},
+    {"id": "changed-shape-missing-option", "base": "changed_shape", "change": "b_cites_a", "keep": ["a", "c", "d"], "hold": ["b", "p"], "relations_keep": [], "relations_hold": ["i", "o"]},
+    {"id": "shifted-projection", "base": "translation", "change": "none", "keep": ["n", "k", "d"], "hold": ["t", "h"], "relations_keep": [], "relations_hold": []},
+    {"id": "shifted-projection-context-missing", "base": "translation", "change": "omit_k_from_scope", "keep": ["n", "d"], "hold": ["t", "k", "h"], "relations_keep": [], "relations_hold": []},
+    {"id": "board-scope-conflict", "base": "board_scope", "change": "none", "keep": ["a", "b", "d"], "hold": ["h"], "relations_keep": [], "relations_hold": []}
+  ],
+  "identity_controls": ["review_from_other_packet_revision_rejected", "review_from_other_response_rejected", "review_from_other_scope_rejected", "source_unit_hash_changed_rejected", "relation_members_or_operator_changed_rejected_or_held"],
+  "limits": "Fixture judgments precede candidate implementation; not independent human review, production model output, generalized semantic accuracy, translation alignment, or eligibility authority. All records fictional."
+}
