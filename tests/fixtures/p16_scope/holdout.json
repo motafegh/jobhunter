@@ -1,0 +1,282 @@
+{
+  "ads": [
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-scope-lab-01",
+          "kind": "duty",
+          "original_description_end": 46,
+          "original_description_start": 19,
+          "original_quote": "Maintain laboratory systems",
+          "quote_sha256": "fc6e1651e01f2ca2b0db6e322c9fdd74619c24513b9488e03ece973f640d8891",
+          "rationale": "Explicit assigned action.",
+          "strength": "na",
+          "utf8_end": 46,
+          "utf8_start": 19
+        },
+        {
+          "anchor_id": "en-scope-lab-02",
+          "kind": "qualification",
+          "original_description_end": 89,
+          "original_description_start": 47,
+          "original_quote": "At least four years of research experience",
+          "quote_sha256": "79f67ff79429fc1ba28e07c8ef7a4b8a6f1829f769a38e948fc6fced78e343b5",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "required",
+          "utf8_end": 89,
+          "utf8_start": 47
+        },
+        {
+          "anchor_id": "en-scope-lab-03",
+          "kind": "qualification",
+          "original_description_end": 117,
+          "original_description_start": 90,
+          "original_quote": "A doctorate is not required",
+          "quote_sha256": "0ddfb9657bfa222f132cec3359b68e9121fd2b9b143d7af391dcb6c08e040500",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "nonrequired",
+          "utf8_end": 117,
+          "utf8_start": 90
+        },
+        {
+          "anchor_id": "en-scope-lab-04",
+          "kind": "qualification",
+          "original_description_end": 184,
+          "original_description_start": 142,
+          "original_quote": "At least four years of research experience",
+          "quote_sha256": "79f67ff79429fc1ba28e07c8ef7a4b8a6f1829f769a38e948fc6fced78e343b5",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "required",
+          "utf8_end": 184,
+          "utf8_start": 142
+        },
+        {
+          "anchor_id": "en-scope-lab-05",
+          "kind": "qualification",
+          "original_description_end": 212,
+          "original_description_start": 185,
+          "original_quote": "A doctorate is not required",
+          "quote_sha256": "0ddfb9657bfa222f132cec3359b68e9121fd2b9b143d7af391dcb6c08e040500",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "nonrequired",
+          "utf8_end": 212,
+          "utf8_start": 185
+        },
+        {
+          "anchor_id": "en-scope-lab-06",
+          "kind": "qualification",
+          "original_description_end": 271,
+          "original_description_start": 229,
+          "original_quote": "At least four years of research experience",
+          "quote_sha256": "79f67ff79429fc1ba28e07c8ef7a4b8a6f1829f769a38e948fc6fced78e343b5",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "unresolved",
+          "utf8_end": 271,
+          "utf8_start": 229
+        },
+        {
+          "anchor_id": "en-scope-lab-07",
+          "kind": "qualification",
+          "original_description_end": 299,
+          "original_description_start": 272,
+          "original_quote": "A doctorate is not required",
+          "quote_sha256": "0ddfb9657bfa222f132cec3359b68e9121fd2b9b143d7af391dcb6c08e040500",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "nonrequired",
+          "utf8_end": 299,
+          "utf8_start": 272
+        },
+        {
+          "anchor_id": "en-scope-lab-08",
+          "kind": "unknown",
+          "original_description_end": 332,
+          "original_description_start": 300,
+          "original_quote": "Team placement will be discussed",
+          "quote_sha256": "c39361161729e69dd09a39c9eb7c88a51a31c780776307140eec168470ed7864",
+          "rationale": "Unspecified context, no determinate obligation.",
+          "strength": "unresolved",
+          "utf8_end": 332,
+          "utf8_start": 300
+        }
+      ],
+      "description": "Working Conditions Maintain laboratory systems At least four years of research experience A doctorate is not required Required Qualifications At least four years of research experience A doctorate is not required Further details At least four years of research experience A doctorate is not required Team placement will be discussed",
+      "description_sha256": "ff0792c1f744ae559afb715ce94e108a430cdc454712d6041041934931dab2d0",
+      "id": "en-scope-lab",
+      "language": "en",
+      "markup": "<h3>Working Conditions</h3><ul><li>Maintain laboratory systems</li><li>At least four years of research experience</li><li>A doctorate is not required</li></ul><h3>Required Qualifications</h3><ul><li>At least four years of research experience</li><li>A doctorate is not required</li></ul><h3>Further details</h3><ul><li>At least four years of research experience</li><li>A doctorate is not required</li><li>Team placement will be discussed</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-scope-ops-01",
+          "kind": "arrangement",
+          "original_description_end": 49,
+          "original_description_start": 22,
+          "original_quote": "Evening shifts are required",
+          "quote_sha256": "b2e57074d2a0a9e676002dfcdc33027a882b8b83363e7066f66b6a54420ebac1",
+          "rationale": "Explicit work mode or schedule.",
+          "strength": "na",
+          "utf8_end": 49,
+          "utf8_start": 22
+        },
+        {
+          "anchor_id": "en-scope-ops-02",
+          "kind": "qualification",
+          "original_description_end": 101,
+          "original_description_start": 60,
+          "original_quote": "At least five years of network experience",
+          "quote_sha256": "ec08f8aa8b3cae9aad9773aaa439f70ad870e908b4c7b54bae4c983092c3bde9",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "required",
+          "utf8_end": 101,
+          "utf8_start": 60
+        },
+        {
+          "anchor_id": "en-scope-ops-03",
+          "kind": "qualification",
+          "original_description_end": 131,
+          "original_description_start": 102,
+          "original_quote": "A certificate is not required",
+          "quote_sha256": "e58c1dbff7595c51b8e1daa16cc32f9a884617213aeb0cc885cd38f938d60cdd",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "nonrequired",
+          "utf8_end": 131,
+          "utf8_start": 102
+        },
+        {
+          "anchor_id": "en-scope-ops-04",
+          "kind": "duty",
+          "original_description_end": 173,
+          "original_description_start": 149,
+          "original_quote": "Review network incidents",
+          "quote_sha256": "fef32a17a72a13c7a7f70c78329b9a1ff0e65b792f70e7a1f570352693442809",
+          "rationale": "Explicit assigned action.",
+          "strength": "na",
+          "utf8_end": 173,
+          "utf8_start": 149
+        }
+      ],
+      "description": "Employment Conditions Evening shifts are required Must Have At least five years of network experience A certificate is not required Responsibilities Review network incidents",
+      "description_sha256": "7a72f88686e97bd217a93ac616c0c81a5f250bd5e800f445566c9bd4c900fb65",
+      "id": "en-scope-ops",
+      "language": "en",
+      "markup": "<h3>Employment Conditions</h3><ul><li>Evening shifts are required</li></ul><h3>Must Have</h3><ul><li>At least five years of network experience</li><li>A certificate is not required</li></ul><h3>Responsibilities</h3><ul><li>Review network incidents</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-scope-01",
+          "kind": "arrangement",
+          "original_description_end": 30,
+          "original_description_start": 13,
+          "original_quote": "کار به صورت حضوری",
+          "quote_sha256": "34fa93654e55eec1a68bd7f3f947648ee862ec0880fba0b04abbb696411f483b",
+          "rationale": "Explicit work mode or schedule.",
+          "strength": "na",
+          "utf8_end": 55,
+          "utf8_start": 24
+        },
+        {
+          "anchor_id": "fa-scope-02",
+          "kind": "unknown",
+          "original_description_end": 73,
+          "original_description_start": 45,
+          "original_quote": "حوزه تخصصی بعداً مشخص می‌شود",
+          "quote_sha256": "bdff9a5110e65ce4233408bfef693499c5cb2f0188d409d594dd3c0bde1d4167",
+          "rationale": "Unspecified context, no determinate obligation.",
+          "strength": "unresolved",
+          "utf8_end": 135,
+          "utf8_start": 82
+        },
+        {
+          "anchor_id": "fa-scope-03",
+          "kind": "unknown",
+          "original_description_end": 107,
+          "original_description_start": 74,
+          "original_quote": "میزان سفر پس از گفتگو مشخص می‌شود",
+          "quote_sha256": "f5880f741726b781640c28638df10ff3bb5eaeb2b78ee8636d009d0c72d8253b",
+          "rationale": "Unspecified context, no determinate obligation.",
+          "strength": "unresolved",
+          "utf8_end": 197,
+          "utf8_start": 136
+        },
+        {
+          "anchor_id": "fa-scope-04",
+          "kind": "duty",
+          "original_description_end": 138,
+          "original_description_start": 119,
+          "original_quote": "بررسی گزارش‌های API",
+          "quote_sha256": "77970073c5920229358ff8f5319c4ce7a4bb03a6edd3defae85f95a12657c85e",
+          "rationale": "Explicit assigned action.",
+          "strength": "na",
+          "utf8_end": 252,
+          "utf8_start": 218
+        }
+      ],
+      "description": "شرایط همکاری کار به صورت حضوری درباره موقعیت حوزه تخصصی بعداً مشخص می‌شود میزان سفر پس از گفتگو مشخص می‌شود وظایف اصلی بررسی گزارش‌های API",
+      "description_sha256": "ec68c1b9510a33b7713149d92b98f6ed66d4dc2e84d25a129dc23c7d68293676",
+      "id": "fa-scope",
+      "language": "fa",
+      "markup": "<h3>شرایط همکاری</h3><ul><li>کار به صورت حضوری</li></ul><h3>درباره موقعیت</h3><ul><li>حوزه تخصصی بعداً مشخص می‌شود</li><li>میزان سفر پس از گفتگو مشخص می‌شود</li></ul><h3>وظایف اصلی</h3><ul><li>بررسی گزارش‌های API</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-graph-01",
+          "kind": "qualification",
+          "original_description_end": 53,
+          "original_description_start": 13,
+          "original_quote": "داشتن گواهینامه یا دانش معادل الزامی است",
+          "quote_sha256": "17509c2162a59da78e5a6892c265310855e0e7346f1619ad83cedbc28579fe5e",
+          "rationale": "Explicit credential negation or quantified experience; ambiguous heading does not establish mandatory scope.",
+          "strength": "required",
+          "utf8_end": 97,
+          "utf8_start": 23
+        },
+        {
+          "anchor_id": "fa-graph-02",
+          "kind": "duty",
+          "original_description_end": 83,
+          "original_description_start": 65,
+          "original_quote": "تحلیل هشدارهای EDR",
+          "quote_sha256": "4a7048e3dfdcea2b6ca579350acd3141355f974a5030276f7a68932bbbd0d56f",
+          "rationale": "Explicit assigned action.",
+          "strength": "na",
+          "utf8_end": 149,
+          "utf8_start": 118
+        },
+        {
+          "anchor_id": "fa-graph-03",
+          "kind": "arrangement",
+          "original_description_end": 128,
+          "original_description_start": 102,
+          "original_quote": "حضور در شیفت شب الزامی است",
+          "quote_sha256": "edea63109134618ba5906845af59936dc855b66551b6501db2953d9dfad946bf",
+          "rationale": "Explicit work mode or schedule.",
+          "strength": "na",
+          "utf8_end": 229,
+          "utf8_start": 182
+        },
+        {
+          "anchor_id": "fa-graph-04",
+          "kind": "unknown",
+          "original_description_end": 170,
+          "original_description_start": 143,
+          "original_quote": "تیم نهایی بعداً مشخص می‌شود",
+          "quote_sha256": "3adbf625787fcf5a9148db7928c09b4de4e3294346f5b42f28c55ab5fe96ee07",
+          "rationale": "Unspecified context, no determinate obligation.",
+          "strength": "unresolved",
+          "utf8_end": 307,
+          "utf8_start": 256
+        }
+      ],
+      "description": "شرایط احراز: داشتن گواهینامه یا دانش معادل الزامی است وظایف اصلی تحلیل هشدارهای EDR شرایط و ساعت کاری حضور در شیفت شب الزامی است درباره موقعیت تیم نهایی بعداً مشخص می‌شود",
+      "description_sha256": "94b57fcb1ffde4e74ce392a921bd5299f716ba199b2eac95c892071736b8258f",
+      "id": "fa-graph",
+      "language": "fa",
+      "markup": "<h3>شرایط احراز:</h3><ul><li>داشتن گواهینامه یا دانش معادل الزامی است</li></ul><h3>وظایف اصلی</h3><ul><li>تحلیل هشدارهای EDR</li></ul><h3>شرایط و ساعت کاری</h3><ul><li>حضور در شیفت شب الزامی است</li></ul><h3>درباره موقعیت</h3><ul><li>تیم نهایی بعداً مشخص می‌شود</li></ul>"
+    }
+  ],
+  "authority": "assistant_authored_pre_tuning_not_blinded",
+  "contract": "scope-holdout-v1"
+}
