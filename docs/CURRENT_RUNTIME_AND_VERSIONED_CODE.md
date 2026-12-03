@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-03 offline job-ad interpretation quality:** [Development milestone](working-memory/2026-12-03_P16_OFFLINE_JOB_AD_INTERPRETATION_QUALITY.md) — six fabricated English/Persian ads, 38 exact source assertions, actual B2v7 baseline unchanged; role 34 exact/1 compatible/3 different, one incomplete required strength, 1/4 exact flat OR graph candidate; isolated diagnostics catch four integrity and two partial-scope controls. 24 new/207 broader tests. No production or live E3 changes, frozen 47 cells unchanged; 28/45.
+
 **2026-12-03 E3 offline process-boundary qualification:** [Test-contract closure](working-memory/2026-12-03_P16_E3_OFFLINE_PROCESS_BOUNDARY_QUALIFICATION.md) — actual separate POSIX parent/producer subprocesses, 22 scenarios and five repeat dispositions, independent local leases and bounded pipes/watchdogs; synthetic clocks and sensors only. Live E3 HOLD; no deployed code, gate or production changes; 28/45.
 
 **2026-12-03 E3 offline freshness prototype:** [Closure and evidence](working-memory/2026-12-03_P16_E3_OFFLINE_FRESHNESS_PROTOTYPE.md) — approved causal parent/producer validator, deterministic 11-scenario byte replay, 101 focused and 1,812 full strict-warning tests; existing evaluator seal unchanged. Isolated synthetic proof only; live E3 HOLD pending qualified identity, clocks, actual measurement binding, transport and watchdogs. No deployed admission changes; 28/45.

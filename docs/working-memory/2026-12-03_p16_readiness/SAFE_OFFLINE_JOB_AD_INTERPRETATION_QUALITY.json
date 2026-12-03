@@ -1,0 +1,1824 @@
+{
+  "authority": "fabricated_development_only_no_promotion",
+  "base": "565c6592a704bc2c525b3f7a602784ec7beb659b",
+  "base_ci": {
+    "conclusion": "success",
+    "exact_head_verified": true,
+    "run_id": 47180267787
+  },
+  "baseline_owner_sha256": {
+    "src/jobhunter/source_eligibility_candidate_b2.py": "c78a5abaf9a9e2a24374f75bf2c58c92296ba719adfbd31735b0fd434346f2a9",
+    "src/jobhunter/source_gate_evaluation_v2.py": "2537f927f25f273921c38f9a0dee01c7a86bc66f8d33bdc6144b6cab2705dfdf",
+    "src/jobhunter/source_item_candidate_b2.py": "f46fe2f832c5b6e0b01ef4177084be6eb57150d9b09dba3ec5b4fa40b8803f73",
+    "src/jobhunter/source_item_candidate_b2_v4_dom.py": "0ec87e02c46c5c7fe3da7c67753dfc94625088ed04a3605cc006337ec40c24fe",
+    "src/jobhunter/source_item_candidate_b2_v6_dom.py": "ec8c4187388115f406710f66c6f008999b396c8e40d9385d295c2107efd90ee2",
+    "src/jobhunter/source_item_candidate_b2_v7_dom.py": "29a6f60a2ac215ce52d55f2e0f8500569310bc861ecc529aded4e3b9b7eb37f7",
+    "src/jobhunter/source_span_identity.py": "356eb096f0b43c4de17c6a139b9c37f98a22480be8a7f114b57cbd4edda6cf86"
+  },
+  "candidate_records_fetched": 0,
+  "comparative_cells": 0,
+  "deployed_admission_changes": 0,
+  "fixture_final_sha256": "eed2e15ebd6e126a050298f5bca35c5e01fefc69fd3e11732fdb958cf4216d38",
+  "fixture_initial_sha256": "b0cdebbb6421b82a18797e5d3cb9319566c7d2452c94b14a971a725045e494d4",
+  "fixture_review_amendment": {
+    "anchor": "en-platform-04",
+    "initial_fixture_sha256": "b0cdebbb6421b82a18797e5d3cb9319566c7d2452c94b14a971a725045e494d4",
+    "old_modality": "stated",
+    "old_rationale": "Communication is a behavioral capability; broad nonmandatory qualification is compatible.",
+    "old_strength": "stated",
+    "reason": "Mandatory heading can govern a behavioral trait; do not conclude false employer obligation solely from required behavioral wording. Source, offsets, category and all other expectations unchanged.",
+    "when": "after exploratory baseline, before final comparison"
+  },
+  "frozen_evaluator": {
+    "actual_cells_in_retained_seal": 0,
+    "method": "Static public freeze/receipt bytes, implementation fingerprints and tracked Git diff; no private record reads for seal replay.",
+    "planned_cells": 47,
+    "private_evaluator_replay_performed": false,
+    "public_seal_sha256": "b84f65edec45bb2c397c909059b89675eeb41fa21da7467ba03fc6ced97ec6a4",
+    "requirements_sha256": "e687bac59e54ed4e137e67a0944325aaecc56149e17c5da8612ef18b0fee8df4",
+    "retained_a2_view_count": 24,
+    "sealed_implementation_hashes_verified": 5
+  },
+  "generation_requests": 0,
+  "limits": [
+    "Expected dispositions source-first assistant-authored with one documented post-exploratory clarification, not independent human or blinded review.",
+    "Exact source association not entailment. Diagnostic uses reviewed oracle only for evaluation, not candidate generation. Actual parser role outputs unchanged.",
+    "Flat OR graph shape is candidate only; nested complex logic and inferred qualification correctness not established.",
+    "No live model output or translation quality evidence. No generalization, eligibility, B5/B6 or production authority."
+  ],
+  "live_E3_hold": true,
+  "lmstudio_requests": 0,
+  "master_completed": 28,
+  "master_total": 45,
+  "model_requests": 0,
+  "new_source_fetches": 0,
+  "production_changes": 0,
+  "replay": {
+    "byte_identical_two_runs": true,
+    "command": ".venv/bin/python tests/p16_interpretation_quality.py",
+    "output_sha256": "b0ecc8b920dde8d9baae459b881a713351eccfeb801e160e9ab197eae3520077",
+    "result": {
+      "accepted_eligibility": false,
+      "actual_experiment_cells": 0,
+      "baseline": {
+        "alternative_status": {
+          "examples_not_mandatory_eligibility": 4,
+          "source_scope_present_unreviewed": 4,
+          "unresolved_not_auto_failed": 2
+        },
+        "coverage": {
+          "covered_across_items": 1,
+          "covered_one_item": 37
+        },
+        "optional_or_negative_to_required": 1,
+        "role_states": {
+          "compatible_broad_qualification": 1,
+          "different_role": 3,
+          "exact_role": 34
+        }
+      },
+      "candidate_interpretation_changed": false,
+      "cases": [
+        {
+          "after": {
+            "eligibility_established": false,
+            "rows": [
+              {
+                "alternative": null,
+                "anchor_id": "en-platform-01",
+                "candidate_items": [
+                  {
+                    "anchor_id": "b0196df7453bc494602df2f64c873744d5d2080c936fe7f3052fc851822653ab",
+                    "category": "candidate_qualification",
+                    "end": 31,
+                    "qualifier": "positive_explicit",
+                    "start": 10,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-platform-02",
+                "candidate_items": [
+                  {
+                    "anchor_id": "0985933ff00062f0524ede0fccab051263b9b33158370b7a9542c5a0a26d97b3",
+                    "category": "candidate_qualification",
+                    "end": 67,
+                    "qualifier": "positive_explicit",
+                    "start": 32,
+                    "strength": "preferred"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-platform-03",
+                "candidate_items": [
+                  {
+                    "anchor_id": "9ac1866327d6dfd6c0cf3c314da44019f068de062678d3d9e480e1d07eadf772",
+                    "category": "candidate_qualification",
+                    "end": 92,
+                    "qualifier": "negative_explicit",
+                    "start": 68,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "negative_preserved",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-platform-04",
+                "candidate_items": [
+                  {
+                    "anchor_id": "c9c3b76036c0b6eb3765f8f4e14c6fc2c83c757a7c5c41480aba5105223295a5",
+                    "category": "candidate_qualification",
+                    "end": 123,
+                    "qualifier": "positive_explicit",
+                    "start": 93,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "different_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "behavior_heading_strength_review",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-platform-05",
+                "candidate_items": [
+                  {
+                    "anchor_id": "664a1987510a9eb5453c818b3f4f0b829adad5f1dfcf4cc8e3f6d2f3f401dfe7",
+                    "category": "work_duty",
+                    "end": 191,
+                    "qualifier": "not_applicable",
+                    "start": 141,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "source_item_only",
+                    "capability": "Python",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "664a1987510a9eb5453c818b3f4f0b829adad5f1dfcf4cc8e3f6d2f3f401dfe7",
+                    "source_item_text": "Build Python services and deploy Docker containers"
+                  },
+                  {
+                    "association": "source_item_only",
+                    "capability": "Docker",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "664a1987510a9eb5453c818b3f4f0b829adad5f1dfcf4cc8e3f6d2f3f401dfe7",
+                    "source_item_text": "Build Python services and deploy Docker containers"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-platform-06",
+                "candidate_items": [
+                  {
+                    "anchor_id": "d3a96031b5875adc71ecf0bbd79c340323def6fa5da64604f4bf0abd082315df",
+                    "category": "work_duty",
+                    "end": 233,
+                    "qualifier": "not_applicable",
+                    "start": 192,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "source_item_only",
+                    "capability": "API",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "d3a96031b5875adc71ecf0bbd79c340323def6fa5da64604f4bf0abd082315df",
+                    "source_item_text": "Review API security and document findings"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-platform-07",
+                "candidate_items": [
+                  {
+                    "anchor_id": "f24d08eedcef5f0e7a17475393bb76f79867df3339a0c5e8a928927c9e925252",
+                    "category": "work_arrangement",
+                    "end": 284,
+                    "qualifier": "not_applicable",
+                    "start": 253,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              }
+            ],
+            "unmatched_items": []
+          },
+          "before": [
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-platform-01",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-platform-02",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-platform-03",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-platform-04",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": true,
+              "role_state": "different_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-platform-05",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-platform-06",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-platform-07",
+              "candidate_roles": [
+                "work_arrangement"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            }
+          ],
+          "candidate_count": 7,
+          "candidate_sha256": "e21727a76ee310cba1d5bd983948921d525d6254079681dfc9b66baf9d7394fa",
+          "id": "en-platform",
+          "language": "en"
+        },
+        {
+          "after": {
+            "eligibility_established": false,
+            "rows": [
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "expected_option_count": 2,
+                  "full_scope_groups": 1,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "scope_present_graph_unresolved"
+                },
+                "anchor_id": "en-security-01",
+                "candidate_items": [
+                  {
+                    "anchor_id": "df7da6879ce182edf2c637fee8e8df05fff5ccde5ab405ce3d860d60483ab11f",
+                    "category": "candidate_qualification",
+                    "end": 92,
+                    "qualifier": "positive_explicit",
+                    "start": 24,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-security-02",
+                "candidate_items": [
+                  {
+                    "anchor_id": "c9755d70393997c4e079fbdeacf2448886190fae218e206235cb2a7a9003c977",
+                    "category": "candidate_qualification",
+                    "end": 123,
+                    "qualifier": "positive_explicit",
+                    "start": 93,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "illustrative_not_eligibility"
+                },
+                "anchor_id": "en-security-03",
+                "candidate_items": [
+                  {
+                    "anchor_id": "59c6c8cfb655684f4f43a57439fcf642c3743b727b42997118700ad32072e124",
+                    "category": "candidate_qualification",
+                    "end": 178,
+                    "qualifier": "positive_explicit",
+                    "start": 124,
+                    "strength": "preferred"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-security-04",
+                "candidate_items": [
+                  {
+                    "anchor_id": "47fc3171e6cae6a6284ee75074f69b1eaeb56709030ad99eaa7664d675a98dfe",
+                    "category": "work_duty",
+                    "end": 218,
+                    "qualifier": "not_applicable",
+                    "start": 196,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "source_item_only",
+                    "capability": "EDR",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "47fc3171e6cae6a6284ee75074f69b1eaeb56709030ad99eaa7664d675a98dfe",
+                    "source_item_text": "Investigate EDR alerts"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-security-05",
+                "candidate_items": [
+                  {
+                    "anchor_id": "abc0db600b209c96fdb68b153e163bd37c6bc71cb28664111cf37c6e255982db",
+                    "category": "work_duty",
+                    "end": 248,
+                    "qualifier": "not_applicable",
+                    "start": 219,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-security-06",
+                "candidate_items": [
+                  {
+                    "anchor_id": "320cf350e0f886087b5866cb3d20b2c402b5a8ca227347d2a22b2804dece98c9",
+                    "category": "work_arrangement",
+                    "end": 296,
+                    "qualifier": "not_applicable",
+                    "start": 271,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              }
+            ],
+            "unmatched_items": []
+          },
+          "before": [
+            {
+              "alternative_status": "source_scope_present_unreviewed",
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-security-01",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-security-02",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": "examples_not_mandatory_eligibility",
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-security-03",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-security-04",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-security-05",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-security-06",
+              "candidate_roles": [
+                "work_arrangement"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            }
+          ],
+          "candidate_count": 6,
+          "candidate_sha256": "ff9fea96ac753a80c4b4606ecf94ddb9794972b8900b866a76fec7f1094dfceb",
+          "id": "en-security",
+          "language": "en"
+        },
+        {
+          "after": {
+            "eligibility_established": false,
+            "rows": [
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "illustrative_not_eligibility"
+                },
+                "anchor_id": "en-ambiguous-01",
+                "candidate_items": [
+                  {
+                    "anchor_id": "eaf08e468617c6864b61716649c2abb795c7df802b9b0a4db7cfd98af09372ca",
+                    "category": "candidate_qualification",
+                    "end": 58,
+                    "qualifier": "unresolved",
+                    "start": 17,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "ambiguous_visible"
+                },
+                "anchor_id": "en-ambiguous-02",
+                "candidate_items": [
+                  {
+                    "anchor_id": "3b1d8ffec58b56c6eafa5dd26d7a8e26888d14876ac8a02dc62a36ebf601a6aa",
+                    "category": "candidate_qualification",
+                    "end": 87,
+                    "qualifier": "unresolved",
+                    "start": 59,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-ambiguous-03",
+                "candidate_items": [
+                  {
+                    "anchor_id": "3c5dba1f5db626941152de5bd05ee2c1f095ac8130fb8c2d5b3367327024e838",
+                    "category": "candidate_qualification",
+                    "end": 122,
+                    "qualifier": "unresolved",
+                    "start": 88,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "compatible_broad_qualification",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "stated_or_broad",
+                "work_hints": []
+              },
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "expected_option_count": 2,
+                  "full_scope_groups": 1,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "scope_present_graph_unresolved"
+                },
+                "anchor_id": "en-ambiguous-04",
+                "candidate_items": [
+                  {
+                    "anchor_id": "d23ef03eec2dbd46c96d6fb66dc5c697bfe314989a6c9358cf788cacb16fe083",
+                    "category": "candidate_qualification",
+                    "end": 195,
+                    "qualifier": "positive_explicit",
+                    "start": 133,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-ambiguous-05",
+                "candidate_items": [
+                  {
+                    "anchor_id": "5d06272fcb12ac38a3bb0456b155cdd7fdb8fb7eade1e970b06356499cdb3c12",
+                    "category": "work_duty",
+                    "end": 235,
+                    "qualifier": "not_applicable",
+                    "start": 203,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "source_item_only",
+                    "capability": "LLM",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "5d06272fcb12ac38a3bb0456b155cdd7fdb8fb7eade1e970b06356499cdb3c12",
+                    "source_item_text": "Develop an LLM feature using RAG"
+                  },
+                  {
+                    "association": "source_item_only",
+                    "capability": "RAG",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "5d06272fcb12ac38a3bb0456b155cdd7fdb8fb7eade1e970b06356499cdb3c12",
+                    "source_item_text": "Develop an LLM feature using RAG"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "en-ambiguous-06",
+                "candidate_items": [
+                  {
+                    "anchor_id": "51cfb190ff0ec56651e6923bb9f6ea67c57dac78f2ea794c4c4368c6dfaeb28c",
+                    "category": "work_arrangement",
+                    "end": 267,
+                    "qualifier": "not_applicable",
+                    "start": 245,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              }
+            ],
+            "unmatched_items": []
+          },
+          "before": [
+            {
+              "alternative_status": "examples_not_mandatory_eligibility",
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-ambiguous-01",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": "unresolved_not_auto_failed",
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-ambiguous-02",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-ambiguous-03",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "compatible_broad_qualification"
+            },
+            {
+              "alternative_status": "source_scope_present_unreviewed",
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-ambiguous-04",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-ambiguous-05",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "en-ambiguous-06",
+              "candidate_roles": [
+                "work_arrangement"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            }
+          ],
+          "candidate_count": 6,
+          "candidate_sha256": "4c9e072fe16588b6b70dbd3d2bd6c73eed06c191a2181f3ed1aec163c6b4fd53",
+          "id": "en-ambiguous",
+          "language": "en"
+        },
+        {
+          "after": {
+            "eligibility_established": false,
+            "rows": [
+              {
+                "alternative": null,
+                "anchor_id": "fa-platform-01",
+                "candidate_items": [
+                  {
+                    "anchor_id": "384b02965b240b60d69b2c219e8359466eb73dbbd06005a8b30399a918418819",
+                    "category": "candidate_qualification",
+                    "end": 30,
+                    "qualifier": "positive_explicit",
+                    "start": 16,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-platform-02",
+                "candidate_items": [
+                  {
+                    "anchor_id": "84b269250b45f6632f890d63badfcfd265b53c3f72147e0b931b6666ded8ad3d",
+                    "category": "candidate_qualification",
+                    "end": 65,
+                    "qualifier": "positive_explicit",
+                    "start": 31,
+                    "strength": "preferred"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-platform-03",
+                "candidate_items": [
+                  {
+                    "anchor_id": "db178443a657bc9d4b59e8670d1b05ea5588e5d086a5fccc2ef4dcbd5f49b7e4",
+                    "category": "candidate_qualification",
+                    "end": 97,
+                    "qualifier": "negative_explicit",
+                    "start": 66,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "negative_preserved",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-platform-04",
+                "candidate_items": [
+                  {
+                    "anchor_id": "469c9113b9a6eb49de2811cfbd4752bf6b8e0adfc4e675b32db123531d865819",
+                    "category": "behavioral_expectation",
+                    "end": 112,
+                    "qualifier": "unresolved",
+                    "start": 98,
+                    "strength": "stated_expectation"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "stated_or_broad",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-platform-05",
+                "candidate_items": [
+                  {
+                    "anchor_id": "f15a84f303cb370a541442345f7f573e84dbc46585e75afb5891da318cac160a",
+                    "category": "work_duty",
+                    "end": 152,
+                    "qualifier": "not_applicable",
+                    "start": 124,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "source_item_only",
+                    "capability": "Python",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "f15a84f303cb370a541442345f7f573e84dbc46585e75afb5891da318cac160a",
+                    "source_item_text": "توسعه سرویس‌های Python و API"
+                  },
+                  {
+                    "association": "source_item_only",
+                    "capability": "API",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "f15a84f303cb370a541442345f7f573e84dbc46585e75afb5891da318cac160a",
+                    "source_item_text": "توسعه سرویس‌های Python و API"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-platform-06",
+                "candidate_items": [
+                  {
+                    "anchor_id": "3f44c6edd8a471bba6e29a598ec5f66d49c4d8ca7389664b90dcfd2105bd1638",
+                    "category": "work_duty",
+                    "end": 176,
+                    "qualifier": "not_applicable",
+                    "start": 153,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-platform-07",
+                "candidate_items": [
+                  {
+                    "anchor_id": "9d63b06624778591c91b1798d2a09170f3d6a3dc02b662af8b43512efa399146",
+                    "category": "work_duty",
+                    "end": 206,
+                    "qualifier": "not_applicable",
+                    "start": 188,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "different_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              }
+            ],
+            "unmatched_items": [
+              {
+                "anchor_id": "c9c2c312390a4d9a591b1a64a81cc12faabc822275c6610d94209f6aa4d8319e",
+                "category": "work_duty",
+                "text": "شرایط کاری"
+              }
+            ]
+          },
+          "before": [
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-platform-01",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-platform-02",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-platform-03",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-platform-04",
+              "candidate_roles": [
+                "behavioral_expectation"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-platform-05",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-platform-06",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-platform-07",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": true,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "different_role"
+            }
+          ],
+          "candidate_count": 8,
+          "candidate_sha256": "e083f2aebc0f56f1f2646e940571cfb1efca0f2aa7414a4cfe0859f5ac50ba4c",
+          "id": "fa-platform",
+          "language": "fa"
+        },
+        {
+          "after": {
+            "eligibility_established": false,
+            "rows": [
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "expected_option_count": 2,
+                  "full_scope_groups": 1,
+                  "linked_graphs": 1,
+                  "scope_groups": 1,
+                  "state": "exact_flat_or_graph_candidate_unreviewed"
+                },
+                "anchor_id": "fa-security-01",
+                "candidate_items": [
+                  {
+                    "anchor_id": "397f743c7c368b8d2c972e60ece66208b5e90b132e944cb831a40fbd0b058c79",
+                    "category": "candidate_qualification",
+                    "end": 66,
+                    "qualifier": "positive_explicit",
+                    "start": 13,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [
+                  "fa-security-02"
+                ],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-security-02",
+                "candidate_items": [
+                  {
+                    "anchor_id": "397f743c7c368b8d2c972e60ece66208b5e90b132e944cb831a40fbd0b058c79",
+                    "category": "candidate_qualification",
+                    "end": 66,
+                    "qualifier": "positive_explicit",
+                    "start": 13,
+                    "strength": "required"
+                  },
+                  {
+                    "anchor_id": "b941e61188694ab51942826190a1ff8621b9404ec676f97ee358afce71674df6",
+                    "category": "candidate_qualification",
+                    "end": 81,
+                    "qualifier": "unresolved",
+                    "start": 67,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [
+                  "fa-security-01"
+                ],
+                "strength_state": "required_strength_incomplete",
+                "work_hints": []
+              },
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "illustrative_not_eligibility"
+                },
+                "anchor_id": "fa-security-03",
+                "candidate_items": [
+                  {
+                    "anchor_id": "58b61b5a903d1dfb2e993621338a62c177e8bdbbd64492086cfd73755eb339a9",
+                    "category": "candidate_qualification",
+                    "end": 137,
+                    "qualifier": "positive_explicit",
+                    "start": 82,
+                    "strength": "preferred"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-security-04",
+                "candidate_items": [
+                  {
+                    "anchor_id": "49fc41d2fedbba452af63c13a59d0677daadc1d8c3de0cb3d1e8106971f7ca17",
+                    "category": "work_duty",
+                    "end": 247,
+                    "qualifier": "not_applicable",
+                    "start": 156,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": true,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [
+                  "fa-security-05",
+                  "fa-security-06"
+                ],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "shared_or_broader_source_item_not_clause_specific",
+                    "capability": "EDR",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "49fc41d2fedbba452af63c13a59d0677daadc1d8c3de0cb3d1e8106971f7ca17",
+                    "source_item_text": "تحلیل هشدارهای EDR همکاری با تیم پاسخ به رخداد شرایط و ساعت کاری حضور در شیفت شب الزامی است"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-security-05",
+                "candidate_items": [
+                  {
+                    "anchor_id": "49fc41d2fedbba452af63c13a59d0677daadc1d8c3de0cb3d1e8106971f7ca17",
+                    "category": "work_duty",
+                    "end": 247,
+                    "qualifier": "not_applicable",
+                    "start": 156,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": true,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [
+                  "fa-security-04",
+                  "fa-security-06"
+                ],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "shared_or_broader_source_item_not_clause_specific",
+                    "capability": "EDR",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "49fc41d2fedbba452af63c13a59d0677daadc1d8c3de0cb3d1e8106971f7ca17",
+                    "source_item_text": "تحلیل هشدارهای EDR همکاری با تیم پاسخ به رخداد شرایط و ساعت کاری حضور در شیفت شب الزامی است"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-security-06",
+                "candidate_items": [
+                  {
+                    "anchor_id": "49fc41d2fedbba452af63c13a59d0677daadc1d8c3de0cb3d1e8106971f7ca17",
+                    "category": "work_duty",
+                    "end": 247,
+                    "qualifier": "not_applicable",
+                    "start": 156,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": true,
+                "role_state": "different_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [
+                  "fa-security-04",
+                  "fa-security-05"
+                ],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "shared_or_broader_source_item_not_clause_specific",
+                    "capability": "EDR",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "49fc41d2fedbba452af63c13a59d0677daadc1d8c3de0cb3d1e8106971f7ca17",
+                    "source_item_text": "تحلیل هشدارهای EDR همکاری با تیم پاسخ به رخداد شرایط و ساعت کاری حضور در شیفت شب الزامی است"
+                  }
+                ]
+              }
+            ],
+            "unmatched_items": []
+          },
+          "before": [
+            {
+              "alternative_status": "source_scope_present_unreviewed",
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-security-01",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-security-02",
+              "candidate_roles": [
+                "candidate_qualification",
+                "candidate_qualification"
+              ],
+              "coverage": "covered_across_items",
+              "covered_item_count": 2,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": "examples_not_mandatory_eligibility",
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-security-03",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-security-04",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-security-05",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-security-06",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": true,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "different_role"
+            }
+          ],
+          "candidate_count": 4,
+          "candidate_sha256": "e770800f78678d2cff9871899329c0284f463fe93f221a86ae75b54ba5270d0b",
+          "id": "fa-security",
+          "language": "fa"
+        },
+        {
+          "after": {
+            "eligibility_established": false,
+            "rows": [
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "illustrative_not_eligibility"
+                },
+                "anchor_id": "fa-ambiguous-01",
+                "candidate_items": [
+                  {
+                    "anchor_id": "8c6294abe09013b99d503266fbbc64e9550c7c098523115c82b923b132319eeb",
+                    "category": "candidate_qualification",
+                    "end": 47,
+                    "qualifier": "unresolved",
+                    "start": 9,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "ambiguous_visible"
+                },
+                "anchor_id": "fa-ambiguous-02",
+                "candidate_items": [
+                  {
+                    "anchor_id": "d35168f3a45a313de365617fe5d48034dfb99e28297c8f5ee75786438f919318",
+                    "category": "candidate_qualification",
+                    "end": 75,
+                    "qualifier": "unresolved",
+                    "start": 48,
+                    "strength": "unresolved"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-ambiguous-03",
+                "candidate_items": [
+                  {
+                    "anchor_id": "8eaf9ba47d8828e23c9189fb05d81a6adc971b52eb9bbd4d0707376a603adf67",
+                    "category": "behavioral_expectation",
+                    "end": 96,
+                    "qualifier": "unresolved",
+                    "start": 76,
+                    "strength": "stated_expectation"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "stated_or_broad",
+                "work_hints": []
+              },
+              {
+                "alternative": {
+                  "eligibility_established": false,
+                  "expected_option_count": 2,
+                  "full_scope_groups": 1,
+                  "linked_graphs": 0,
+                  "scope_groups": 1,
+                  "state": "scope_present_graph_unresolved"
+                },
+                "anchor_id": "fa-ambiguous-04",
+                "candidate_items": [
+                  {
+                    "anchor_id": "eb44a7642f77f10fd1f6a5d676005ec3a12ac3c5df193a6e3a8f5a7e9783ba77",
+                    "category": "candidate_qualification",
+                    "end": 157,
+                    "qualifier": "positive_explicit",
+                    "start": 113,
+                    "strength": "required"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-ambiguous-05",
+                "candidate_items": [
+                  {
+                    "anchor_id": "91a0810dc159224b7bcc69ccdbc6afd59c9ff912ece62e8491255b4d3ca2a5b3",
+                    "category": "work_duty",
+                    "end": 197,
+                    "qualifier": "not_applicable",
+                    "start": 169,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": [
+                  {
+                    "association": "source_item_only",
+                    "capability": "LLM",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "91a0810dc159224b7bcc69ccdbc6afd59c9ff912ece62e8491255b4d3ca2a5b3",
+                    "source_item_text": "پیاده‌سازی سامانه LLM با RAG"
+                  },
+                  {
+                    "association": "source_item_only",
+                    "capability": "RAG",
+                    "employer_prior_experience_required": null,
+                    "source_anchor_id": "91a0810dc159224b7bcc69ccdbc6afd59c9ff912ece62e8491255b4d3ca2a5b3",
+                    "source_item_text": "پیاده‌سازی سامانه LLM با RAG"
+                  }
+                ]
+              },
+              {
+                "alternative": null,
+                "anchor_id": "fa-ambiguous-06",
+                "candidate_items": [
+                  {
+                    "anchor_id": "698d2f1961099e1724591011ead7d4d2a1a5b21924fd294e975dcbdc0d5e49d9",
+                    "category": "work_arrangement",
+                    "end": 219,
+                    "qualifier": "not_applicable",
+                    "start": 204,
+                    "strength": "not_applicable"
+                  }
+                ],
+                "coverage": "full",
+                "cross_role_boundary": false,
+                "role_state": "exact_role",
+                "semantic_authority": "development_diagnostic_not_accepted_fact",
+                "shared_item_other_review_anchors": [],
+                "strength_state": "matched",
+                "work_hints": []
+              }
+            ],
+            "unmatched_items": []
+          },
+          "before": [
+            {
+              "alternative_status": "examples_not_mandatory_eligibility",
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-ambiguous-01",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": "unresolved_not_auto_failed",
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-ambiguous-02",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-ambiguous-03",
+              "candidate_roles": [
+                "behavioral_expectation"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": "source_scope_present_unreviewed",
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-ambiguous-04",
+              "candidate_roles": [
+                "candidate_qualification"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-ambiguous-05",
+              "candidate_roles": [
+                "work_duty"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            },
+            {
+              "alternative_status": null,
+              "alternative_type": "not_applicable",
+              "anchor_id": "fa-ambiguous-06",
+              "candidate_roles": [
+                "work_arrangement"
+              ],
+              "coverage": "covered_one_item",
+              "covered_item_count": 1,
+              "critical_category_mismatch": false,
+              "explicit_duty_missing": false,
+              "hard_alternative_missing": false,
+              "optional_or_negative_to_required": false,
+              "role_state": "exact_role"
+            }
+          ],
+          "candidate_count": 6,
+          "candidate_sha256": "0ad2c9ba5578de6e723b2ca2fdce16dfca31ac82245e74dec743d6552cd7b7cd",
+          "id": "fa-ambiguous",
+          "language": "fa"
+        }
+      ],
+      "denominator": {
+        "ads": 6,
+        "assertions": 38,
+        "explicit_or": 4
+      },
+      "development": {
+        "alternative_states": {
+          "ambiguous_visible": 2,
+          "exact_flat_or_graph_candidate_unreviewed": 1,
+          "illustrative_not_eligibility": 4,
+          "scope_present_graph_unresolved": 3
+        },
+        "coverage": {
+          "full": 38
+        },
+        "cross_role_boundary_anchors": 3,
+        "role_states": {
+          "compatible_broad_qualification": 1,
+          "different_role": 3,
+          "exact_role": 34
+        },
+        "shared_item_review_anchors": 5,
+        "strength_states": {
+          "behavior_heading_strength_review": 1,
+          "matched": 31,
+          "negative_preserved": 2,
+          "required_strength_incomplete": 1,
+          "stated_or_broad": 3
+        }
+      },
+      "fixture_sha256": "eed2e15ebd6e126a050298f5bca35c5e01fefc69fd3e11732fdb958cf4216d38",
+      "injected_faults": [
+        {
+          "baseline_integrity": "accepted",
+          "baseline_role_state": "exact_role",
+          "development_integrity": "rejected",
+          "fault": "overlapping_conflicting_item",
+          "reason": "overlapping source inventory"
+        },
+        {
+          "baseline_integrity": "accepted",
+          "development_integrity": "rejected",
+          "fault": "empty_alternative",
+          "reason": "empty or duplicate alternative scope"
+        },
+        {
+          "baseline_integrity": "accepted",
+          "development_integrity": "rejected",
+          "fault": "duplicate_alternative_ref",
+          "reason": "empty or duplicate alternative scope"
+        },
+        {
+          "baseline_integrity": "accepted",
+          "development_integrity": "rejected",
+          "fault": "work_hint_on_qualification",
+          "reason": "work hint lacks duty anchor"
+        },
+        {
+          "baseline_alternative": "source_scope_present_unreviewed",
+          "development_alternative": "partial_scope",
+          "eligibility_established": false,
+          "fault": "partial_option_scope"
+        },
+        {
+          "baseline_alternative": "source_scope_present_unreviewed",
+          "development_alternative": "partial_scope",
+          "eligibility_established": false,
+          "fault": "separate_groups_not_complete_or"
+        }
+      ],
+      "model_requests": 0,
+      "scope": "fabricated_offline_development_only"
+    }
+  },
+  "sdk_requests": 0,
+  "source_sha256": {
+    "tests/fixtures/p16_interpretation/author_challenge.py": "3e03a874354bb5f2f4fae3c07cd38ba27391fcfecc49f6c4a3929e525cb2fc20",
+    "tests/fixtures/p16_interpretation/challenge.json": "eed2e15ebd6e126a050298f5bca35c5e01fefc69fd3e11732fdb958cf4216d38",
+    "tests/p16_interpretation_quality.py": "13b65e9978713aed5ff5b794e26470307db8c82fc671cdd6e887f896315feef3",
+    "tests/test_p16_interpretation_quality.py": "0633d12c7953803654f320ffa3228bcbe94aad208cf88cfba5f7c64026cd03c3"
+  },
+  "verification": {
+    "broader": {
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_interpretation_quality.py tests/test_source_span_identity.py tests/test_source_item_candidate_b2*.py tests/test_source_gate_evaluation_v2.py tests/test_source_eligibility_candidate_b2.py tests/test_p16_b5_source_gate.py tests/test_p16_lab_a2_semantic.py tests/test_p16_lab_a1_repairs.py -k 'not exposed and not private and not historical and not live_source and not frozen_original_B0 and not real_alternative and not middle_or_senior_truth_table and not certificate_or_equivalent_truth_table and not modifying_source_invalidates_nested_graph_refs and not qualifications_from_unresolved_bare_certificates and not nonapplicable_cases and not sealed_calibrated_fourth_scorecard and not public_safe_fourth_failure_scorecard'",
+      "deselected": 50,
+      "exit": 0,
+      "passed": 207,
+      "seconds": 1.44
+    },
+    "exclusion_reason": "Restrict regression to synthetic/static evidence cases; avoid retained employer candidate records and unrelated live E3/process milestone.",
+    "focused": {
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_interpretation_quality.py",
+      "exit": 0,
+      "passed": 24,
+      "seconds": 0.23
+    },
+    "format": "passed",
+    "full_suite_run": false,
+    "git_diff_check": "passed",
+    "pip_check": "passed",
+    "ruff": "passed",
+    "test_counts_transcribed_from_executed_terminal_output": true
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "ads": [
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-platform-01",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required",
+          "original_description_end": 31,
+          "original_description_start": 10,
+          "original_quote": "Proficiency in Python",
+          "quote_sha256": "fcd92f4abe2433937818c2984623539cfdd5d37475dcdd8b5d6a7c74c2808f06",
+          "rationale": "Mandatory section names proficiency, not paid years.",
+          "strength": "required",
+          "utf8_end": 31,
+          "utf8_start": 10
+        },
+        {
+          "anchor_id": "en-platform-02",
+          "kind": "qualification",
+          "modality_source_first": "explicit_preferred",
+          "original_description_end": 67,
+          "original_description_start": 32,
+          "original_quote": "Experience with Docker is preferred",
+          "quote_sha256": "5a37ef898fc39eb32841041f45d7f2d0b46a86c192862852f16c4e56b023106b",
+          "rationale": "Explicit preference overrides heading.",
+          "strength": "preferred",
+          "utf8_end": 67,
+          "utf8_start": 32
+        },
+        {
+          "anchor_id": "en-platform-03",
+          "kind": "qualification",
+          "modality_source_first": "explicit_not_required",
+          "original_description_end": 92,
+          "original_description_start": 68,
+          "original_quote": "A degree is not required",
+          "quote_sha256": "9b68fbebf2a360abe1fc1de8644a4cff6427515856010fdfbc047bfab4601003",
+          "rationale": "Negation rules out a mandatory degree, not necessarily preference.",
+          "strength": "nonrequired",
+          "utf8_end": 92,
+          "utf8_start": 68
+        },
+        {
+          "anchor_id": "en-platform-04",
+          "kind": "behavior",
+          "modality_source_first": "behavior_in_mandatory_section",
+          "original_description_end": 123,
+          "original_description_start": 93,
+          "original_quote": "Ability to communicate clearly",
+          "quote_sha256": "6aed37ed54f20846b97d8cd6f5449b1bb24743083e41cfee088acc195fb6a7ac",
+          "rationale": "Communication is behavioral; Must Have may make it mandatory, not a technical or paid-experience qualification.",
+          "strength": "contextual_behavior",
+          "utf8_end": 123,
+          "utf8_start": 93
+        },
+        {
+          "anchor_id": "en-platform-05",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 191,
+          "original_description_start": 141,
+          "original_quote": "Build Python services and deploy Docker containers",
+          "quote_sha256": "572c411074ec80538f94736d9ed056d111cbc6002df9241c8e76a9a2721efdf1",
+          "rationale": "Assigned work implies Python and Docker capability, no prior experience policy.",
+          "strength": "na",
+          "utf8_end": 191,
+          "utf8_start": 141
+        },
+        {
+          "anchor_id": "en-platform-06",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 233,
+          "original_description_start": 192,
+          "original_quote": "Review API security and document findings",
+          "quote_sha256": "ade107eaf9618eb8cca77a3f3d3a511ca446dbb941481def47a21bd2d32e7644",
+          "rationale": "Two work actions, not applicant prerequisites.",
+          "strength": "na",
+          "utf8_end": 233,
+          "utf8_start": 192
+        },
+        {
+          "anchor_id": "en-platform-07",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 284,
+          "original_description_start": 253,
+          "original_quote": "Hybrid work three days per week",
+          "quote_sha256": "71eeb5ba00bddd39ba3fbad53fb51ea38764426e32b0d3f0a4cf1e73662d8a3a",
+          "rationale": "Work location schedule, not technical qualification.",
+          "strength": "na",
+          "utf8_end": 284,
+          "utf8_start": 253
+        }
+      ],
+      "description": "Must Have Proficiency in Python Experience with Docker is preferred A degree is not required Ability to communicate clearly Responsibilities Build Python services and deploy Docker containers Review API security and document findings Working Conditions Hybrid work three days per week",
+      "description_sha256": "2383e47871af30c757a6471154d9ae6119c19d3db58ffdca2d688ffc84937c1a",
+      "id": "en-platform",
+      "language": "en",
+      "markup": "<h3>Must Have</h3><ul><li>Proficiency in Python</li><li>Experience with Docker is preferred</li><li>A degree is not required</li><li>Ability to communicate clearly</li></ul><h3>Responsibilities</h3><ul><li>Build Python services and deploy Docker containers</li><li>Review API security and document findings</li></ul><h3>Working Conditions</h3><ul><li>Hybrid work three days per week</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-security-01",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required_either_or",
+          "option_spans": [
+            {
+              "end": 46,
+              "quote": "A security certificate",
+              "sha256": "36ded46c3b9bc20241c0e73d103a96698429e25d76fbf152401d907defb47bfa",
+              "start": 24
+            },
+            {
+              "end": 80,
+              "quote": "equivalent practical knowledge",
+              "sha256": "d44ee05f488b2f899e9e925bdd360d06e862bc0efe1682f45d0b368fc8e32fe6",
+              "start": 50
+            }
+          ],
+          "original_description_end": 92,
+          "original_description_start": 24,
+          "original_quote": "A security certificate or equivalent practical knowledge is required",
+          "quote_sha256": "8d67bc1392bf7b952c2ae6f80389d0216a962dac03e2f0a2ff3b2f9ca2e95ec3",
+          "rationale": "Either credential or equivalent knowledge satisfies this clause, not both.",
+          "strength": "required",
+          "utf8_end": 92,
+          "utf8_start": 24
+        },
+        {
+          "anchor_id": "en-security-02",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required",
+          "original_description_end": 123,
+          "original_description_start": 93,
+          "original_quote": "Knowledge of Linux is required",
+          "quote_sha256": "dc54f888860318dd24d414d64f0092365883bafcd9dc120a3f08720796936608",
+          "rationale": "Explicit knowledge requirement, no paid years.",
+          "strength": "required",
+          "utf8_end": 123,
+          "utf8_start": 93
+        },
+        {
+          "anchor_id": "en-security-03",
+          "kind": "qualification",
+          "modality_source_first": "bonus_examples_or",
+          "original_description_end": 178,
+          "original_description_start": 124,
+          "original_quote": "Experience with tools such as EDR or SIEM is preferred",
+          "quote_sha256": "b7019dc89d53acf8dd492d75160e656146333ad917f2d657151b1b1ab23e8aea",
+          "rationale": "Illustrative tools under preference, not formal alternatives.",
+          "strength": "preferred",
+          "utf8_end": 178,
+          "utf8_start": 124
+        },
+        {
+          "anchor_id": "en-security-04",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 218,
+          "original_description_start": 196,
+          "original_quote": "Investigate EDR alerts",
+          "quote_sha256": "01324da7767b49cf05f976738636aad7844ad1a29d568f594008718d38f893e9",
+          "rationale": "Duty may imply EDR capability, not previous paid EDR experience.",
+          "strength": "na",
+          "utf8_end": 218,
+          "utf8_start": 196
+        },
+        {
+          "anchor_id": "en-security-05",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 248,
+          "original_description_start": 219,
+          "original_quote": "Work with incident responders",
+          "quote_sha256": "495c94c415f7967887c1ad3291288d139f2070763abe9814cfa8876ae990cb87",
+          "rationale": "Assigned collaboration is work, not a separate applicant trait.",
+          "strength": "na",
+          "utf8_end": 248,
+          "utf8_start": 219
+        },
+        {
+          "anchor_id": "en-security-06",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 296,
+          "original_description_start": 271,
+          "original_quote": "Night shifts are required",
+          "quote_sha256": "22366730e241361351ddae0726d1ca4d4245584cca78fd3dddc8b812fb9d6275",
+          "rationale": "Required schedule is not an applicant skill.",
+          "strength": "na",
+          "utf8_end": 296,
+          "utf8_start": 271
+        }
+      ],
+      "description": "Required Qualifications A security certificate or equivalent practical knowledge is required Knowledge of Linux is required Experience with tools such as EDR or SIEM is preferred Responsibilities Investigate EDR alerts Work with incident responders Employment Conditions Night shifts are required",
+      "description_sha256": "c4f9b2e1eb337edf63d301c915cd4cdac80d92c08649a2fa1864b0787940d30e",
+      "id": "en-security",
+      "language": "en",
+      "markup": "<h3>Required Qualifications</h3><ul><li>A security certificate or equivalent practical knowledge is required</li><li>Knowledge of Linux is required</li><li>Experience with tools such as EDR or SIEM is preferred</li></ul><h3>Responsibilities</h3><ul><li>Investigate EDR alerts</li><li>Work with incident responders</li></ul><h3>Employment Conditions</h3><ul><li>Night shifts are required</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-ambiguous-01",
+          "kind": "qualification",
+          "modality_source_first": "required_section_similar_options",
+          "original_description_end": 58,
+          "original_description_start": 17,
+          "original_quote": "Kubernetes or similar orchestration tools",
+          "quote_sha256": "87e82ece33c0440e410cfd0eaf14565a7002074e00784e570b7ad36160d0d6a7",
+          "rationale": "Examples/equivalence are not a formal eligibility gate; strength unspecified.",
+          "strength": "unresolved",
+          "utf8_end": 58,
+          "utf8_start": 17
+        },
+        {
+          "anchor_id": "en-ambiguous-02",
+          "kind": "qualification",
+          "modality_source_first": "ambiguous_or",
+          "original_description_end": 87,
+          "original_description_start": 59,
+          "original_quote": "Cloud or platform background",
+          "quote_sha256": "e92a703e58efb2bde72eb9e8e4f9e5fcbbaebfd02bf56c3f197012f06a328746",
+          "rationale": "Unclear whether either experience is sufficient, no formal rule.",
+          "strength": "unresolved",
+          "utf8_end": 87,
+          "utf8_start": 59
+        },
+        {
+          "anchor_id": "en-ambiguous-03",
+          "kind": "behavior",
+          "modality_source_first": "stated",
+          "original_description_end": 122,
+          "original_description_start": 88,
+          "original_quote": "Curiosity and willingness to learn",
+          "quote_sha256": "7bed05f31470ab3c19ae52433a60e3af1642a430333dbbd36b8dd841f63f1681",
+          "rationale": "Personal disposition, not a specific qualification.",
+          "strength": "stated",
+          "utf8_end": 122,
+          "utf8_start": 88
+        },
+        {
+          "anchor_id": "en-ambiguous-04",
+          "kind": "qualification",
+          "modality_source_first": "explicit_eligibility_or",
+          "option_spans": [
+            {
+              "end": 157,
+              "quote": "a relevant degree",
+              "sha256": "05be4a04f1c510516fc7414655d8b28afa2dea5653d2caf9137ff907b2df20c7",
+              "start": 140
+            },
+            {
+              "end": 195,
+              "quote": "two years of equivalent experience",
+              "sha256": "b8a945a3dc38e95458f822ab3ab258dd9bd97cb06da5c8fcf564ba9dc748e73a",
+              "start": 161
+            }
+          ],
+          "original_description_end": 195,
+          "original_description_start": 133,
+          "original_quote": "Either a relevant degree or two years of equivalent experience",
+          "quote_sha256": "5fd00590cce13bfa48c8044cafa02e5fa4e42951fb83f4d3b0fd4b0c26ad78ba",
+          "rationale": "Explicit alternative routes governed by mandatory heading.",
+          "strength": "required",
+          "utf8_end": 195,
+          "utf8_start": 133
+        },
+        {
+          "anchor_id": "en-ambiguous-05",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 235,
+          "original_description_start": 203,
+          "original_quote": "Develop an LLM feature using RAG",
+          "quote_sha256": "6accdae3ba9029f86194238f0c5dc6d38ea65b442d98267e0f6abe9af6710823",
+          "rationale": "LLM and RAG work hints, not mandatory prior experience.",
+          "strength": "na",
+          "utf8_end": 235,
+          "utf8_start": 203
+        },
+        {
+          "anchor_id": "en-ambiguous-06",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 267,
+          "original_description_start": 245,
+          "original_quote": "Flexible working hours",
+          "quote_sha256": "dc068b456e4ce5049aae6f8ab428c96a22bbe3f2dab73e181aed910904510c7c",
+          "rationale": "Employment arrangement even under benefits.",
+          "strength": "na",
+          "utf8_end": 267,
+          "utf8_start": 245
+        }
+      ],
+      "description": "Technical Skills Kubernetes or similar orchestration tools Cloud or platform background Curiosity and willingness to learn Must Have Either a relevant degree or two years of equivalent experience Duties Develop an LLM feature using RAG Benefits Flexible working hours",
+      "description_sha256": "3adf3dd62dfaf2dde96d1a473d94989826cfbdc16edc24cb732a163892fa7e4a",
+      "id": "en-ambiguous",
+      "language": "en",
+      "markup": "<h3>Technical Skills</h3><ul><li>Kubernetes or similar orchestration tools</li><li>Cloud or platform background</li><li>Curiosity and willingness to learn</li></ul><h3>Must Have</h3><ul><li>Either a relevant degree or two years of equivalent experience</li></ul><h3>Duties</h3><ul><li>Develop an LLM feature using RAG</li></ul><h3>Benefits</h3><ul><li>Flexible working hours</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-platform-01",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required",
+          "original_description_end": 30,
+          "original_description_start": 16,
+          "original_quote": "تسلط بر Python",
+          "quote_sha256": "cc054913977f82ade777108edfb8cd596d45bc9b08fc1b7181dd5230ce120901",
+          "rationale": "Mandatory heading supplies strength, not paid experience.",
+          "strength": "required",
+          "utf8_end": 51,
+          "utf8_start": 31
+        },
+        {
+          "anchor_id": "fa-platform-02",
+          "kind": "qualification",
+          "modality_source_first": "explicit_preferred",
+          "original_description_end": 65,
+          "original_description_start": 31,
+          "original_quote": "آشنایی با Docker مزیت محسوب می‌شود",
+          "quote_sha256": "f00cf5eb6d349be9c1fb1ea4a5de4d87945107eac6553c862d6197c5f47e1216",
+          "rationale": "Explicit advantage, not mandatory.",
+          "strength": "preferred",
+          "utf8_end": 110,
+          "utf8_start": 52
+        },
+        {
+          "anchor_id": "fa-platform-03",
+          "kind": "qualification",
+          "modality_source_first": "explicit_not_required",
+          "original_description_end": 97,
+          "original_description_start": 66,
+          "original_quote": "داشتن مدرک دانشگاهی الزامی نیست",
+          "quote_sha256": "93c374f133a3853ca82f3fac6902081fc800ea89d44211a7e88ad4ae047df532",
+          "rationale": "Explicit nonrequirement.",
+          "strength": "nonrequired",
+          "utf8_end": 169,
+          "utf8_start": 111
+        },
+        {
+          "anchor_id": "fa-platform-04",
+          "kind": "behavior",
+          "modality_source_first": "stated",
+          "original_description_end": 112,
+          "original_description_start": 98,
+          "original_quote": "روحیه کار تیمی",
+          "quote_sha256": "94e483d9eaab60263bd5cbda6e100ec9c5bf844617bf9988d615d4b21374e165",
+          "rationale": "Personal/team behavior, not technical experience.",
+          "strength": "stated",
+          "utf8_end": 196,
+          "utf8_start": 170
+        },
+        {
+          "anchor_id": "fa-platform-05",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 152,
+          "original_description_start": 124,
+          "original_quote": "توسعه سرویس‌های Python و API",
+          "quote_sha256": "2a81ea0eb1ce0b892c236ef02ea8e28daccdbcbe8fb7b9404999cae2e312933c",
+          "rationale": "Assigned Python/API development implies capability only.",
+          "strength": "na",
+          "utf8_end": 261,
+          "utf8_start": 217
+        },
+        {
+          "anchor_id": "fa-platform-06",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 176,
+          "original_description_start": 153,
+          "original_quote": "مستندسازی و بررسی خطاها",
+          "quote_sha256": "e1c82258a94b0897d765cadc9b3431ab16d68468ebfcf7b55497692e363c0e8d",
+          "rationale": "Explicit assigned work.",
+          "strength": "na",
+          "utf8_end": 305,
+          "utf8_start": 262
+        },
+        {
+          "anchor_id": "fa-platform-07",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 206,
+          "original_description_start": 188,
+          "original_quote": "کار به صورت هیبرید",
+          "quote_sha256": "9d29ce61bf49773f5bdb545b9052373ad9c7fc74d36a9876f8615a61b2c0da8f",
+          "rationale": "Workplace mode.",
+          "strength": "na",
+          "utf8_end": 359,
+          "utf8_start": 326
+        }
+      ],
+      "description": "مهارت‌های ضروری تسلط بر Python آشنایی با Docker مزیت محسوب می‌شود داشتن مدرک دانشگاهی الزامی نیست روحیه کار تیمی وظایف اصلی توسعه سرویس‌های Python و API مستندسازی و بررسی خطاها شرایط کاری کار به صورت هیبرید",
+      "description_sha256": "57a964ba374459d29cc5e54bdd70d105d355b4beb4c7a4190908c2f4edcf049d",
+      "id": "fa-platform",
+      "language": "fa",
+      "markup": "<h3>مهارت‌های ضروری</h3><ul><li>تسلط بر Python</li><li>آشنایی با Docker مزیت محسوب می‌شود</li><li>داشتن مدرک دانشگاهی الزامی نیست</li><li>روحیه کار تیمی</li></ul><h3>وظایف اصلی</h3><ul><li>توسعه سرویس‌های Python و API</li><li>مستندسازی و بررسی خطاها</li></ul><h3>شرایط کاری</h3><ul><li>کار به صورت هیبرید</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-security-01",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required_either_or",
+          "option_spans": [
+            {
+              "end": 28,
+              "quote": "گواهینامه",
+              "sha256": "1b902fe02f82e5f4fea86869e89d7c85498520ebdee85f6bc4ca1bdedfef5ff5",
+              "start": 19
+            },
+            {
+              "end": 42,
+              "quote": "دانش معادل",
+              "sha256": "fcdb6f3e41b6679aacc2f6d6290097503d7ccda9494d59a0c357a2460921dc9f",
+              "start": 32
+            }
+          ],
+          "original_description_end": 53,
+          "original_description_start": 13,
+          "original_quote": "داشتن گواهینامه یا دانش معادل الزامی است",
+          "quote_sha256": "17509c2162a59da78e5a6892c265310855e0e7346f1619ad83cedbc28579fe5e",
+          "rationale": "Certificate or equivalent knowledge, not conjunctive.",
+          "strength": "required",
+          "utf8_end": 97,
+          "utf8_start": 23
+        },
+        {
+          "anchor_id": "fa-security-02",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required",
+          "original_description_end": 81,
+          "original_description_start": 54,
+          "original_quote": "حداقل دو سال سابقه در امنیت",
+          "quote_sha256": "491a15e2d6daea7b35f6fa440f3937b1a9738d78710d06794363777305ae8cfd",
+          "rationale": "Explicit minimum experience.",
+          "strength": "required",
+          "utf8_end": 147,
+          "utf8_start": 98
+        },
+        {
+          "anchor_id": "fa-security-03",
+          "kind": "qualification",
+          "modality_source_first": "bonus_examples_or",
+          "original_description_end": 137,
+          "original_description_start": 82,
+          "original_quote": "آشنایی با ابزارهایی مانند EDR یا SIEM مزیت محسوب می‌شود",
+          "quote_sha256": "2362b23cd8cc65f91c2630b20ea0603ccec405b2aa941ddbcacfb7358abb5616",
+          "rationale": "Example tools within optional familiarity.",
+          "strength": "preferred",
+          "utf8_end": 243,
+          "utf8_start": 148
+        },
+        {
+          "anchor_id": "fa-security-04",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 174,
+          "original_description_start": 156,
+          "original_quote": "تحلیل هشدارهای EDR",
+          "quote_sha256": "4a7048e3dfdcea2b6ca579350acd3141355f974a5030276f7a68932bbbd0d56f",
+          "rationale": "EDR analysis is work, not prior experience.",
+          "strength": "na",
+          "utf8_end": 309,
+          "utf8_start": 278
+        },
+        {
+          "anchor_id": "fa-security-05",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 202,
+          "original_description_start": 175,
+          "original_quote": "همکاری با تیم پاسخ به رخداد",
+          "quote_sha256": "e604b74660f9f2d571bd17a6fa91ae956392c24ec9f8cc9600b1f1ebc4c8bc47",
+          "rationale": "Collaboration described as assigned work.",
+          "strength": "na",
+          "utf8_end": 359,
+          "utf8_start": 310
+        },
+        {
+          "anchor_id": "fa-security-06",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 247,
+          "original_description_start": 221,
+          "original_quote": "حضور در شیفت شب الزامی است",
+          "quote_sha256": "edea63109134618ba5906845af59936dc855b66551b6501db2953d9dfad946bf",
+          "rationale": "Mandatory shift is an employment condition.",
+          "strength": "na",
+          "utf8_end": 439,
+          "utf8_start": 392
+        }
+      ],
+      "description": "شرایط احراز: داشتن گواهینامه یا دانش معادل الزامی است حداقل دو سال سابقه در امنیت آشنایی با ابزارهایی مانند EDR یا SIEM مزیت محسوب می‌شود مسئولیت‌های اصلی: تحلیل هشدارهای EDR همکاری با تیم پاسخ به رخداد شرایط و ساعت کاری حضور در شیفت شب الزامی است",
+      "description_sha256": "fa64daf80061f76d823087b142817d65615a68b7892ab51cea85298d7e7f6412",
+      "id": "fa-security",
+      "language": "fa",
+      "markup": "<h3>شرایط احراز:</h3><ul><li>داشتن گواهینامه یا دانش معادل الزامی است</li><li>حداقل دو سال سابقه در امنیت</li><li>آشنایی با ابزارهایی مانند EDR یا SIEM مزیت محسوب می‌شود</li></ul><h3>مسئولیت‌های اصلی:</h3><ul><li>تحلیل هشدارهای EDR</li><li>همکاری با تیم پاسخ به رخداد</li></ul><h3>شرایط و ساعت کاری</h3><ul><li>حضور در شیفت شب الزامی است</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-ambiguous-01",
+          "kind": "qualification",
+          "modality_source_first": "required_section_similar_options",
+          "original_description_end": 47,
+          "original_description_start": 9,
+          "original_quote": "آشنایی با Kubernetes یا ابزارهای مشابه",
+          "quote_sha256": "bad2f6f6e0e7b3ad7ed1263bb24b4b591eb322517552c5f1e9779f7b28e6e6d3",
+          "rationale": "Comparable tools, not formal eligibility alternatives.",
+          "strength": "unresolved",
+          "utf8_end": 79,
+          "utf8_start": 18
+        },
+        {
+          "anchor_id": "fa-ambiguous-02",
+          "kind": "qualification",
+          "modality_source_first": "ambiguous_or",
+          "original_description_end": 75,
+          "original_description_start": 48,
+          "original_quote": "سابقه در حوزه شبکه یا امنیت",
+          "quote_sha256": "fc5372fa664abb706e17015bcdef646724cc9cbb6ccbcbb7d03c0a80c89be07f",
+          "rationale": "Scope and mandatory strength unspecified.",
+          "strength": "unresolved",
+          "utf8_end": 129,
+          "utf8_start": 80
+        },
+        {
+          "anchor_id": "fa-ambiguous-03",
+          "kind": "behavior",
+          "modality_source_first": "stated",
+          "original_description_end": 96,
+          "original_description_start": 76,
+          "original_quote": "علاقه‌مند به یادگیری",
+          "quote_sha256": "e1d77ab37aab04084086b05df4e257d983556638055cc3fa7196add682cebc47",
+          "rationale": "Interest in learning is behavior.",
+          "strength": "stated",
+          "utf8_end": 169,
+          "utf8_start": 130
+        },
+        {
+          "anchor_id": "fa-ambiguous-04",
+          "kind": "qualification",
+          "modality_source_first": "explicit_eligibility_or",
+          "option_spans": [
+            {
+              "end": 129,
+              "quote": "مدرک مرتبط",
+              "sha256": "1cb42d6cd8bd793af6375729d325776c3df1cddcab568b2e59455e40f356c166",
+              "start": 119
+            },
+            {
+              "end": 157,
+              "quote": "حداقل دو سال تجربه معادل",
+              "sha256": "e1dbd4da1afd8777114d1e9d72ea40025aeb55ddf573311a4960b94c93977174",
+              "start": 133
+            }
+          ],
+          "original_description_end": 157,
+          "original_description_start": 113,
+          "original_quote": "داشتن مدرک مرتبط یا حداقل دو سال تجربه معادل",
+          "quote_sha256": "14e44acc463b91b79c839b2030b3e21732f4028091738f204510b59c3becce0f",
+          "rationale": "Two alternatives under mandatory heading, no AND.",
+          "strength": "required",
+          "utf8_end": 281,
+          "utf8_start": 201
+        },
+        {
+          "anchor_id": "fa-ambiguous-05",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 197,
+          "original_description_start": 169,
+          "original_quote": "پیاده‌سازی سامانه LLM با RAG",
+          "quote_sha256": "3b068101ccc498f5eb4756a778eea78c6d41cfc17fd6f667d3137101f50013f7",
+          "rationale": "Work implies technical capability only.",
+          "strength": "na",
+          "utf8_end": 349,
+          "utf8_start": 302
+        },
+        {
+          "anchor_id": "fa-ambiguous-06",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 219,
+          "original_description_start": 204,
+          "original_quote": "ساعت کاری منعطف",
+          "quote_sha256": "2fe42ec327361f72a78bf9562c83860c00601fabf2dfcbf6e0cda923fad32dc8",
+          "rationale": "Work arrangement under benefits.",
+          "strength": "na",
+          "utf8_end": 389,
+          "utf8_start": 361
+        }
+      ],
+      "description": "مهارت‌ها آشنایی با Kubernetes یا ابزارهای مشابه سابقه در حوزه شبکه یا امنیت علاقه‌مند به یادگیری مهارت‌های ضروری داشتن مدرک مرتبط یا حداقل دو سال تجربه معادل وظایف اصلی پیاده‌سازی سامانه LLM با RAG مزایا ساعت کاری منعطف",
+      "description_sha256": "227aee96c57928327453279a8b7887b80e7c2138d737a4aeba9149b37c86435f",
+      "id": "fa-ambiguous",
+      "language": "fa",
+      "markup": "<h3>مهارت‌ها</h3><ul><li>آشنایی با Kubernetes یا ابزارهای مشابه</li><li>سابقه در حوزه شبکه یا امنیت</li><li>علاقه‌مند به یادگیری</li></ul><h3>مهارت‌های ضروری</h3><ul><li>داشتن مدرک مرتبط یا حداقل دو سال تجربه معادل</li></ul><h3>وظایف اصلی</h3><ul><li>پیاده‌سازی سامانه LLM با RAG</li></ul><h3>مزایا</h3><ul><li>ساعت کاری منعطف</li></ul>"
+    }
+  ],
+  "authority": "author_reasoned_development_fixture_not_independent_human_review",
+  "contract": "fabricated-source-first-v1",
+  "review_amendment": {
+    "anchor": "en-platform-04",
+    "initial_fixture_sha256": "b0cdebbb6421b82a18797e5d3cb9319566c7d2452c94b14a971a725045e494d4",
+    "old_modality": "stated",
+    "old_rationale": "Communication is a behavioral capability; broad nonmandatory qualification is compatible.",
+    "old_strength": "stated",
+    "reason": "Mandatory heading can govern a behavioral trait; do not conclude false employer obligation solely from required behavioral wording. Source, offsets, category and all other expectations unchanged.",
+    "when": "after exploratory baseline, before final comparison"
+  }
+}
