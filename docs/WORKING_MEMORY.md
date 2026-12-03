@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-12-03 E3 final paired-clock diagnosis:** [Evidence and hold decision](working-memory/2026-12-03_P16_EVOLUTION_E3_PAIRED_CLOCK_DIAGNOSIS.md) — one six-second monitor-only capture, 24/24 samples, 21 short clock pairs (23–34ms round trip), WSL ahead by 4.34–4.88s; current multi-second association gap explained in magnitude/trend, nearby-clock residuals tens of milliseconds (conditional). OS-level cause and historical exact snapshot unresolved. Hold live E3, no further monitor-only capture or gate changes; 28/45.
+
 **2026-12-03 E3 monitor freshness diagnosis:** [Evidence and limits](working-memory/2026-12-03_P16_EVOLUTION_E3_MONITOR_FRESHNESS_DIAGNOSIS.md) — one six-second native monitor capture, 24 delivered sequences, 81 unchanged predicate evaluations; association fails first on 64 fresh reads, arrival age first on 17 final-sequence reads. Historical first predicate and clock/delivery root cause unresolved. Zero SDK/LM Studio requests, no gate or production changes; 28/45.
 
 **2026-12-03 E3 control-only broker:** [Preflight and evidence](working-memory/2026-12-03_P16_EVOLUTION_E3_BROKER_CONTROLS_PREFLIGHT.md) — prior direct endpoint/native sensor observations and five mock adapter tests recorded; fixed parent SDK control seam, 13 new tests/74 focused passed. Actual attempt stopped at host freshness before any SDK reservation; no generation, mutation or comparative cell. Exact HTTP sizing, continuous freshness, terminal and cleanup gates open; 28/45.

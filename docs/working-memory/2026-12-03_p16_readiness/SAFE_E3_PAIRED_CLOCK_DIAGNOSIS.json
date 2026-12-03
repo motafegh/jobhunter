@@ -1,0 +1,120 @@
+{
+  "base": "16949c872fdf20ae46db4e67e44ca2518b7ca707",
+  "capture_id": "paired-clock-20261203-01",
+  "clock_changes": 0,
+  "comparative_cells": 0,
+  "gates_changed": false,
+  "generation_requests": 0,
+  "limitations": [
+    "Initial startup bracket too wide for precise offset; retained separately.",
+    "Short pair offset intervals are event-local assuming no wall clock step within individual bracket; nearest-reference residuals are conditional estimates, not rigorous bounds between pairs because offset changes.",
+    "Negative residual/delay lower endpoints reflect uncertainty, not negative physical latency. First stable read is observation, not exact visibility time; visibility can precede fsync completion.",
+    "Clock relationship explains magnitude and trend of current multi-second gap; not proof of OS clock adjustment mechanism, precise historical offset, or future safe operation.",
+    "No independent absolute UTC reference; no continuous monitoring qualification."
+  ],
+  "lmstudio_requests": 0,
+  "method": "WSL write unique request after clock stamp, Windows read request and stamp before writing response, WSL read response then stamp; bracket offset WSL minus Windows, no symmetry assumption. Monitor read-through instrumentation records before write and before/after actual fsync; observer polls complete stable reads with independent wall/monotonic timestamps. mtime used only for comparison, not arrival.",
+  "model_mutations": 0,
+  "monitor_requested_seconds": 6,
+  "native_exit": 0,
+  "observer_exit": 0,
+  "prior_ci_run_owner_confirmed": 47143790605,
+  "prior_private_hashes_match": true,
+  "private_sha256": {
+    "host.jsonl": "9d55864ce25e57c7c56469719341004f09502113b5d8567a177fc073f025871e",
+    "native.py": "137c5a1115d916f2d41cc379946627b719678a6aa1591c0867a9c004c4cc7bf8",
+    "observer.jsonl": "dd1e25feb87406b248e4bf1b74779fc6ccde9553fe12c47170979b5f7aee0164",
+    "observer.py": "5ba033c339ed52e615b52f2147bafedb15d111ed1ee4eeb0839e39c19ccedde3",
+    "publication.jsonl": "a5695dbb8ef4998c0716b44cdebf0b088fcf6597043c36fd71165b60f7002d79"
+  },
+  "production_changes": 0,
+  "recommendation": "Hold live E3; do not repeat monitor-only capture. A separate authorized clock/freshness engineering decision and verification are required. No gate change or retry.",
+  "sdk_workers": 0,
+  "summary": {
+    "clock_pairs": 22,
+    "first_observed_sequences": 24,
+    "first_short_offset_seconds": [
+      4.854294,
+      4.878557
+    ],
+    "last_short_offset_seconds": [
+      4.340138,
+      4.364447
+    ],
+    "mtime_minus_native_seconds": [
+      4.409525,
+      4.88622
+    ],
+    "native_samples": 24,
+    "native_write_through_fsync_monotonic_seconds": [
+      0.0,
+      0.015
+    ],
+    "nearest_clock_reference_distance_seconds": [
+      0.0,
+      0.149797
+    ],
+    "nearest_reference_fsync_to_first_read_envelope_seconds": [
+      -0.02495,
+      0.041302
+    ],
+    "nearest_reference_mtime_residual_envelope_seconds": [
+      -0.028705,
+      0.031926
+    ],
+    "nearest_reference_write_to_first_read_envelope_seconds": [
+      -0.020832,
+      0.048809
+    ],
+    "offset_envelope_seconds": [
+      4.340138,
+      4.878557
+    ],
+    "publication_records": 24,
+    "same_native_wall_timestamp_examples": [
+      {
+        "distance": 0.0,
+        "first_fsync_hi": 0.024857876,
+        "first_fsync_lo": 5.3352e-05,
+        "first_write_hi": 0.024857876,
+        "first_write_lo": 5.3352e-05,
+        "gap": 4.615841111,
+        "poll_gap": 0.020333615,
+        "reference": 11,
+        "residual_hi": 0.018393276,
+        "residual_lo": -0.006411248,
+        "seq": 13,
+        "write_fsync_monotonic": 0.0
+      },
+      {
+        "distance": 0.0,
+        "first_fsync_hi": 0.02517819,
+        "first_fsync_lo": -0.009029532,
+        "first_write_hi": 0.03426119,
+        "first_write_lo": 5.3468e-05,
+        "gap": 4.409524509,
+        "poll_gap": 0.020350118,
+        "reference": 19,
+        "residual_hi": 0.022272124,
+        "residual_lo": -0.011935598,
+        "seq": 23,
+        "write_fsync_monotonic": 0.0
+      }
+    ],
+    "short_pair_max_abs_wall_minus_monotonic_elapsed_seconds": 5.14e-07,
+    "short_pair_rtt_seconds": [
+      0.023332,
+      0.034208
+    ],
+    "short_pairs": 21,
+    "startup_pair_offset_seconds": [
+      -2.281194,
+      4.925666
+    ],
+    "startup_pair_rtt_seconds": 7.206861,
+    "wsl_stable_read_poll_gap_seconds": [
+      0.020237,
+      0.032731
+    ]
+  }
+}
