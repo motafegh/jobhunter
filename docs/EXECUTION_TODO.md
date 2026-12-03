@@ -1,5 +1,7 @@
 # JobHunter Execution TODO
 
+**2026-12-03 offline evidence scope and mocked reconciliation:** [Development milestone](working-memory/2026-12-03_P16_OFFLINE_EVIDENCE_SCOPE_MOCK_RECONCILIATION.md) — narrow v3 transition candidate selected after rejecting v2 regression; two separately sealed sets, exact anchors/graphs preserved; 12 bilingual mock-response cases through actual A2 seam and authored evidence-review holds, no employer confirmation. 25 focused/264 broader tests. No deployed changes or frozen evaluator execution; live E3 HOLD, 28/45.
+
 **2026-12-03 offline bilingual segmentation qualification:** [Development milestone](working-memory/2026-12-03_P16_OFFLINE_BILINGUAL_SEGMENTATION_QUALIFICATION.md) — sealed pre-tuning holdout and isolated v1 candidate; exposed exact roles 34→36/38, holdout 13→16/18 role-comparable, genuine duties preserved/recovered, graph preserved, residual context/qualification/negation failures recorded. 33 focused/239 broader tests. No deployed changes, frozen evaluator execution or live E3; 28/45.
 
 **2026-12-03 offline job-ad interpretation quality:** [Development milestone](working-memory/2026-12-03_P16_OFFLINE_JOB_AD_INTERPRETATION_QUALITY.md) — six fabricated English/Persian ads, 38 exact source assertions, actual B2v7 baseline unchanged; role 34 exact/1 compatible/3 different, one incomplete required strength, 1/4 exact flat OR graph candidate; isolated diagnostics catch four integrity and two partial-scope controls. 24 new/207 broader tests. No production or live E3 changes, frozen 47 cells unchanged; 28/45.
