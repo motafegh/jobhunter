@@ -1,0 +1,67 @@
+{
+  "base": "2b45ee6ecddf61699bde34ce87386777eaa28507",
+  "capture": {
+    "accepted": 0,
+    "all_age_failures_last_sequence": true,
+    "arrival_age_failure_seconds": [
+      1.086051,
+      2.701864
+    ],
+    "association_failure_age_seconds": [
+      0.002926,
+      0.985597
+    ],
+    "distinct_sequences_observed": 24,
+    "first_failing_predicates": {
+      "arrival_age": 17,
+      "timestamp_association": 64
+    },
+    "first_observation": {
+      "age": 0.002926,
+      "association": 4.580422
+    },
+    "id": "freshness-diag-20261203-01",
+    "monitor_exit": 0,
+    "monitor_requested_seconds": 6,
+    "mtime_minus_native_seconds": [
+      4.096579,
+      4.580422
+    ],
+    "native_cadence_seconds": [
+      0.225,
+      0.272598
+    ],
+    "native_samples": 24,
+    "observations": 81,
+    "observer_exit": 0,
+    "private_sha256": {
+      "freshness-diag-20261203-01.host.jsonl": "63ffe5dbe77f96c5b83603bb49a394e4c5c360b68f0da2fa8a81be35e18771cd",
+      "freshness-diag-20261203-01.observations.jsonl": "f2361f638b584fcfc6c41bf3103f6b2f261cc933d2310fff7d15cd193f5576d8"
+    }
+  },
+  "comparative_cells": 0,
+  "first_failure_in_new_capture": "timestamp_association",
+  "gates_changed": false,
+  "generation_requests": 0,
+  "historical_final_mtime_minus_native_seconds": 3.018781,
+  "historical_first_predicate_established": false,
+  "historical_missing_observation": "Exact stable read snapshot, WSL evaluation time and contemporaneous file mtime/last sequence at each rejection",
+  "historical_private_hashes_match": true,
+  "lmstudio_requests": 0,
+  "missing_for_root_cause": "Independent contemporaneous cross-clock reference with bounded latency plus publication/arrival timing to separate clock offset/rate correction from delivery delay or timestamp-domain semantics",
+  "model_mutations": 0,
+  "prior_ci_run_owner_confirmed": 47133581757,
+  "production_changes": 0,
+  "root_cause_established": false,
+  "sdk_workers": 0,
+  "thresholds_unchanged": {
+    "arrival_age_seconds": [
+      -0.05,
+      1
+    ],
+    "timestamp_association_seconds": [
+      -1,
+      1
+    ]
+  }
+}
