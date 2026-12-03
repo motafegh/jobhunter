@@ -1,0 +1,195 @@
+{
+  "E3_1_closed": false,
+  "actual_generation_requests": 0,
+  "base": "d9585d8f9e7d6b4c108b769a5d40500398522e2a",
+  "base_ci": {
+    "conclusion": "success",
+    "exact_head_verified": true,
+    "run_id": 47155617379
+  },
+  "comparative_cells": 0,
+  "deployed_admission_changes": 0,
+  "implementation_sha256": {
+    "src/jobhunter/p16_lab_freshness.py": "97609cf40b26b6b7795914aa6609cddc427c0f55546c809f93c436e56f838205",
+    "src/jobhunter/p16_lab_freshness_replay.py": "d5bf5bfd49a226205bfbde2e8349c7017df549061ae253386d865a57f1e26e64",
+    "tests/test_p16_lab_freshness.py": "5aae90c531d052d37f1adce38416b314403051578abc2a2dcdddccd26eff858f"
+  },
+  "live_E3_hold": true,
+  "live_monitor_captures": 0,
+  "lmstudio_requests": 0,
+  "master_completed": 28,
+  "master_total": 45,
+  "model_mutations": 0,
+  "owner_approved_scope": "offline prototype only",
+  "production_changes": 0,
+  "proof_limits": [
+    "Synthetic tick limits are not runtime thresholds. Clock rate, continuity, sensor provenance and lease qualification are injected assumptions, not measured physical facts.",
+    "In-memory one-use lease models restart/loss; not durable, cross-process, or OS-enforced. No persistence or actual clock qualification.",
+    "Challenge causality requires trusted fresh measurement callback; digest binds canonical envelope, not authenticity. Wire hash records exact bytes.",
+    "No real timers, watchdog scheduling, IPC, monitor or broker integration. No cross-clock calibration or physical time proof.",
+    "B is interval arithmetic comparison only; no qualified drift bound or mapping lifecycle."
+  ],
+  "protected_evaluator": {
+    "actual_cells": 0,
+    "database_rehash_performed": false,
+    "exact_match": true,
+    "existing_tracked_files_unchanged_before_docs": true,
+    "matched_fields": 13,
+    "planned_cells": 47,
+    "requirements_sha256": "e687bac59e54ed4e137e67a0944325aaecc56149e17c5da8612ef18b0fee8df4",
+    "retained_a2_views": 24
+  },
+  "replay": {
+    "canonical_sha256": "914f523f7d2d72567d7aef8f72e42bece7c2896d7f3d454ef6c299a9262ff8f2",
+    "cli_output_sha256": "7c36e9165d26154ec3ed6375054c7e5bdcd4cf37ce09851fdae893722c17b11b",
+    "command": ".venv/bin/python -m jobhunter.p16_lab_freshness_replay",
+    "result": {
+      "actual_experiment_cells": 0,
+      "generation_requests": 0,
+      "live_authority": false,
+      "scenarios": [
+        {
+          "decisions": [
+            {
+              "live_authority": false,
+              "receipt_age": 0,
+              "sample_age_upper": 6,
+              "sequence": 0,
+              "status": "synthetic_fresh"
+            },
+            {
+              "live_authority": false,
+              "receipt_age": 0,
+              "sample_age_upper": 6,
+              "sequence": 1,
+              "status": "synthetic_fresh"
+            },
+            {
+              "live_authority": false,
+              "receipt_age": 2,
+              "sample_age_upper": 8,
+              "sequence": 1,
+              "status": "synthetic_fresh"
+            }
+          ],
+          "history": [
+            {
+              "digest": "f548d9183723cc310be6821f960935814103ffbbe8ad65f42dc1493c29abcb9c",
+              "received": 1006,
+              "sent": 1000,
+              "sequence": 0,
+              "wire_sha256": "792718fbc9c9a0073c5a74cc2d70121f3f53f92154ab430c23a3ca4b57d8841a"
+            },
+            {
+              "digest": "47c57877260b4028c0d5efc1934215722ff39bdae5e47f204e8c3cb0265aa771",
+              "received": 1012,
+              "sent": 1006,
+              "sequence": 1,
+              "wire_sha256": "0cb0e436cac12364e6ba1e03fd0bc81f6d9d9a48ee28f8e8c8dd28cb58e4e99e"
+            }
+          ],
+          "initial": {
+            "live_authority": false,
+            "status": "awaiting_receipt"
+          },
+          "scenario": "ordered_two_exchange_wall_drift"
+        },
+        {
+          "accepted_receipts_before_stop": 0,
+          "reason": "challenge_expired",
+          "scenario": "delayed_response",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 1,
+          "reason": "sample_age",
+          "scenario": "sample_expired_receipt_recent",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 1,
+          "reason": "receipt_age",
+          "scenario": "receipt_expired_sample_recent",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 1,
+          "reason": "unsolicited_or_replayed",
+          "scenario": "replayed_response",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 0,
+          "reason": "partial_or_malformed",
+          "scenario": "partial_response",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 0,
+          "reason": "first_receipt_missing",
+          "scenario": "missing_response",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 0,
+          "reason": "identity_sequence_or_shape",
+          "scenario": "out_of_order",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 1,
+          "reason": "session_restart",
+          "scenario": "producer_restart",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 1,
+          "reason": "clock_identity_or_continuity",
+          "scenario": "unqualified_continuity",
+          "status": "stopped"
+        },
+        {
+          "accepted_receipts_before_stop": 1,
+          "reason": "lease_lost",
+          "scenario": "lease_loss",
+          "status": "stopped"
+        }
+      ],
+      "scope": "synthetic_offline_only"
+    },
+    "two_cli_executions_byte_equal": true
+  },
+  "sdk_requests": 0,
+  "verification": {
+    "final_focused": {
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab_freshness.py",
+      "exit": 0,
+      "passed": 101,
+      "seconds": 0.09
+    },
+    "final_full": {
+      "command": ".venv/bin/python -m pytest -q -W error",
+      "exit": 0,
+      "passed": 1812,
+      "seconds": 122.85
+    },
+    "git_diff_check": "passed",
+    "initial_broader": {
+      "before_final_six_cases": true,
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab*.py",
+      "exit": 0,
+      "passed": 520,
+      "seconds": 68.47
+    },
+    "initial_focused": {
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab_freshness.py",
+      "exit": 0,
+      "passed": 95,
+      "seconds": 0.1
+    },
+    "pip_check": "passed",
+    "ruff_all": "passed",
+    "ruff_format_new_files": "passed",
+    "test_counts_from_executed_terminal_output": true
+  }
+}

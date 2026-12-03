@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-12-03 E3 offline freshness prototype:** [Closure and evidence](working-memory/2026-12-03_P16_E3_OFFLINE_FRESHNESS_PROTOTYPE.md) — approved causal parent/producer validator, deterministic 11-scenario byte replay, 101 focused and 1,812 full strict-warning tests; existing evaluator seal unchanged. Isolated synthetic proof only; live E3 HOLD pending qualified identity, clocks, actual measurement binding, transport and watchdogs. No deployed admission changes; 28/45.
+
 **2026-12-03 E3 freshness owner decision (proposed):** [Decision record](working-memory/2026-12-03_P16_E3_FRESHNESS_DESIGN_DECISION.md) — recommend producer monotonic freshness with bounded causal challenge/receipt evidence, rather than cross-clock mapping without qualified drift bounds; offline prototype only if approved. Live E3 HOLD; no executable or admission changes; 28/45.
 
 **2026-12-03 E3 final paired-clock diagnosis:** [Evidence and hold decision](working-memory/2026-12-03_P16_EVOLUTION_E3_PAIRED_CLOCK_DIAGNOSIS.md) — one six-second monitor-only capture, 24/24 samples, 21 short clock pairs (23–34ms round trip), WSL ahead by 4.34–4.88s; current multi-second association gap explained in magnitude/trend, nearby-clock residuals tens of milliseconds (conditional). OS-level cause and historical exact snapshot unresolved. Hold live E3, no further monitor-only capture or gate changes; 28/45.

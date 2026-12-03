@@ -1,6 +1,6 @@
 # E3 freshness authority — owner decision record
 
-**Status: proposed for owner review; live E3 HOLD.** Base `81d4c7249e37990af8168c95e51223326f23aeaa`; exact-commit CI [47154067243](https://github.com/motafegh/jobhunter/actions/runs/47154067243) passed (owner confirmed). No implementation or admission authorization. Master remains 28/45.
+**Status: owner approved Option A for offline prototype only; offline milestone completed; live E3 HOLD.** Base `81d4c7249e37990af8168c95e51223326f23aeaa`; exact-commit CI [47154067243](https://github.com/motafegh/jobhunter/actions/runs/47154067243) passed (owner confirmed). No live implementation or admission authorization. Master remains 28/45. [Offline closure and verification](2026-12-03_P16_E3_OFFLINE_FRESHNESS_PROTOTYPE.md).
 
 ## Evidence and decision
 
@@ -23,7 +23,7 @@ For A, if parent sends at monotonic S, accepts a complete bound response at R, a
 
 Bind run/lease, producer session and boot/clock epoch, protocol version, sample sequence, challenge (A) or mapping identity (B), exact sample payload/digest, measurement interval and safety status. Trusted local process/filesystem scope only; digests and nonces bind records, not adversarial attestation. Parent checks expected identities, complete payload, exact sequence progression, one-use association, continuity, safety and all age/operation bounds before use; receipt times are parent-observed, never file mtime. Unknown or invalid evidence stops admission; retain reason and prior evidence, no silent retry, no TTL/reset by duplicate or new receipt. Producer and parent watchdogs remain separate, with parent enforcing cadence/deadlines and invalidating on missing/unsafe observation. A restart, lease loss, clock rollback, suspend/resume discontinuity or uncertain monotonic continuity invalidates session; no automatic adoption or resumption. Independent approved requalification is required. Existing generation, termination, cleanup and exact-sizing gates remain separate.
 
-## Smallest offline prototype, if owner approves
+## Approved offline prototype scope
 
 One pure validator/state machine with synthetic integer monotonic timestamps, challenge/response envelopes and injected clocks; no real monitor, IPC, networking, SDK or runtime integration. Model A first: deterministic sample age and receipt age upper bounds, identity/sequence state, sticky stop, and explicit unknown state. Use symbolic/injected existing-policy limits in fixtures; do not choose replacement runtime thresholds or modify admission. Include a small B interval-math comparison fixture to demonstrate why unqualified drift invalidates a mapping, not a second transport implementation. Acceptance is offline correctness only.
 
@@ -37,4 +37,4 @@ One pure validator/state machine with synthetic integer monotonic timestamps, ch
 | Wall-clock drift with valid independent monotonic evidence | A does not consume wall time; valid synthetic case may pass. Missing monotonic rate/continuity authority or violated bound must reject; B rejects expired/inconsistent/unbounded drift mapping even with fresh receipt. |
 | Timeout, partial publication, unknown identity or timing bounds | Reject before dispatch; no optimistic estimate or tolerance widening. |
 
-**Owner decision requested:** approve A for the bounded offline prototype only, or retain the current hold without implementation. B is not recommended unless a later requirement establishes a need for asynchronous cross-domain age mapping. Live E3 stays on hold under either choice; no host settings, new captures, gate changes, runtime dispatch, generation or comparative execution are authorized by this record.
+**Owner disposition:** A approved and implemented offline; 101 focused and 1,812 full strict-warning tests passed, with deterministic synthetic replay. See the [closure](2026-12-03_P16_E3_OFFLINE_FRESHNESS_PROTOTYPE.md) for proof boundaries and integration prerequisites. B remains comparison-only unless a later requirement establishes a need for asynchronous cross-domain age mapping. Live E3 stays on hold; no host settings, new captures, gate changes, runtime dispatch, generation or comparative execution are authorized by this record.
