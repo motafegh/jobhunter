@@ -1,0 +1,234 @@
+{
+  "ads": [
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-transition-01",
+          "kind": "arrangement",
+          "original_description_end": 43,
+          "original_description_start": 22,
+          "original_quote": "Remote work available",
+          "quote_sha256": "8116cb4e231d3d71cc8d1dfe95d76f6c12e1fbe0ba61b13e12c91f679928dbea",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 43,
+          "utf8_start": 22
+        },
+        {
+          "anchor_id": "en-transition-02",
+          "kind": "duty",
+          "original_description_end": 70,
+          "original_description_start": 44,
+          "original_quote": "Maintain test environments",
+          "quote_sha256": "49838176f6a14bfeb7684d26b585ae9f0c6b8ca52163b869afdd08d6a06f6f84",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 70,
+          "utf8_start": 44
+        },
+        {
+          "anchor_id": "en-transition-03",
+          "kind": "qualification",
+          "original_description_end": 121,
+          "original_description_start": 81,
+          "original_quote": "At least two years of testing experience",
+          "quote_sha256": "48677522717ded242561c32542968bf42db6bc37369c57907ba27161055b79c9",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "required",
+          "utf8_end": 121,
+          "utf8_start": 81
+        },
+        {
+          "anchor_id": "en-transition-04",
+          "kind": "qualification",
+          "original_description_end": 158,
+          "original_description_start": 122,
+          "original_quote": "A university degree is not mandatory",
+          "quote_sha256": "68d82be521664f9a5f568e5942c4c4834458168575aa5ab8f7f3bad736fe2112",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "nonrequired",
+          "utf8_end": 158,
+          "utf8_start": 122
+        },
+        {
+          "anchor_id": "en-transition-05",
+          "kind": "duty",
+          "original_description_end": 196,
+          "original_description_start": 176,
+          "original_quote": "Review test failures",
+          "quote_sha256": "eb2ba29e2317aae38e178b3f9b693125a350f40229b1d2487eb64049a28577fe",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 196,
+          "utf8_start": 176
+        }
+      ],
+      "description": "Employment Conditions Remote work available Maintain test environments Must Have At least two years of testing experience A university degree is not mandatory Responsibilities Review test failures",
+      "description_sha256": "c64ee4b7886352f1673b4b8d36b21f8248a26e9cc50f2cc6a938f2af673deff3",
+      "id": "en-transition",
+      "language": "en",
+      "markup": "<h3>Employment Conditions</h3><ul><li>Remote work available</li><li>Maintain test environments</li></ul><h3>Must Have</h3><ul><li>At least two years of testing experience</li><li>A university degree is not mandatory</li></ul><h3>Responsibilities</h3><ul><li>Review test failures</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-ambiguous-boundary-01",
+          "kind": "arrangement",
+          "original_description_end": 46,
+          "original_description_start": 19,
+          "original_quote": "Evening shifts are required",
+          "quote_sha256": "b2e57074d2a0a9e676002dfcdc33027a882b8b83363e7066f66b6a54420ebac1",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 46,
+          "utf8_start": 19
+        },
+        {
+          "anchor_id": "en-ambiguous-boundary-02",
+          "kind": "duty",
+          "original_description_end": 94,
+          "original_description_start": 70,
+          "original_quote": "Review service incidents",
+          "quote_sha256": "bbc0ef2ac61fea2f0d4205405de98ef77258d204fd12902811b3cb58bdd2a7b2",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 94,
+          "utf8_start": 70
+        },
+        {
+          "anchor_id": "en-ambiguous-boundary-03",
+          "kind": "qualification",
+          "original_description_end": 113,
+          "original_description_start": 95,
+          "original_quote": "Experience with Go",
+          "quote_sha256": "d1773a795509f36ce0908d90ce1469542cbf95832d73c90e3d4e91814859c555",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "unresolved",
+          "utf8_end": 113,
+          "utf8_start": 95
+        },
+        {
+          "anchor_id": "en-ambiguous-boundary-04",
+          "kind": "qualification",
+          "original_description_end": 138,
+          "original_description_start": 114,
+          "original_quote": "A degree is not required",
+          "quote_sha256": "9b68fbebf2a360abe1fc1de8644a4cff6427515856010fdfbc047bfab4601003",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "nonrequired",
+          "utf8_end": 138,
+          "utf8_start": 114
+        }
+      ],
+      "description": "Working Conditions Evening shifts are required Additional information Review service incidents Experience with Go A degree is not required",
+      "description_sha256": "bd81519b16c74519a2df80a710cc9f866bda6423dc6476aa3757cb5e9e738fba",
+      "id": "en-ambiguous-boundary",
+      "language": "en",
+      "markup": "<h3>Working Conditions</h3><ul><li>Evening shifts are required</li></ul><h3>Additional information</h3><ul><li>Review service incidents</li><li>Experience with Go</li><li>A degree is not required</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-context-transition-01",
+          "kind": "arrangement",
+          "original_description_end": 44,
+          "original_description_start": 18,
+          "original_quote": "حضور در شیفت شب الزامی است",
+          "quote_sha256": "edea63109134618ba5906845af59936dc855b66551b6501db2953d9dfad946bf",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 79,
+          "utf8_start": 32
+        },
+        {
+          "anchor_id": "fa-context-transition-02",
+          "kind": "duty",
+          "original_description_end": 64,
+          "original_description_start": 45,
+          "original_quote": "تحلیل هشدارهای شبکه",
+          "quote_sha256": "090db431508960ca4e507da6a9bae40a44ea7a597f395bc14bd86997b5446b91",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 116,
+          "utf8_start": 80
+        },
+        {
+          "anchor_id": "fa-context-transition-03",
+          "kind": "unknown",
+          "original_description_end": 113,
+          "original_description_start": 79,
+          "original_quote": "گروه کاری پس از مصاحبه مشخص می‌شود",
+          "quote_sha256": "0dae28c2fd7a0a95c1b67a9ced1eb057761a0465945d0940051de8c94940d35c",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "unresolved",
+          "utf8_end": 206,
+          "utf8_start": 143
+        },
+        {
+          "anchor_id": "fa-context-transition-04",
+          "kind": "duty",
+          "original_description_end": 144,
+          "original_description_start": 125,
+          "original_quote": "بررسی گزارش‌های API",
+          "quote_sha256": "77970073c5920229358ff8f5319c4ce7a4bb03a6edd3defae85f95a12657c85e",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 261,
+          "utf8_start": 227
+        }
+      ],
+      "description": "شرایط و ساعت کاری حضور در شیفت شب الزامی است تحلیل هشدارهای شبکه درباره موقعیت گروه کاری پس از مصاحبه مشخص می‌شود وظایف اصلی بررسی گزارش‌های API",
+      "description_sha256": "c8e0dc66837877c762734aae19a8ef06d7af40ccbf15dd1e78ffc4571bd21baa",
+      "id": "fa-context-transition",
+      "language": "fa",
+      "markup": "<h3>شرایط و ساعت کاری</h3><ul><li>حضور در شیفت شب الزامی است</li><li>تحلیل هشدارهای شبکه</li></ul><h3>درباره موقعیت</h3><ul><li>گروه کاری پس از مصاحبه مشخص می‌شود</li></ul><h3>وظایف اصلی</h3><ul><li>بررسی گزارش‌های API</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-negated-01",
+          "kind": "qualification",
+          "original_description_end": 30,
+          "original_description_start": 16,
+          "original_quote": "تسلط بر Python",
+          "quote_sha256": "cc054913977f82ade777108edfb8cd596d45bc9b08fc1b7181dd5230ce120901",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "required",
+          "utf8_end": 51,
+          "utf8_start": 31
+        },
+        {
+          "anchor_id": "fa-negated-02",
+          "kind": "qualification",
+          "original_description_end": 62,
+          "original_description_start": 31,
+          "original_quote": "داشتن مدرک دانشگاهی الزامی نیست",
+          "quote_sha256": "93c374f133a3853ca82f3fac6902081fc800ea89d44211a7e88ad4ae047df532",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "nonrequired",
+          "utf8_end": 110,
+          "utf8_start": 52
+        },
+        {
+          "anchor_id": "fa-negated-03",
+          "kind": "duty",
+          "original_description_end": 96,
+          "original_description_start": 74,
+          "original_quote": "طراحی سرویس‌های Python",
+          "quote_sha256": "dcb649db872650f721b8a0629398f7c0f294e36382641840443987c860efeddf",
+          "rationale": "Factorized authored heading/wording control.",
+          "strength": "na",
+          "utf8_end": 168,
+          "utf8_start": 131
+        }
+      ],
+      "description": "مهارت‌های ضروری تسلط بر Python داشتن مدرک دانشگاهی الزامی نیست وظایف اصلی طراحی سرویس‌های Python",
+      "description_sha256": "7809482fbc63363494038cb52630649df10daf52409059e760d3d1b7e1755452",
+      "id": "fa-negated",
+      "language": "fa",
+      "markup": "<h3>مهارت‌های ضروری</h3><ul><li>تسلط بر Python</li><li>داشتن مدرک دانشگاهی الزامی نیست</li></ul><h3>وظایف اصلی</h3><ul><li>طراحی سرویس‌های Python</li></ul>"
+    }
+  ],
+  "authority": "assistant_authored_after_trial_before_narrowing_not_blinded",
+  "contract": "scope-confirmation-v1"
+}
