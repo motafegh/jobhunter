@@ -1,0 +1,302 @@
+{
+  "ads": [
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-systems-01",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 51,
+          "original_description_start": 17,
+          "original_quote": "پایش سرویس‌ها و رفع خطاهای شیفت شب",
+          "quote_sha256": "8506d6eecdc0bb84d3a48384d3fec879155b2aaa6e929931c55621d173e2943a",
+          "rationale": "Monitoring and repairing are actions even at night.",
+          "strength": "na",
+          "utf8_end": 96,
+          "utf8_start": 33
+        },
+        {
+          "anchor_id": "fa-systems-02",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 91,
+          "original_description_start": 65,
+          "original_quote": "حضور در شیفت شب الزامی است",
+          "quote_sha256": "edea63109134618ba5906845af59936dc855b66551b6501db2953d9dfad946bf",
+          "rationale": "Attendance schedule, not repairing systems.",
+          "strength": "na",
+          "utf8_end": 168,
+          "utf8_start": 121
+        },
+        {
+          "anchor_id": "fa-systems-03",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 123,
+          "original_description_start": 92,
+          "original_quote": "پشتیبانی از سامانه در زمان قطعی",
+          "quote_sha256": "b4052ec2893b15ea1459a72dfb74e1e820ecd687ecc0249f51abb9f1aee0f627",
+          "rationale": "Assigned support action even under conditions.",
+          "strength": "na",
+          "utf8_end": 226,
+          "utf8_start": 169
+        },
+        {
+          "anchor_id": "fa-systems-04",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required",
+          "original_description_end": 170,
+          "original_description_start": 137,
+          "original_quote": "حداقل سه سال سابقه در مدیریت شبکه",
+          "quote_sha256": "fe913fb3dfe2429fbcc7f9b173ee30daf9c6da3cc88eabf96852c344558dc5df",
+          "rationale": "Explicit minimum prior experience.",
+          "strength": "required",
+          "utf8_end": 310,
+          "utf8_start": 250
+        },
+        {
+          "anchor_id": "fa-systems-05",
+          "kind": "qualification",
+          "modality_source_first": "explicit_not_required",
+          "original_description_end": 201,
+          "original_description_start": 171,
+          "original_quote": "حداقل دو سال سابقه الزامی نیست",
+          "quote_sha256": "b9bf7aa1b668c71a028f720cb3d7570d4ee91e83eed017aa8656881e55b78967",
+          "rationale": "Minimum explicitly negated.",
+          "strength": "nonrequired",
+          "utf8_end": 366,
+          "utf8_start": 311
+        }
+      ],
+      "description": "مسئولیت‌های اصلی پایش سرویس‌ها و رفع خطاهای شیفت شب شرایط همکاری حضور در شیفت شب الزامی است پشتیبانی از سامانه در زمان قطعی شرایط احراز: حداقل سه سال سابقه در مدیریت شبکه حداقل دو سال سابقه الزامی نیست",
+      "description_sha256": "fe75884b3c12cab044e8342fbde7399900176edb0c26ef1502f983346d747b47",
+      "id": "fa-systems",
+      "language": "fa",
+      "markup": "<h3>مسئولیت‌های اصلی</h3><ul><li>پایش سرویس‌ها و رفع خطاهای شیفت شب</li></ul><h3>شرایط همکاری</h3><ul><li>حضور در شیفت شب الزامی است</li><li>پشتیبانی از سامانه در زمان قطعی</li></ul><h3>شرایط احراز:</h3><ul><li>حداقل سه سال سابقه در مدیریت شبکه</li><li>حداقل دو سال سابقه الزامی نیست</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "fa-data-01",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required",
+          "original_description_end": 29,
+          "original_description_start": 16,
+          "original_quote": "آشنایی با SQL",
+          "quote_sha256": "7e6ff7b38bd1e00f04fdac6dfa9669878a81b16f345754a5864d06a2a1f1356e",
+          "rationale": "Required heading governs familiarity.",
+          "strength": "required",
+          "utf8_end": 52,
+          "utf8_start": 31
+        },
+        {
+          "anchor_id": "fa-data-02",
+          "kind": "qualification",
+          "modality_source_first": "explicit_preferred",
+          "original_description_end": 62,
+          "original_description_start": 30,
+          "original_quote": "تسلط بر Python مزیت محسوب می‌شود",
+          "quote_sha256": "4712abae4ab409078a3ae6da82d7c96d1038cf6d1a6f40588eb4b4e85522cf64",
+          "rationale": "Explicit preference.",
+          "strength": "preferred",
+          "utf8_end": 107,
+          "utf8_start": 53
+        },
+        {
+          "anchor_id": "fa-data-03",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 98,
+          "original_description_start": 81,
+          "original_quote": "کار به صورت حضوری",
+          "quote_sha256": "34fa93654e55eec1a68bd7f3f947648ee862ec0880fba0b04abbb696411f483b",
+          "rationale": "Work arrangement.",
+          "strength": "na",
+          "utf8_end": 171,
+          "utf8_start": 140
+        },
+        {
+          "anchor_id": "fa-data-04",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 132,
+          "original_description_start": 99,
+          "original_quote": "تحلیل گزارش‌های فروش در پایان روز",
+          "quote_sha256": "e8f71581b37bac73104c79657f8fca99c31ff412ca3fb22d090308a135f329f4",
+          "rationale": "Analysis is an actual assigned task.",
+          "strength": "na",
+          "utf8_end": 234,
+          "utf8_start": 172
+        },
+        {
+          "anchor_id": "fa-data-05",
+          "kind": "unknown",
+          "modality_source_first": "ambiguous_or",
+          "original_description_end": 194,
+          "original_description_start": 147,
+          "original_quote": "نوع ابزار یا حوزه تخصصی پس از گفتگو مشخص می‌شود",
+          "quote_sha256": "3e63dc634dbe4fdc3736d17c35d5bfbba25f8703e8093904da1a6554990b23dd",
+          "rationale": "Unspecified choice, not eligibility.",
+          "strength": "unresolved",
+          "utf8_end": 347,
+          "utf8_start": 261
+        }
+      ],
+      "description": "مهارت‌های ضروری آشنایی با SQL تسلط بر Python مزیت محسوب می‌شود شرایط و ساعت کاری کار به صورت حضوری تحلیل گزارش‌های فروش در پایان روز درباره موقعیت نوع ابزار یا حوزه تخصصی پس از گفتگو مشخص می‌شود",
+      "description_sha256": "dee0b25f0d288c99cbadb00b5e059d91373290c0a68501e3cdb7d87945fcd745",
+      "id": "fa-data",
+      "language": "fa",
+      "markup": "<h3>مهارت‌های ضروری</h3><ul><li>آشنایی با SQL</li><li>تسلط بر Python مزیت محسوب می‌شود</li></ul><h3>شرایط و ساعت کاری</h3><ul><li>کار به صورت حضوری</li><li>تحلیل گزارش‌های فروش در پایان روز</li></ul><h3>درباره موقعیت</h3><ul><li>نوع ابزار یا حوزه تخصصی پس از گفتگو مشخص می‌شود</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-ops-01",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 54,
+          "original_description_start": 17,
+          "original_quote": "Monitor databases during night shifts",
+          "quote_sha256": "8f5df5ca5401ad1303e04154395e7c8afb907cb233ad1e3e1e3f576f57eba138",
+          "rationale": "Monitoring is work, not availability.",
+          "strength": "na",
+          "utf8_end": 54,
+          "utf8_start": 17
+        },
+        {
+          "anchor_id": "en-ops-02",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 99,
+          "original_description_start": 74,
+          "original_quote": "Night shifts are required",
+          "quote_sha256": "22366730e241361351ddae0726d1ca4d4245584cca78fd3dddc8b812fb9d6275",
+          "rationale": "Scheduling requirement.",
+          "strength": "na",
+          "utf8_end": 99,
+          "utf8_start": 74
+        },
+        {
+          "anchor_id": "en-ops-03",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 131,
+          "original_description_start": 100,
+          "original_quote": "Respond to production incidents",
+          "quote_sha256": "bdbd2b2773a72fa5da0845e390a665d4a5e14e6c5fb410bbd1844a9b99ac0127",
+          "rationale": "Real assigned action despite heading.",
+          "strength": "na",
+          "utf8_end": 131,
+          "utf8_start": 100
+        },
+        {
+          "anchor_id": "en-ops-04",
+          "kind": "qualification",
+          "modality_source_first": "explicit_required",
+          "original_description_end": 185,
+          "original_description_start": 142,
+          "original_quote": "At least three years of database experience",
+          "quote_sha256": "491718de20d74c13074242af9e5e1860887bc9276bb137409a221d8d0b2fd5d7",
+          "rationale": "Explicit prior experience.",
+          "strength": "required",
+          "utf8_end": 185,
+          "utf8_start": 142
+        },
+        {
+          "anchor_id": "en-ops-05",
+          "kind": "qualification",
+          "modality_source_first": "explicit_not_required",
+          "original_description_end": 210,
+          "original_description_start": 186,
+          "original_quote": "A degree is not required",
+          "quote_sha256": "9b68fbebf2a360abe1fc1de8644a4cff6427515856010fdfbc047bfab4601003",
+          "rationale": "Explicit negation.",
+          "strength": "nonrequired",
+          "utf8_end": 210,
+          "utf8_start": 186
+        }
+      ],
+      "description": "Responsibilities Monitor databases during night shifts Working Conditions Night shifts are required Respond to production incidents Must Have At least three years of database experience A degree is not required",
+      "description_sha256": "b3676486b747f82a9d8aa37f99e5d78220677464301abf4aca6146fefdc7b834",
+      "id": "en-ops",
+      "language": "en",
+      "markup": "<h3>Responsibilities</h3><ul><li>Monitor databases during night shifts</li></ul><h3>Working Conditions</h3><ul><li>Night shifts are required</li><li>Respond to production incidents</li></ul><h3>Must Have</h3><ul><li>At least three years of database experience</li><li>A degree is not required</li></ul>"
+    },
+    {
+      "anchors": [
+        {
+          "anchor_id": "en-research-01",
+          "kind": "qualification",
+          "modality_source_first": "required_section_similar_options",
+          "original_description_end": 55,
+          "original_description_start": 17,
+          "original_quote": "Experience with Julia or similar tools",
+          "quote_sha256": "ae9eec65e2fa88ccc1129c0720a84185f1d9cd051367a018a63a555a33bc4835",
+          "rationale": "Unspecified strength, illustrative options.",
+          "strength": "unresolved",
+          "utf8_end": 55,
+          "utf8_start": 17
+        },
+        {
+          "anchor_id": "en-research-02",
+          "kind": "qualification",
+          "modality_source_first": "explicit_preferred",
+          "original_description_end": 96,
+          "original_description_start": 56,
+          "original_quote": "Familiarity with statistics is preferred",
+          "quote_sha256": "005a8ce76c915808487d750f0070e9d532a7ed77a91fd60470b761c32ee8aee7",
+          "rationale": "Explicit preference.",
+          "strength": "preferred",
+          "utf8_end": 96,
+          "utf8_start": 56
+        },
+        {
+          "anchor_id": "en-research-03",
+          "kind": "duty",
+          "modality_source_first": "stated",
+          "original_description_end": 151,
+          "original_description_start": 114,
+          "original_quote": "Design experiments and assess results",
+          "quote_sha256": "1f6152f9ef2ad3b20f40213724136679c8c74226ae22232ed80c11e68ab421d9",
+          "rationale": "Actual work.",
+          "strength": "na",
+          "utf8_end": 151,
+          "utf8_start": 114
+        },
+        {
+          "anchor_id": "en-research-04",
+          "kind": "arrangement",
+          "modality_source_first": "stated",
+          "original_description_end": 195,
+          "original_description_start": 174,
+          "original_quote": "Remote work available",
+          "quote_sha256": "8116cb4e231d3d71cc8d1dfe95d76f6c12e1fbe0ba61b13e12c91f679928dbea",
+          "rationale": "Work location.",
+          "strength": "na",
+          "utf8_end": 195,
+          "utf8_start": 174
+        },
+        {
+          "anchor_id": "en-research-05",
+          "kind": "unknown",
+          "modality_source_first": "stated",
+          "original_description_end": 250,
+          "original_description_start": 211,
+          "original_quote": "Team assignment will be discussed later",
+          "quote_sha256": "8197c930a4335f9165f8fa30f34a32535a07a406fb6c46ebf338328b6bc7d002",
+          "rationale": "No specific duty or eligibility established.",
+          "strength": "unresolved",
+          "utf8_end": 250,
+          "utf8_start": 211
+        }
+      ],
+      "description": "Technical Skills Experience with Julia or similar tools Familiarity with statistics is preferred Responsibilities Design experiments and assess results Employment Conditions Remote work available About the role Team assignment will be discussed later",
+      "description_sha256": "2534bb108c0460d1b449cb20ecb850997b8791b3c856dcd1bf02a264bb9a65e6",
+      "id": "en-research",
+      "language": "en",
+      "markup": "<h3>Technical Skills</h3><ul><li>Experience with Julia or similar tools</li><li>Familiarity with statistics is preferred</li></ul><h3>Responsibilities</h3><ul><li>Design experiments and assess results</li></ul><h3>Employment Conditions</h3><ul><li>Remote work available</li></ul><h3>About the role</h3><ul><li>Team assignment will be discussed later</li></ul>"
+    }
+  ],
+  "authority": "assistant_authored_pre_tuning_not_blinded",
+  "contract": "fabricated-bilingual-segmentation-holdout-v1"
+}
