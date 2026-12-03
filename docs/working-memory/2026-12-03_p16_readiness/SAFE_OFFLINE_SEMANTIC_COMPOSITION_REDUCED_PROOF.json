@@ -1,0 +1,372 @@
+{
+  "contract": "p16-semantic-composition-reduced-proof-v1",
+  "status": "partial_blocked_full_integration",
+  "base": "1bf52251b0f7a5acba10290f8a4769de52133afa",
+  "base_ci": {
+    "run_id": 47209611158,
+    "conclusion": "success",
+    "independently_verified": true
+  },
+  "fixture_seal_commit": "87326a155c47042f116aa9103e46504b5ee1adb3",
+  "probe_archive_commit": "53885afdebe74c69cdafc0eb9bb516f31de65b7a",
+  "baseline": {
+    "file": "tests/p16_mock_semantic_review.py",
+    "git_blob": "7f5366ae454742cb3dd710970f97219447d4eefa",
+    "extracted_report_git_blob": "5392401a5a32ab1f80ba1ccb03aac4d30334e040",
+    "fragment_bytes": 5894,
+    "fragment_sha256": "d656628dd18db35acf2a878fd29a1f5431e3027bb88c78e955c5a7da0f5ba682",
+    "actual_report_body_executed": true,
+    "candidate_view_substituted": true,
+    "actual_a2_packet_and_reconcile_executed": false
+  },
+  "source_sha256": {
+    "expectations.json": "a22e46115fc18f4d7c26b5b726863fbe1e5902dbc9373830e136356104dc4f7b",
+    "reduced_probe.py.txt": "644a9d9a66febb8393ba36e5ec42cf19bf12f6d35613b1ebc50b2b786979aee0",
+    "test_final_probe.py.txt": "e68c04056b0406dbb32498bf9e093784b7366601bd00dc8370ba1a00f3180d2b"
+  },
+  "verification": {
+    "environment": "isolated ChatGPT Python 3.13.5 environment; not user's WSL checkout",
+    "focused": {
+      "command": "python -m pytest -q -W error test_final_probe.py",
+      "passed": 18,
+      "seconds": 0.44,
+      "exit": 0
+    },
+    "replay": {
+      "command": "python reduced_probe.py report_excerpt.py",
+      "cases": 9,
+      "identity_controls": 6,
+      "three_cli_runs_byte_identical": true,
+      "sha256": "a504b316e2854188cdeca63330469af92384bdac01c1bf9d27e0003f503f1d15",
+      "output_bytes": 10628
+    },
+    "broader_repository_regression": "not run; checkout unavailable",
+    "repo_lint": "not run",
+    "local_sync": "not checked"
+  },
+  "observed_cases": [
+    {
+      "id": "nested-connectives-only",
+      "before": {
+        "keep": [
+          "d",
+          "p"
+        ],
+        "hold": [
+          "a",
+          "b",
+          "c"
+        ],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      },
+      "after": {
+        "keep": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "p"
+        ],
+        "hold": [],
+        "relations_keep": [
+          "i",
+          "o"
+        ],
+        "relations_hold": []
+      }
+    },
+    {
+      "id": "nested-missing-option",
+      "before": {
+        "keep": [
+          "d",
+          "p"
+        ],
+        "hold": [
+          "a",
+          "b",
+          "c"
+        ],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      },
+      "after": {
+        "keep": [
+          "a",
+          "c",
+          "d"
+        ],
+        "hold": [
+          "b",
+          "p"
+        ],
+        "relations_keep": [],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "nested-missing-relationship-review",
+      "before": {
+        "keep": [
+          "d",
+          "p"
+        ],
+        "hold": [
+          "a",
+          "b",
+          "c"
+        ],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      },
+      "after": {
+        "keep": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "hold": [
+          "p"
+        ],
+        "relations_keep": [],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "nested-wrong-operator",
+      "before": {
+        "keep": [
+          "d",
+          "p"
+        ],
+        "hold": [
+          "a",
+          "b",
+          "c"
+        ],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      },
+      "after": {
+        "keep": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "hold": [
+          "p"
+        ],
+        "relations_keep": [],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "changed-shape-connectives-only",
+      "before": {
+        "keep": [
+          "d",
+          "p"
+        ],
+        "hold": [
+          "a",
+          "b",
+          "c"
+        ],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      },
+      "after": {
+        "keep": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "p"
+        ],
+        "hold": [],
+        "relations_keep": [
+          "i",
+          "o"
+        ],
+        "relations_hold": []
+      }
+    },
+    {
+      "id": "changed-shape-missing-option",
+      "before": {
+        "keep": [
+          "d",
+          "p"
+        ],
+        "hold": [
+          "a",
+          "b",
+          "c"
+        ],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      },
+      "after": {
+        "keep": [
+          "a",
+          "c",
+          "d"
+        ],
+        "hold": [
+          "b",
+          "p"
+        ],
+        "relations_keep": [],
+        "relations_hold": [
+          "i",
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "shifted-projection",
+      "before": {
+        "keep": [
+          "n",
+          "k",
+          "d"
+        ],
+        "hold": [
+          "t",
+          "h"
+        ],
+        "relations_hold": []
+      },
+      "after": {
+        "keep": [
+          "d",
+          "k",
+          "n"
+        ],
+        "hold": [
+          "h",
+          "t"
+        ],
+        "relations_keep": [],
+        "relations_hold": []
+      }
+    },
+    {
+      "id": "shifted-projection-context-missing",
+      "before": {
+        "rejected": "review entry mismatch"
+      },
+      "after": {
+        "keep": [
+          "d",
+          "n"
+        ],
+        "hold": [
+          "h",
+          "k",
+          "t"
+        ],
+        "relations_keep": [],
+        "relations_hold": []
+      }
+    },
+    {
+      "id": "board-scope-conflict",
+      "before": {
+        "keep": [
+          "a",
+          "b",
+          "d"
+        ],
+        "hold": [
+          "h"
+        ],
+        "relations_hold": []
+      },
+      "after": {
+        "keep": [
+          "a",
+          "b",
+          "d"
+        ],
+        "hold": [
+          "h"
+        ],
+        "relations_keep": [],
+        "relations_hold": []
+      }
+    }
+  ],
+  "identity_controls": [
+    {
+      "fault": "revision",
+      "reason": "review binding mismatch",
+      "result": "rejected"
+    },
+    {
+      "fault": "response",
+      "reason": "review binding mismatch",
+      "result": "rejected"
+    },
+    {
+      "fault": "scope",
+      "reason": "review binding mismatch",
+      "result": "rejected"
+    },
+    {
+      "fault": "unit",
+      "reason": "review unit mismatch",
+      "result": "rejected"
+    },
+    {
+      "fault": "relation",
+      "reason": "review relation mismatch",
+      "result": "rejected"
+    },
+    {
+      "fault": "cycle",
+      "reason": "cyclic review dependency",
+      "result": "rejected"
+    }
+  ],
+  "limitations": [
+    "Expectations authored before probe by same assistant, not independent human/blinded assessment.",
+    "Synthetic record shapes and upstream verification callback deliberately substituted; actual packet construction, reconciliation, deduplicated aliases, directed and unnamed relations, multi-request review and full schema compatibility remain unqualified.",
+    "Changed board-scope control changes synthetic revision identity and logical request scope, not a real employer record or confirmed metadata change.",
+    "No translation alignment or truth inferred from hash; human review required for semantic stances, operator/scope, group dependency, translation and counterevidence interpretation.",
+    "Archived source not active tests or selected integration repair. No broad repository regression. No promotion."
+  ],
+  "live_E3_hold": true,
+  "master_completed": 28,
+  "master_total": 45,
+  "actual_experiment_cells": 0,
+  "model_requests": 0,
+  "candidate_records_fetched": 0,
+  "source_acquisitions": 0,
+  "production_changes": 0,
+  "frozen_evaluator_executions": 0
+}

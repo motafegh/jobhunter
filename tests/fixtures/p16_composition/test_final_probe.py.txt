@@ -1,0 +1,66 @@
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+import reduced_probe as probe
+
+ROOT = Path(__file__).parent
+DATA = probe.load_fixture(ROOT / 'expectations.json')
+BASELINE = ROOT / 'report_excerpt.py'
+
+
+@pytest.mark.parametrize('spec', DATA['cases'], ids=lambda s: s['id'])
+def test_exact_archived_cases(spec):
+    report = probe.load_baseline(BASELINE)
+    observed = probe.run_case(DATA, spec, report)
+    assert observed == probe.run_case(DATA, spec, report)
+
+
+@pytest.mark.parametrize('fault', ['revision', 'response', 'scope', 'unit', 'relation', 'cycle'])
+def test_identity_rejections(fault):
+    results = {r['fault']: r for r in probe.identity_checks(DATA)}
+    assert results[fault]['result'] == 'rejected'
+
+
+def test_distinct_source_roles_and_out_of_scope():
+    for spec in (DATA['cases'][6], DATA['cases'][7]):
+        p, s, raw, r, review, _, verify = probe.make_case(DATA, spec)
+        after = probe.compose(p, s, raw, r, review, verify_view=verify)
+        k = after['claims']['k']
+        assert [u['handle'] for u in k['direct_citations']] == ['translation']
+        assert k['direct_citations'][0]['association'] == 'verified_field_only_unaligned'
+        assert [u['handle'] for u in k['context']] == ['k']
+        assert k['counterevidence'] == []
+        n = after['claims']['n']
+        assert [u['handle'] for u in n['counterevidence']] == ['translation', 'education']
+        assert n['disposition'] == 'candidate_only'
+        assert after['claims']['t']['disposition'] == 'held_for_review'
+        assert k['disposition'] == ('held_for_review' if spec['change'] == 'omit_k_from_scope' else 'candidate_only')
+        assert after['packet'] == p
+        for row in after['claims'].values():
+            assert row['claim'] in r['claims']
+
+
+def test_incumbent_hold_not_released():
+    p, s, raw, r, review, _, _ = probe.make_case(DATA, DATA['cases'][0])
+    r = deepcopy(r)
+    r['claims'][0]['delivery'] = 'withheld_dependency'
+    r = probe.seal({k: v for k,v in r.items() if k != 'revision_sha256'}, 'revision_sha256')
+    notes = {k: {f:v for f,v in n.items() if f not in {'claim_id','content_sha256','units'}} for k,n in review['claims'].items()}
+    groups = {k: {f:v for f,v in n.items() if f not in {'relation_sha256','units'}} for k,n in review['relations'].items()}
+    new_review = probe.bind_review(p,s,raw,r,notes,groups)
+    original = deepcopy((p,s,raw,r))
+    def verify_view(*args):
+        assert args == original
+        return {'source': p, 'authority': 'candidate_only'}
+    out = probe.compose(p,s,raw,r,new_review,verify_view=verify_view)
+    assert out['claims']['a']['disposition'] == 'held_for_review'
+    assert 'withheld_dependency' in out['claims']['a']['reasons']
+    assert out['claims']['p']['disposition'] == 'held_for_review'
+    assert out['claims']['b']['disposition'] == 'candidate_only'
+    assert out['claims']['d']['disposition'] == 'candidate_only'
+    assert all(x['disposition'] == 'held_for_review' for x in out['relations'].values())
+
+
+def test_repeated_full_replay():
+    assert probe.canonical(probe.replay(BASELINE)) == probe.canonical(probe.replay(BASELINE))
