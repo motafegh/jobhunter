@@ -235,7 +235,9 @@ def test_deterministic_replay():
     print(a.decode())
 
 
-@pytest.mark.parametrize("mode", ["valid_alias", "alias_review_missing", "duplicate_alias", "missing_group", "unnamed"])
+@pytest.mark.parametrize(
+    "mode", ["valid_alias", "alias_review_missing", "duplicate_alias", "missing_group", "unnamed"]
+)
 def test_actual_group_controls(mode):
     base = DATA["nested"]
     inputs = setup(base)
