@@ -1,0 +1,40 @@
+# E3 freshness authority — owner decision record
+
+**Status: proposed for owner review; live E3 HOLD.** Base `81d4c7249e37990af8168c95e51223326f23aeaa`; exact-commit CI [47154067243](https://github.com/motafegh/jobhunter/actions/runs/47154067243) passed (owner confirmed). No implementation or admission authorization. Master remains 28/45.
+
+## Evidence and decision
+
+The [paired-clock diagnosis](2026-12-03_P16_EVOLUTION_E3_PAIRED_CLOCK_DIAGNOSIS.md) found 21 short clock exchanges (23–34ms round trip), a changing WSL-minus-Windows offset of approximately +4.34–4.88s, and a 4.41–4.89s monitor timestamp gap. All 24 sequences arrived; native write through fsync measured 0–15ms. Nearby-clock residuals were tens of milliseconds, conditional on offset evolution. The dominant explanation is clock-domain mismatch, not a demonstrated multi-second delivery delay. Neither absolute UTC accuracy nor a valid future offset/rate envelope is established. Do not repair by subtracting a constant, trusting mtime, widening tolerance or repeating the capture.
+
+**Recommend A: producer-owned freshness with a causal, bounded receipt protocol**, initially offline only. Retain the WSL parent as dispatch authority. Do not replace continuous freshness with a heartbeat alone.
+
+## Alternatives and proof boundaries
+
+| | A — producer monotonic domain + causal challenge | B — explicit bounded cross-clock mapping |
+| --- | --- | --- |
+| Producer proof | Native Windows monotonic measurement start/end, safety decision and response preparation in one identified clock epoch. Bound oldest input age, including collection duration; never refresh cached observations by restamping. | Same native sample evidence, plus identified WSL/native monotonic epochs and paired clock exchanges. |
+| Parent proof | Parent issues a unique one-use challenge at its monotonic send time; producer binds it to a new measurement whose oldest constituent begins after receipt. Parent records complete verified response receipt in its own monotonic domain. At any decision, elapsed parent time since challenge send conservatively bounds sample age in that domain; receipt age is elapsed since verified receipt. This needs a qualified parent elapsed-time basis, causal binding and a fresh measurement, not aligned wall clocks. | Bound offset using causal brackets (no symmetric-delay assumption), propagate uncertainty under a justified relative rate/drift bound and clock precision to measurement and decision times. Convert native sample-start to an interval on parent time; use its earliest endpoint for maximum possible sample age. Parent receipt age is still measured locally. |
+| Limits | Producer-local sample age at response preparation alone cannot bound transit or age at parent use. A recent receipt alone cannot establish recent measurement. Challenge elapsed bound includes request, collection, transport, verification and waiting; it may be conservative. Does not prove continuous host safety between samples. | Can support asynchronously produced samples only while the mapping, identity and continuity remain valid. Wider uncertainty reduces admission; offset measured at one instant is not valid indefinitely. Existing wall-clock capture supplies no qualified future drift bound. |
+| Cost | Smaller: no offset estimation, wall-clock synchronization or new model path. Requires a challenge-driven sample protocol and separate producer and parent watchdogs. | Larger: calibration lifecycle, error propagation, interval math, drift/epoch invalidation, mapping provenance and independent qualification. Reserve for a demonstrated need for asynchronous samples. |
+
+For A, if parent sends at monotonic S, accepts a complete bound response at R, and evaluates at T, require S <= R <= T and compute sample-age upper bound T-S and receipt age T-R separately. These are elapsed-time bounds in the parent domain, not exact physical age or proof that the host remains safe. Any future physical-time claim needs qualified monotonic rate, precision and suspend behavior. For B, a simultaneous native timestamp n bracketed by parent timestamps b,a has offset in [b-n,a-n] for compatible units/rates at that event. A later mapping must expand that interval for proven rate, elapsed time and precision uncertainty (or reject); if sample-start maps to [L,U], the conservative age bound is T-L, not midpoint subtraction. Reject inconsistent causality or unbounded mapping. Neither option inherits timing authority from the previous diagnostic.
+
+## Fail-closed contract (both options)
+
+Bind run/lease, producer session and boot/clock epoch, protocol version, sample sequence, challenge (A) or mapping identity (B), exact sample payload/digest, measurement interval and safety status. Trusted local process/filesystem scope only; digests and nonces bind records, not adversarial attestation. Parent checks expected identities, complete payload, exact sequence progression, one-use association, continuity, safety and all age/operation bounds before use; receipt times are parent-observed, never file mtime. Unknown or invalid evidence stops admission; retain reason and prior evidence, no silent retry, no TTL/reset by duplicate or new receipt. Producer and parent watchdogs remain separate, with parent enforcing cadence/deadlines and invalidating on missing/unsafe observation. A restart, lease loss, clock rollback, suspend/resume discontinuity or uncertain monotonic continuity invalidates session; no automatic adoption or resumption. Independent approved requalification is required. Existing generation, termination, cleanup and exact-sizing gates remain separate.
+
+## Smallest offline prototype, if owner approves
+
+One pure validator/state machine with synthetic integer monotonic timestamps, challenge/response envelopes and injected clocks; no real monitor, IPC, networking, SDK or runtime integration. Model A first: deterministic sample age and receipt age upper bounds, identity/sequence state, sticky stop, and explicit unknown state. Use symbolic/injected existing-policy limits in fixtures; do not choose replacement runtime thresholds or modify admission. Include a small B interval-math comparison fixture to demonstrate why unqualified drift invalidates a mapping, not a second transport implementation. Acceptance is offline correctness only.
+
+| Acceptance case | Required result |
+| --- | --- |
+| Complete new challenge, matching session, safe new sample, valid monotonic continuity and all bounds met | Accept only synthetic freshness evidence; no live authority. |
+| Stale measurement despite fresh receipt; delayed response; expired receipt; unsafe or missing sensor | Reject; verify sample and receipt ages independently, including just-over-limit and inclusive boundary behavior. |
+| Replayed response/challenge, repeated sequence, changed payload, cached measurement predating challenge | Reject; original receipt age/deadline never refreshed. |
+| Out-of-order or skipped sequence, missing or mismatched run/lease/session/epoch, malformed interval | Reject; no advancement or implicit reset. |
+| Producer or parent restarted, clock reset/rollback, suspend or unknown continuity | Sticky stop; new session requires explicit requalification, not sequence zero acceptance. |
+| Wall-clock drift with valid independent monotonic evidence | A does not consume wall time; valid synthetic case may pass. Missing monotonic rate/continuity authority or violated bound must reject; B rejects expired/inconsistent/unbounded drift mapping even with fresh receipt. |
+| Timeout, partial publication, unknown identity or timing bounds | Reject before dispatch; no optimistic estimate or tolerance widening. |
+
+**Owner decision requested:** approve A for the bounded offline prototype only, or retain the current hold without implementation. B is not recommended unless a later requirement establishes a need for asynchronous cross-domain age mapping. Live E3 stays on hold under either choice; no host settings, new captures, gate changes, runtime dispatch, generation or comparative execution are authorized by this record.
