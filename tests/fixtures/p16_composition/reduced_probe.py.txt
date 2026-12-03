@@ -1,0 +1,371 @@
+"""Isolated report-level composition probe, NOT an A2 integration test.
+
+All records and source units are fabricated. An injected verification callback
+is required. No deployed imports, I/O beyond fixture reads, model or DB access.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from copy import deepcopy
+from pathlib import Path
+
+CONTRACT = "composition-probe-v1"
+BOARD = {"skills", "education", "minimum_experience"}
+STANCES = {"candidate_consistent", "contradicted", "unsupported", "unresolved"}
+FIXTURE_SHA = "a22e46115fc18f4d7c26b5b726863fbe1e5902dbc9373830e136356104dc4f7b"
+
+
+def canonical(value):
+    return (
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+    ).encode()
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def seal(value, field):
+    return {**value, field: digest(canonical(value))}
+
+
+def check_seal(value, field):
+    if value.get(field) != digest(canonical({k: v for k, v in value.items() if k != field})):
+        raise ValueError(f"{field} mismatch")
+
+
+def claim_refs(record):
+    return {ref: c for c in record["claims"] for ref in c["local_refs"]}
+
+
+def binding(packet, scope, raw, record):
+    return {"packet": packet["packet_sha256"], "scope": scope["scope_sha256"],
+            "raw": digest(raw), "revision": record["revision_sha256"]}
+
+
+def bind_review(packet, scope, raw, record, notes, relations):
+    """Bind externally authored judgments; hashes establish identity, not truth."""
+    units = {u["handle"]: u for u in packet["units"]}
+    claims = claim_refs(record)
+    rels = {r["local_ref"]: r for r in record["relations"]}
+    entries = {}
+    for ref, note in notes.items():
+        if ref not in claims:  # raw quarantined proposals remain in record quarantine
+            continue
+        handles = set(note["direct"] + note["context"] + note["counter"])
+        entries[ref] = {**deepcopy(note), "claim_id": claims[ref]["claim_id"],
+                        "content_sha256": claims[ref]["content_sha256"],
+                        "units": {h: digest(canonical(units[h])) for h in sorted(handles)}}
+    groups = {}
+    for ref, note in relations.items():
+        handles = set(note["direct"] + note["context"] + note["counter"])
+        groups[ref] = {**deepcopy(note), "relation_sha256": rels[ref]["relation_sha256"],
+                       "units": {h: digest(canonical(units[h])) for h in sorted(handles)}}
+    return seal({"contract": CONTRACT, "binding": binding(packet, scope, raw, record),
+                 "claims": entries, "relations": groups}, "review_sha256")
+
+
+def compose(packet, scope, raw, record, review, *, verify_view):
+    """Review a structurally qualified record without granting eligibility authority.
+
+    This prototype supports uniquely named group relations only. Unsupported
+    shapes hold the probe rather than silently reinterpret other relation types.
+    """
+    view = verify_view(packet, scope, raw, record)
+    check_seal(review, "review_sha256")
+    if review["contract"] != CONTRACT or review["binding"] != binding(packet, scope, raw, record):
+        raise ValueError("review binding mismatch")
+    units = {u["handle"]: u for u in packet["units"]}
+    allowed = set(scope["handles"])
+    claims = claim_refs(record)
+    rels = {r["local_ref"]: r for r in record["relations"]}
+    if (len(claims) != len(record["claims"]) or len(rels) != len(record["relations"])
+            or None in rels or set(claims) & set(rels)
+            or any("members" not in r["content"] for r in rels.values())):
+        raise ValueError("unsupported probe graph shape")
+    if not set(review["claims"]) <= set(claims) or not set(review["relations"]) <= set(rels):
+        raise ValueError("unknown review identity")
+    reasons = {ref: [] for ref in claims | rels}
+    dependencies = {ref: [] for ref in reasons}
+    rows = {}
+
+    def evidence(ref, obj, note):
+        actual = obj["content"]["evidence"]
+        if not set(actual) <= allowed or not set(actual) <= set(units):
+            raise ValueError("invalid incumbent citation")
+        row = {"direct_citations": [deepcopy(units[h]) for h in actual],
+               "context": [], "counterevidence": [], "review": deepcopy(note)}
+        if note is None:
+            reasons[ref].append("review_missing")
+            return row
+        fields = ("direct", "context", "counter")
+        hs = set(h for key in fields for h in note[key])
+        if (note["stance"] not in STANCES or any(len(note[k]) != len(set(note[k])) for k in fields)
+                or not hs <= set(units)
+                or note["units"] != {h: digest(canonical(units[h])) for h in hs}):
+            raise ValueError("review unit mismatch")
+        row["context"] = [deepcopy(units[h]) for h in note["context"]]
+        row["counterevidence"] = [deepcopy(units[h]) for h in note["counter"]]
+        row["review_outside_scope"] = sorted(hs - allowed)
+        if not set(note["direct"]) <= set(actual):
+            reasons[ref].append("reviewed_direct_evidence_missing")
+        if hs - allowed:
+            reasons[ref].append("review_context_outside_scope")
+        if note["stance"] != "candidate_consistent":
+            reasons[ref].append(note["stance"])
+        return row
+
+    for ref, c in claims.items():
+        note = review["claims"].get(ref)
+        if note is not None and (note["claim_id"] != c["claim_id"]
+                                 or note["content_sha256"] != c["content_sha256"]):
+            raise ValueError("review claim mismatch")
+        rows[ref] = evidence(ref, c, note)
+        rows[ref]["claim"] = deepcopy(c)
+        if c["delivery"] != "unreviewed_proposal":
+            reasons[ref].append(c["delivery"])
+        if all(units[h]["reference"].get("field") in BOARD for h in c["content"]["evidence"]):
+            reasons[ref].append("board_observation_only")
+        if note is not None:
+            dependencies[ref] = list(note["depends_on"])
+            if not set(dependencies[ref]) <= set(rels):
+                reasons[ref].append("missing_review_dependency")
+    for ref, r in rels.items():
+        note = review["relations"].get(ref)
+        if note is not None and note["relation_sha256"] != r["relation_sha256"]:
+            raise ValueError("review relation mismatch")
+        rows[ref] = evidence(ref, r, note)
+        rows[ref]["relation"] = deepcopy(r)
+        dependencies[ref] = r["content"]["members"].copy()
+        if r["consistency"] != "resolved_candidate":
+            reasons[ref].append("incumbent_unresolved_relation")
+        if note is not None and (note["type"] != r["content"]["type"]
+                                 or note["members"] != dependencies[ref]):
+            reasons[ref].append("reviewed_relation_shape_differs")
+    # Dependency direction is explicit: a group depends on members, not vice
+    # versa. A claim depends on a group only if its own review says so.
+    # Cycles in this reduced contract are not qualified.
+    def visit(ref, stack, done):
+        if ref in stack:
+            raise ValueError("cyclic review dependency")
+        if ref not in dependencies or ref in done:
+            return
+        for dep in dependencies[ref]:
+            visit(dep, stack | {ref}, done)
+        done.add(ref)
+
+    done = set()
+    for ref in dependencies:
+        visit(ref, set(), done)
+    blocked = {ref for ref, errors in reasons.items() if errors}
+    while True:
+        new = {ref for ref, deps in dependencies.items()
+               if any(dep not in dependencies or dep in blocked for dep in deps)} - blocked
+        if not new:
+            break
+        for ref in new:
+            reasons[ref].append("dependent_review_hold")
+        blocked |= new
+    for ref, row in rows.items():
+        row.update(reasons=reasons[ref], dependencies=dependencies[ref],
+                   disposition="held_for_review" if ref in blocked else "candidate_only",
+                   employer_confirmation=False)
+    return {"contract": CONTRACT, "packet": deepcopy(packet), "incumbent_view": view,
+            "raw_sha256": digest(raw), "review_sha256": review["review_sha256"],
+            "claims": {r: rows[r] for r in claims}, "relations": {r: rows[r] for r in rels},
+            "quarantine": deepcopy(record["quarantine"]), "open_questions": deepcopy(record["open_questions"]),
+            "eligibility_summary": None, "absence_established": False, "employer_confirmation": False,
+            "authority": "fabricated_development_probe_only"}
+
+
+def load_fixture(path):
+    raw = Path(path).read_bytes()
+    if digest(raw) != FIXTURE_SHA:
+        raise ValueError("fixture seal mismatch")
+    return json.loads(raw)
+
+FIXTURE = Path(__file__).with_name("expectations.json")
+
+
+def make_case(fixture, spec, *, revision=1, excluded=()):
+    base = fixture[spec["base"]]
+    change = spec["change"]
+    text = " ".join(base["original"].values())
+    units = []
+    cursor = 0
+    for handle, value in base["original"].items():
+        end = cursor + len(value)
+        assert text[cursor:end] == value
+        ref = {"char_start": cursor, "char_end": end,
+               "utf8_start": len(text[:cursor].encode()), "utf8_end": len(text[:end].encode()),
+               "text_sha256": digest(value.encode()), "revision": revision}
+        assert text.encode()[ref["utf8_start"]:ref["utf8_end"]] == value.encode()
+        units.append({"handle": handle, "representation": "original", "kind": "description_group",
+                      "value": value, "reference": ref, "association": "verified_exact_original"})
+        cursor = end + 1
+    if "projection" in base:
+        units.append({"handle": "translation", "representation": "english_projection",
+                      "kind": "description_field", "value": base["projection"],
+                      "reference": {"field": "description", "revision": revision},
+                      "association": "verified_field_only_unaligned"})
+    for field, value in base.get("board", {}).items():
+        units.append({"handle": field, "representation": "original", "kind": "source_field",
+                      "value": value, "reference": {"field": field, "revision": revision},
+                      "association": "verified_exact_original_field"})
+    packet = seal({"units": units, "source": {"revision": revision, "description": text}},
+                  "packet_sha256")
+    excluded = set(excluded) | ({"k"} if change == "omit_k_from_scope" else set())
+    allowed = [u["handle"] for u in units if u["handle"] not in excluded]
+    scope = seal({"handles": allowed, "packet_sha256": packet["packet_sha256"]}, "scope_sha256")
+    statements = []
+    notes = {}
+    for ref, meaning in base["claim_meanings"].items():
+        evidence = base["direct"][ref]
+        if ref == "b" and change == "b_cites_a":
+            evidence = ["a"]
+        statements.append({"ref": ref, "meaning": meaning, "evidence": evidence, "basis": "explicit"})
+        notes[ref] = {"direct": base["direct"][ref], "context": [], "counter": [],
+                      "stance": "candidate_consistent", "depends_on": ["o"] if ref == "p" else []}
+        notes[ref].update(base.get("review", {}).get(ref, {}))
+    groups = []
+    relation_notes = {}
+    for ref, relation in base.get("relations", {}).items():
+        typ = "all_of" if ref == "i" and change == "inner_operator_all_of" else relation["type"]
+        groups.append({"ref": ref, "type": typ, "members": relation["members"], "evidence": relation["direct"]})
+        if not (ref == "i" and change == "omit_inner_review"):
+            relation_notes[ref] = {**relation, "stance": "candidate_consistent", "context": [], "counter": []}
+    raw = canonical({"statements": statements, "relations": groups})
+    claims = []
+    quarantine = []
+    for c in statements:
+        if not set(c["evidence"]) <= set(allowed):
+            quarantine.append({"kind": "statement", "ref": c["ref"], "reason": "unknown_or_out_of_scope_evidence"})
+            continue
+        content = {k: v for k, v in c.items() if k != "ref"}
+        cid = digest(canonical([scope["scope_sha256"], digest(raw), content]))
+        claims.append({"claim_id": cid, "content_sha256": digest(canonical(content)),
+                       "content": content, "local_refs": [c["ref"]], "delivery": "unreviewed_proposal"})
+    by_ref = {c["local_refs"][0]: c["claim_id"] for c in claims}
+    relations = []
+    for idx, g in enumerate(groups):
+        leaves = [cid for member in g["members"] for cid in (
+            [by_ref[member]] if member in by_ref else next(r["claim_ids"] for r in relations if r["local_ref"] == member)
+        )]
+        relations.append(seal({"raw_index": idx, "local_ref": g["ref"], "content": g,
+                               "claim_ids": leaves, "consistency": "resolved_candidate"}, "relation_sha256"))
+    record = seal({"scope": scope, "raw_sha256": digest(raw), "claims": claims, "relations": relations,
+                   "quarantine": quarantine, "open_questions": [], "authority": "candidate_only"}, "revision_sha256")
+    expected = deepcopy((packet, scope, raw, record))
+
+    def verify_view(p, s, w, r):
+        # NOT real A2 validation. Deliberately test just the report after a
+        # trusted record has been admitted. Tampering fails the fake boundary.
+        if (p, s, w, r) != expected:
+            raise ValueError("synthetic boundary mismatch")
+        return {"source": deepcopy(p), "revision_sha256": r["revision_sha256"], "authority": "candidate_only"}
+
+    review = bind_review(packet, scope, raw, record, notes, relation_notes)
+    legacy_entries = []
+    for ref, note in review["claims"].items():
+        legacy_entries.append({"ref": ref, "claim_id": note["claim_id"], "content_sha256": note["content_sha256"],
+                               "stance": note["stance"], "review_handles": sorted(note["units"]),
+                               "required_handles": note["direct"], "reason": base["rationale"],
+                               "unit_sha256": note["units"]})
+    legacy = seal({"contract": "p16-development-mock-review-v1", "packet_sha256": packet["packet_sha256"],
+                   "raw_sha256": record["raw_sha256"], "revision_sha256": record["revision_sha256"],
+                   "entries": legacy_entries, "authority": "authored_development_review_only"}, "review_sha256")
+    return packet, scope, raw, record, review, legacy, verify_view
+
+
+def run_case(fixture, spec, baseline):
+    p, s, raw, r, review, legacy, verify = make_case(fixture, spec)
+    baseline.__globals__["candidate_view"] = lambda p, b, s, w, r, **kw: verify(p, s, w, r)
+    try:
+        before = baseline(p, None, s, raw, r, legacy)
+        baseline_summary = {
+            "keep": [c["claim"]["local_refs"][0] for c in before["claims"] if c["disposition"] == "reviewed_candidate_only"],
+            "hold": [c["claim"]["local_refs"][0] for c in before["claims"] if c["disposition"] == "held_for_review"],
+            "relations_hold": [x["relation"]["local_ref"] for x in before["relations"] if x["disposition"] == "held_for_review"],
+        }
+    except ValueError as exc:
+        baseline_summary = {"rejected": str(exc)}
+    after = compose(p, s, raw, r, review, verify_view=verify)
+    keep = {ref for ref, c in after["claims"].items() if c["disposition"] == "candidate_only"}
+    held = set(after["claims"]) - keep | {q["ref"] for q in after["quarantine"]}
+    rel_keep = {ref for ref, c in after["relations"].items() if c["disposition"] == "candidate_only"}
+    assert keep == set(spec["keep"])
+    assert held == set(spec["hold"])
+    assert rel_keep == set(spec["relations_keep"])
+    assert set(after["relations"]) - rel_keep == set(spec["relations_hold"])
+    assert after["packet"] == p and after["quarantine"] == r["quarantine"]
+    assert not after["employer_confirmation"] and after["eligibility_summary"] is None
+    assert all(not x["employer_confirmation"] for x in after["claims"].values())
+    return {"case": spec["id"], "before": baseline_summary,
+            "after": {"keep": sorted(keep), "hold": sorted(held), "relations_keep": sorted(rel_keep),
+                      "relations_hold": sorted(set(after["relations"]) - rel_keep)},
+            "raw_sha256": digest(raw), "record_sha256": r["revision_sha256"],
+            "review_sha256": review["review_sha256"], "packet_sha256": p["packet_sha256"],
+            "review_dispositions": {ref: row["reasons"] for ref, row in (after["claims"] | after["relations"]).items()}}
+
+
+
+
+BASELINE_FRAGMENT_GIT_SHA = "5392401a5a32ab1f80ba1ccb03aac4d30334e040"
+
+def load_baseline(path):
+    source = Path(path).read_bytes()
+    begin = source.index(b"def report(")
+    end = source.find(b"\ndef execute(", begin)
+    excerpt = source[begin:] if end < 0 else source[begin:end]
+    blob = hashlib.sha1(b"blob " + str(len(excerpt)).encode() + b"\0" + excerpt).hexdigest()
+    if blob != BASELINE_FRAGMENT_GIT_SHA:
+        raise ValueError("exact baseline fragment mismatch")
+    namespace = {"canonical": canonical, "digest": digest, "deepcopy": deepcopy,
+                 "CONTRACT": "p16-development-mock-review-v1", "STANCES": STANCES,
+                 "BOARD_FIELDS": BOARD}
+    exec(compile(excerpt, str(path), "exec"), namespace)
+    return namespace["report"]
+
+def identity_checks(dataset):
+    checked = []
+    for fault in ("revision", "response", "scope", "unit", "relation", "cycle"):
+        spec = dataset["cases"][-1] if fault in {"revision", "scope"} else dataset["cases"][0]
+        p, s, raw, r, review, _, verify = make_case(dataset, spec)
+        if fault == "revision":
+            p, s, raw, r, _, _, verify = make_case(dataset, spec, revision=2)
+        elif fault == "response":
+            p, s, raw, r, _, _, verify = make_case(dataset, dataset["cases"][1])
+        elif fault == "scope":
+            p, s, raw, r, _, _, verify = make_case(dataset, spec, excluded=("a",))
+        else:
+            review = deepcopy(review)
+            if fault == "unit":
+                review["claims"]["a"]["units"]["a"] = "0" * 64
+            elif fault == "relation":
+                review["relations"]["i"]["relation_sha256"] = "0" * 64
+            else:
+                review["claims"]["a"]["depends_on"] = ["o"]
+            review = seal({k: v for k, v in review.items() if k != "review_sha256"}, "review_sha256")
+        try:
+            compose(p, s, raw, r, review, verify_view=verify)
+        except ValueError as exc:
+            checked.append({"fault": fault, "result": "rejected", "reason": str(exc)})
+        else:
+            raise AssertionError(f"identity control accepted: {fault}")
+    return checked
+
+def replay(baseline_path):
+    dataset = load_fixture(FIXTURE)
+    baseline = load_baseline(baseline_path)
+    results = [run_case(dataset, s, baseline) for s in dataset["cases"]]
+    return {"scope": "fabricated_record_level_only", "cases": results,
+            "identity_controls": identity_checks(dataset), "actual_a2_executed": False,
+            "employer_confirmation": False, "actual_experiment_cells": 0, "model_requests": 0}
+
+if __name__ == "__main__":
+    import sys
+    path = Path(sys.argv[1]) if len(sys.argv) == 2 else (
+        Path(__file__).resolve().parents[2] / "p16_mock_semantic_review.py"
+    )
+    print(json.dumps(replay(path), sort_keys=True, ensure_ascii=False, indent=2))
