@@ -38,3 +38,5 @@ One pure validator/state machine with synthetic integer monotonic timestamps, ch
 | Timeout, partial publication, unknown identity or timing bounds | Reject before dispatch; no optimistic estimate or tolerance widening. |
 
 **Owner disposition:** A approved and implemented offline; 101 focused and 1,812 full strict-warning tests passed, with deterministic synthetic replay. See the [closure](2026-12-03_P16_E3_OFFLINE_FRESHNESS_PROTOTYPE.md) for proof boundaries and integration prerequisites. B remains comparison-only unless a later requirement establishes a need for asynchronous cross-domain age mapping. Live E3 stays on hold; no host settings, new captures, gate changes, runtime dispatch, generation or comparative execution are authorized by this record.
+
+**Follow-on offline qualification:** [separate-process test contract](2026-12-03_P16_E3_OFFLINE_PROCESS_BOUNDARY_QUALIFICATION.md) verified without modifying the validator or deployed gates. Actual clocks, sensor provenance, durable identity and watchdogs remain unqualified.

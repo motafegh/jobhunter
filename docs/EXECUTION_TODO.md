@@ -1,5 +1,7 @@
 # JobHunter Execution TODO
 
+**2026-12-03 E3 offline process-boundary qualification:** [Test-contract closure](working-memory/2026-12-03_P16_E3_OFFLINE_PROCESS_BOUNDARY_QUALIFICATION.md) — actual separate POSIX parent/producer subprocesses, 22 scenarios and five repeat dispositions, independent local leases and bounded pipes/watchdogs; synthetic clocks and sensors only. Live E3 HOLD; no deployed code, gate or production changes; 28/45.
+
 **2026-12-03 E3 offline freshness prototype:** [Closure and evidence](working-memory/2026-12-03_P16_E3_OFFLINE_FRESHNESS_PROTOTYPE.md) — approved causal parent/producer validator, deterministic 11-scenario byte replay, 101 focused and 1,812 full strict-warning tests; existing evaluator seal unchanged. Isolated synthetic proof only; live E3 HOLD pending qualified identity, clocks, actual measurement binding, transport and watchdogs. No deployed admission changes; 28/45.
 
 **2026-12-03 E3 control-only broker:** [Preflight and evidence](working-memory/2026-12-03_P16_EVOLUTION_E3_BROKER_CONTROLS_PREFLIGHT.md) — prior direct endpoint/native sensor observations and five mock adapter tests recorded; fixed parent SDK control seam, 13 new tests/74 focused passed. Actual attempt stopped at host freshness before any SDK reservation; no generation, mutation or comparative cell. Exact HTTP sizing, continuous freshness, terminal and cleanup gates open; 28/45.

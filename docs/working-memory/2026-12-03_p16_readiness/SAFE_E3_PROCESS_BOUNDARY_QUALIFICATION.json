@@ -1,0 +1,638 @@
+{
+  "actual_monitor_runs": 0,
+  "base": "07bfd22d3c5973bcc78ae10a94cd090ed904dc07",
+  "base_ci": {
+    "conclusion": "success",
+    "run_id": 47168345495,
+    "source": "GitHub exact-head push workflow lookup independently verified"
+  },
+  "comparative_cells": 0,
+  "deployed_admission_changes": 0,
+  "evaluator": {
+    "actual_cells": 0,
+    "freeze_sha256": "e687bac59e54ed4e137e67a0944325aaecc56149e17c5da8612ef18b0fee8df4",
+    "matched_fields": 13,
+    "planned_cells": 47,
+    "retained_a2_views": 24
+  },
+  "generation_requests": 0,
+  "host_clock_probes": 0,
+  "host_setting_changes": 0,
+  "limitations": [
+    "Actual separate POSIX test processes and local pipe I/O; no real Windows/WSL IPC or clocks qualified.",
+    "Freshness inputs are fictional ticks, not physical sample age. Real monotonic elapsed time used for local test transport deadlines only.",
+    "Independent local SessionLease instances and explicit wire handshake/terminal notifications model trusted identity; no durable lease or authenticated process authority.",
+    "No abrupt parent death, forced outer fallback or extreme backpressure qualification; deliberate EOF tested. No hard real-time claim or production watchdog qualification."
+  ],
+  "live_E3_hold": true,
+  "live_authority": false,
+  "lmstudio_requests": 0,
+  "master_completed": 28,
+  "master_total": 45,
+  "network_services": 0,
+  "process_group_absent_after_each_success": true,
+  "repeat_equal": {
+    "crash": true,
+    "healthy": true,
+    "partial_stall": true,
+    "replay": true,
+    "restart": true
+  },
+  "scenarios": [
+    {
+      "accepted_receipts": 2,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        },
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 1,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "healthy",
+      "peer_disconnect": false,
+      "reason": null,
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "synthetic_completed",
+      "sticky": false,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 2,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        },
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 1,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "fragmented",
+      "peer_disconnect": false,
+      "reason": null,
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "synthetic_completed",
+      "sticky": false,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "stall",
+      "peer_disconnect": false,
+      "reason": "read_deadline",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": -9,
+          "forced_kill": true,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 1,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "stall_after_first",
+      "peer_disconnect": false,
+      "reason": "read_deadline",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": -9,
+          "forced_kill": true,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "crash",
+      "peer_disconnect": false,
+      "reason": "peer_eof",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 17,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "partial_eof",
+      "peer_disconnect": false,
+      "reason": "partial_eof",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "partial_header",
+      "peer_disconnect": false,
+      "reason": "partial_eof",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "partial_stall",
+      "peer_disconnect": false,
+      "reason": "partial_deadline",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": -9,
+          "forced_kill": true,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "trickle",
+      "peer_disconnect": false,
+      "reason": "partial_deadline",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": -9,
+          "forced_kill": true,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "oversize",
+      "peer_disconnect": false,
+      "reason": "frame_size",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "zero_size",
+      "peer_disconnect": false,
+      "reason": "frame_size",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "malformed",
+      "peer_disconnect": false,
+      "reason": "partial_or_malformed",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 1,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "replay",
+      "peer_disconnect": false,
+      "reason": "identity_sequence_or_shape",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 1,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "remote_lease_loss",
+      "peer_disconnect": false,
+      "reason": "lease_lost",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 1,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "local_lease_loss",
+      "peer_disconnect": false,
+      "reason": "lease_lost",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 1,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "restart",
+      "peer_disconnect": false,
+      "reason": "producer_exit",
+      "restart_rejected": true,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        },
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "producer_idle",
+      "peer_disconnect": false,
+      "reason": "producer_deadline",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "foreign_epoch",
+      "peer_disconnect": false,
+      "reason": "identity_sequence_or_shape",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "unsafe",
+      "peer_disconnect": false,
+      "reason": "unsafe_or_noncausal_measurement",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 1,
+      "decisions": [
+        {
+          "live_authority": false,
+          "receipt_age": 0,
+          "sample_age_upper": 6,
+          "sequence": 0,
+          "status": "synthetic_fresh"
+        }
+      ],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "parent_disconnect",
+      "peer_disconnect": true,
+      "reason": "parent_disconnect",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "bad_hello",
+      "peer_disconnect": false,
+      "reason": "handshake_identity",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    },
+    {
+      "accepted_receipts": 0,
+      "decisions": [],
+      "distinct_process": true,
+      "live_authority": false,
+      "mode": "bad_digest",
+      "peer_disconnect": false,
+      "reason": "digest_mismatch",
+      "restart_rejected": false,
+      "scope": "test_only",
+      "status": "stopped",
+      "sticky": true,
+      "teardown": [
+        {
+          "exit_code": 0,
+          "forced_kill": false,
+          "pipes_closed": true,
+          "reaped": true
+        }
+      ]
+    }
+  ],
+  "scope": "test_only_local_posix_processes",
+  "sdk_requests": 0,
+  "source_sha256": {
+    "tests/p16_freshness_process_harness.py": "849e7268781d2bfb77c1e80ac916c70e54d4a7e244cb19469290ee4a145d1dd5",
+    "tests/test_p16_lab_freshness_process.py": "3d91e87883981374ad810be99abb7c561d75fde85b466ebd68b678ae5238890d"
+  },
+  "temporary_directory_empty": true,
+  "verification": {
+    "combined_focused": {
+      "before_absolute_harness_path_fix": true,
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab_freshness_process.py tests/test_p16_lab_freshness.py",
+      "exit": 0,
+      "passed": 128,
+      "seconds": 11.55
+    },
+    "final_broader": {
+      "after_absolute_harness_path_fix": true,
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab*.py",
+      "exit": 0,
+      "passed": 553,
+      "seconds": 76.56
+    },
+    "final_source_replay": {
+      "exit": 0,
+      "method": "runpy load test module; run_case/check_case for each CASES entry; compare five repeated results and verify no remaining temporary files or process group",
+      "repeated": 5,
+      "scenarios": 22
+    },
+    "full": {
+      "command": ".venv/bin/python -m pytest -q -W error",
+      "exit": 0,
+      "passed": 1839,
+      "seconds": 133.93,
+      "started_before_absolute_harness_path_fix": true
+    },
+    "git_diff_check": "passed",
+    "initial_process_focused": {
+      "before_stall_after_first_and_deadline_hardening": true,
+      "command": ".venv/bin/python -m pytest -q -W error tests/test_p16_lab_freshness_process.py",
+      "exit": 0,
+      "passed": 26,
+      "seconds": 9.87
+    },
+    "pip_check": "passed",
+    "ruff_all": "passed",
+    "ruff_format_new_files": "passed",
+    "source_path_fix": "Standalone evidence replay first failed because relative __file__ was used from temporary cwd; resolved absolute harness path, then final 22 cases and five repeats passed. Pytest already supplied absolute path.",
+    "test_counts_transcribed_from_executed_terminal_output": true
+  }
+}
