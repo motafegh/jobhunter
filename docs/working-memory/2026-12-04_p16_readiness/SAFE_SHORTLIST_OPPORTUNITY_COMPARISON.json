@@ -1,0 +1,299 @@
+{
+  "after_revision_evidence": {
+    "job_analysis_artifacts": [
+      "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+      "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+      "20b2b16aedb3bf9f6ba7ea3cb1cb98e0f9eed88a820babd03f3a7576232b6c0c",
+      "05e6451ab0109f650c37233fa65cdce69ee76af6b118fbb9bad7bd34e9b606a2"
+    ],
+    "job_capability_intelligence_artifacts": [
+      "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+      "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+    ],
+    "job_detail_versions": [
+      "4e466a21131bf0c821817fb0178c9bd5d011e97a33b280aa30a66458e2e1a3ba",
+      "c1a5a7262a3aebe0aab2861eb48a19fd29d2075cd6fdf12c9210a647a162f80b",
+      "179f8de3c0e8b62386332a527988c97882eab8822a6ef06507ed4f2e1fa28dac"
+    ],
+    "job_discoveries": [],
+    "job_postings": [
+      "31767ec8a194773c3635ab4645d92dfec72ff5f734da81141dab2ef0b4f982d5",
+      "e588e49cc26b1c4ca0790281b2390169fd72b7773187cb483fa0abe84ea94adc",
+      "b8c7078405a6a8d6261b14e5b8af4d34ecdbad62cfd850505b2f2339d2556c2c"
+    ],
+    "job_translation_artifacts": [
+      "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+      "df277659bdf7f00cdb29c34e6b43396c5c3688bba572153aaa93bf4d3f14178b"
+    ],
+    "job_user_workflow": [
+      "519af19b550ef6c24a0b26aeeb5ba70d96c441976783bd16e22049b1261e4b0b",
+      "54e9bc237d523281740d015cf781e30e2d5ac68d25c8b2a0156bc7f34f3b9a01",
+      "f92aa53addd128b07130c3cffa56fd51943f89bb0d3433f35755af75cebd8896"
+    ]
+  },
+  "base": "41e8a17363e4e8ae414b1833ea7caca664dbe130",
+  "before_evidence": {
+    "job_analysis_artifacts": [
+      "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+      "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+      "20b2b16aedb3bf9f6ba7ea3cb1cb98e0f9eed88a820babd03f3a7576232b6c0c",
+      "05e6451ab0109f650c37233fa65cdce69ee76af6b118fbb9bad7bd34e9b606a2"
+    ],
+    "job_capability_intelligence_artifacts": [
+      "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+      "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+    ],
+    "job_detail_versions": [
+      "4e466a21131bf0c821817fb0178c9bd5d011e97a33b280aa30a66458e2e1a3ba",
+      "c1a5a7262a3aebe0aab2861eb48a19fd29d2075cd6fdf12c9210a647a162f80b"
+    ],
+    "job_discoveries": [],
+    "job_postings": [
+      "93fbf942402107d59949dc51ebc105a75bbeb1ff7051a9213330d6b2376c12ae",
+      "e588e49cc26b1c4ca0790281b2390169fd72b7773187cb483fa0abe84ea94adc",
+      "b8c7078405a6a8d6261b14e5b8af4d34ecdbad62cfd850505b2f2339d2556c2c"
+    ],
+    "job_translation_artifacts": [
+      "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+      "df277659bdf7f00cdb29c34e6b43396c5c3688bba572153aaa93bf4d3f14178b"
+    ],
+    "job_user_workflow": [
+      "519af19b550ef6c24a0b26aeeb5ba70d96c441976783bd16e22049b1261e4b0b",
+      "54e9bc237d523281740d015cf781e30e2d5ac68d25c8b2a0156bc7f34f3b9a01",
+      "f92aa53addd128b07130c3cffa56fd51943f89bb0d3433f35755af75cebd8896"
+    ]
+  },
+  "changed_git_blobs": {
+    "src/jobhunter/job_comparison.py": "19809903194c9aaedc8594a3d1a2bdfa6ee98ffd",
+    "src/jobhunter/web/comparison.py": "7566bf7e4c0b980948acb7ccbfb3ba494d57a703",
+    "src/jobhunter/web/static/workflow.css": "ba4d19b4b93428ff625021382397e73805d0e5e2",
+    "src/jobhunter/web/templates/job_comparison.html": "e9bbab7ed96e81551dee4ba540b7b8115796a1e8",
+    "src/jobhunter/web/templates/jobs.html": "ce3f50243f55238effe1545ee6fb383bae888c33",
+    "tests/test_public_corpus.py": "af2071e6534735a9765f08da0ec0d87510bdebce"
+  },
+  "comparison_rows_unchanged": true,
+  "decoy": {
+    "canary.txt": "1b9951b417117323fb93b058bccf49af7f305e2a26d220f0906f31799b080474",
+    "explicit-export/jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+    "explicit-export/jobs/fa01/english-projection.json": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044",
+    "explicit-export/jobs/fa01/p16-english.json": "29873874fbbaf30968163abb8c50cca04ef22c3a976ebccd402401a85c2fc3d1",
+    "explicit-export/jobs/fa01/p16-original.json": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e",
+    "explicit-export/jobs/fa01/source.json": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf",
+    "explicit-export/manifest.json": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3",
+    "local.toml": "8935ff9f073732da872c480f826af31a9ed15ee8d2cfcb3ac2e64c9dd8206d46",
+    "state.sqlite3": "44bd911ac20c88ceb15908a6ad06ea64bda6d12c6682450b4c6c780573c2f88f"
+  },
+  "decoy_unchanged": true,
+  "environment": {
+    "dependency_adjustment": "scratch-only opentelemetry-api 1.46.0 -> 1.45.3; initial warnings-as-errors collection failure; pip check passed",
+    "git": "2.43.0",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "os": "Ubuntu 24.04 WSL2",
+    "packages": {
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "Pygments": "2.21.0",
+      "aiohappyeyeballs": "2.7.1",
+      "aiohttp": "3.14.5",
+      "aiosignal": "1.4.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.14.2",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "distro": "1.9.0",
+      "docstring_parser": "0.18.0",
+      "fastapi": "0.165.1",
+      "frozenlist": "1.8.0",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpcore2": "2.18.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.0",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "instructor": "1.18.0",
+      "jiter": "0.18.0",
+      "jobhunter-local": "0.1.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "multidict": "7.2.1",
+      "openai": "2.54.0",
+      "opentelemetry-api": "1.45.3",
+      "packaging": "26.4",
+      "pip": "24.0",
+      "pluggy": "1.7.0",
+      "propcache": "0.5.4",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pytest": "8.4.2",
+      "python-multipart": "0.0.34",
+      "referencing": "0.37.0",
+      "regex": "2026.12.2",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "rpds-py": "2026.9.1",
+      "ruff": "0.17.6",
+      "shellingham": "1.5.4",
+      "sniffio": "1.3.1",
+      "starlette": "1.10.0",
+      "tenacity": "9.2.1",
+      "tqdm": "4.70.1",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "urllib3": "2.8.0",
+      "uvicorn": "0.55.0",
+      "yarl": "1.25.1"
+    },
+    "python": "3.12.3",
+    "sqlite": "3.45.1"
+  },
+  "events": [
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=en02&job=fa01",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=new03&job=en02&job=fa01",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=fa01",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=fa01&job=fa01",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=fa01&job=en02&job=new03&job=extra",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=fa01&job=absent",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=en02&job=fa01",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later",
+      "status": 200
+    }
+  ],
+  "export_verify_after_revision": 1,
+  "network": [
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect",
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect"
+  ],
+  "port": 36179,
+  "public_baseline": {
+    "jobs/en02/capability.json": "532d1f6f6a6d25b604a00136d535bfffeb90c4e12fd656dcb64c0cf3dace3e6a",
+    "jobs/en02/english-projection.json": "e10d977b98e65315baba971844274e584afa63176465f1d3bbdd1d0f8c991092",
+    "jobs/en02/p16-english.json": "85dc326c5cf93f59c008ad7e2b3b009a1f1ac212d4e781e7318cf7519cb975c8",
+    "jobs/en02/p16-original.json": "c4ff7e45c330b4ebf792ab23668fcc794ca1a59581e7ff4fdcc5b208d1b53c40",
+    "jobs/en02/source.json": "dd3fa9434c7f879c39c3a4ca010561e30c746d11db677f3f15034d3fd31e271a",
+    "jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+    "jobs/fa01/english-projection.json": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044",
+    "jobs/fa01/p16-english.json": "29873874fbbaf30968163abb8c50cca04ef22c3a976ebccd402401a85c2fc3d1",
+    "jobs/fa01/p16-original.json": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e",
+    "jobs/fa01/source.json": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf",
+    "jobs/new03/source.json": "b9a3603698529e76191d8a0b374ceead467a2fd36758d52073ee9b91172d384a",
+    "manifest.json": "93096ffb95a401f7c40ada267cafc2389a9f6012268ebe579f7f77fa1007a4a2"
+  },
+  "public_unchanged": true,
+  "ranking_unchanged": true,
+  "regressions": {
+    "git_diff_check": "pass",
+    "lint": "pass",
+    "network_events": 0,
+    "passed": 55,
+    "seconds": 9.01,
+    "test_format": "pass",
+    "warnings_as_errors": true
+  },
+  "scope": "fabricated validated fixture storage, real installed HTTP GET requests; comparison selection transient; no model/acquisition; no browser JS/screenshots; existing bounded canonical reader, no new semantic authority; scratch export baseline only, not refreshed after revision",
+  "scratch_sha256": {
+    "demo.log": "db9763cc911ba205712935ee8d8f43f09fadc4ffb9e943cdc7e7974c533ff222",
+    "demonstrate.py": "74439be74665e453a65651ea796b1cdac8516c525c9f158cd850b4d3d18e5234",
+    "guard/sitecustomize.py": "e27815e58a9dea1f9892e4625160693ecaade5133afbddc5f9e6a7aaa4368beb",
+    "tests-final.log": "764986c90ded1a8c09f9e9c29a685b0b7f2ccb5b6009064e4a5c5975dde131dd",
+    "tests-first.log": "8b1f605e75e3bf89656f16d698e4c7f04ca50ae7c61a61143eedd61581a5afc0",
+    "tests-publish.log": "18dc4a4eda0d22996726cd14303588218f3f2dabeb962804326076ee86d42020",
+    "tests-second.log": "bf936a7b276bccacaf2a2f98bec95ca6b997a0f5c97b0baa35c25dade8a90155"
+  },
+  "shutdowns": 2,
+  "summaries": {
+    "revised": {
+      "counts": [
+        3,
+        0
+      ],
+      "titles": [
+        "Python Knowledge Reviewer",
+        "مهندس ارشد پایتون"
+      ]
+    },
+    "selected": {
+      "counts": [
+        3,
+        1
+      ],
+      "offered": [
+        "new03",
+        "en02",
+        "fa01"
+      ],
+      "pair": [
+        "en02",
+        "fa01"
+      ],
+      "three_counts": [
+        0,
+        3,
+        1
+      ],
+      "three_titles": [
+        "Discovery only",
+        "Python Knowledge Reviewer",
+        "Python Engineer"
+      ],
+      "titles": [
+        "Python Knowledge Reviewer",
+        "Python Engineer"
+      ]
+    }
+  }
+}

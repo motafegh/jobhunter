@@ -54,11 +54,13 @@ from jobhunter.translation.projection import (
 from jobhunter.translation_service import build_translation_service
 from jobhunter.translation_store import TranslationStore
 from jobhunter.web.app import create_app
+from jobhunter.web.launcher import build_runtime_app
 from jobhunter.web.queries import WebRepository
 
 _CURRENT_PROVIDER = "lm-studio-translation-v2"
 _FA_DESCRIPTION = "دانش پایتون الزامی است"
 _EN_DESCRIPTION = "Knowledge of Python is required."
+_COMPARISON_DESCRIPTION = _EN_DESCRIPTION + " SQL knowledge is preferred. Build Python services."
 _SPARSE_EXPORT_ONLY = {"requirements": [{"concept": "Python", "strength": "required"}]}
 _ENGLISH_RESPONSE_MODELS = {
     20: JobAnalysisResponseV20,
@@ -83,10 +85,32 @@ def _structured_requirement(fields, *, version: int):
     }
     if version >= 21:
         requirement["item_excerpt"] = fields["description"]
+    requirements = [requirement]
+    responsibilities = []
+    if fields["description"] == _COMPARISON_DESCRIPTION:
+        requirement["evidence"] = _EN_DESCRIPTION
+        if version >= 21:
+            requirement["item_excerpt"] = _EN_DESCRIPTION
+        preferred = dict(
+            requirement,
+            concept="SQL knowledge",
+            requirement_type="preferred",
+            evidence="SQL knowledge is preferred.",
+        )
+        if version >= 21:
+            preferred["item_excerpt"] = preferred["evidence"]
+        requirements.append(preferred)
+        responsibilities.append(
+            {
+                "statement": "Build Python services",
+                "evidence": "Build Python services.",
+                "confidence": "high",
+            }
+        )
     return {
         "role_purpose": [],
-        "responsibilities": [],
-        "requirements": [requirement],
+        "responsibilities": responsibilities,
+        "requirements": requirements,
         "coverage_exclusions": [],
     }
 
@@ -104,8 +128,8 @@ def _validated_analysis(fields, *, version: int):
         if original
         else build_responsibility_coverage_plan_v21(fields)
     )
-    # This qualification-only fixture deliberately has no duty coverage plan.
-    # It does not purport to exercise dense or partitioned historical planners.
+    # These simple sentence fixtures have no planned dense or partitioned spans.
+    # The comparison variant still validates exact duty and preference evidence.
     assert not plan and not duties
     model = JobAnalysisResponse if original else _ENGLISH_RESPONSE_MODELS[version]
     payload = _structured_requirement(fields, version=version)
@@ -146,7 +170,9 @@ def _settings(database_path: Path) -> Settings:
     )
 
 
-def _seed_source(database_path: Path, *, native: bool = False) -> tuple[int, dict[str, object]]:
+def _seed_source(
+    database_path: Path, *, native: bool = False, comparison: bool = False
+) -> tuple[int, dict[str, object]]:
     job_id = "en02" if native else "fa01"
     title = "Python Knowledge Reviewer" if native else "مهندس پایتون"
     url = f"https://jobinja.ir/companies/example-company/jobs/{job_id}"
@@ -168,6 +194,11 @@ def _seed_source(database_path: Path, *, native: bool = False) -> tuple[int, dic
         "title": title,
         "description": _EN_DESCRIPTION if native else _FA_DESCRIPTION,
     }
+    if comparison:
+        assert native
+        fields.update(
+            description=_COMPARISON_DESCRIPTION, location="Berlin", employment_type="Full-time"
+        )
     detail = store.record_job_detail(
         job_posting_id=posting.job_posting_id,
         fetched_at=now,
@@ -194,10 +225,11 @@ def _seed_full_chain(
     pending: bool = False,
     sparse: bool = False,
     native: bool = False,
+    comparison: bool = False,
 ) -> None:
     """Seed through storage APIs; only the named negative controls bypass conformance."""
     job_id = "en02" if native else "fa01"
-    detail_id, source_fields = _seed_source(database_path, native=native)
+    detail_id, source_fields = _seed_source(database_path, native=native, comparison=comparison)
     now = datetime(2026, 8, 16, 18, 5, tzinfo=UTC)
 
     translation_store = TranslationStore(database_path)
@@ -847,3 +879,160 @@ def test_local_shortlist_uses_existing_triage_and_survives_revision(tmp_path: Pa
     )
     gc.collect()
     assert files(decoy.parent) == decoy_baseline
+
+
+def _seed_shortlist_comparison(database: Path) -> None:
+    _seed_full_chain(database)
+    _seed_full_chain(database, native=True, comparison=True)
+    JobHunterStore(database).upsert_job(
+        job=DiscoveredJobLink(
+            source_job_id="new03",
+            company_slug="example-company",
+            canonical_url="https://jobinja.ir/companies/example-company/jobs/new03",
+            observed_text="Discovery only",
+        ),
+        observed_at=datetime(2026, 8, 16, 18, 10, tzinfo=UTC),
+    )
+    JobWorkflowStore(database).set_state(
+        ("fa01", "en02", "new03"),
+        triage_state="review_later",
+        note="private comparison note",
+    )
+
+
+def test_shortlist_comparison_is_transient_and_preserves_evidence(tmp_path: Path) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "a" / "state.sqlite3"
+    decoy = tmp_path / "b" / "state.sqlite3"
+    _seed_shortlist_comparison(db)
+    _seed_full_chain(decoy)
+    settings = _settings(db)
+
+    def project(path):
+        dest = path.parent / "explicit-export"
+        export_public_corpus(
+            path,
+            output_dir=dest,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        )
+        return dest
+
+    def files(parent):
+        return {p.relative_to(parent): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+
+    def rows():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            assert conn.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+            return {
+                name: conn.execute(f'SELECT * FROM "{name}" ORDER BY id').fetchall()
+                for name in (
+                    "job_postings",
+                    "job_detail_versions",
+                    "job_translation_artifacts",
+                    "job_analysis_artifacts",
+                    "job_capability_intelligence_artifacts",
+                )
+            } | {
+                "workflow": conn.execute(
+                    "SELECT * FROM job_user_workflow ORDER BY job_posting_id"
+                ).fetchall()
+            }
+
+    output = project(db)
+    project(decoy)
+    gc.collect()
+    public = files(output)
+    decoy_before = files(decoy.parent)
+    app = build_runtime_app(settings)
+    params = [("from_shortlist", "1"), ("job", "en02"), ("job", "fa01")]
+    with TestClient(app) as client:
+        shortlist = client.get("/jobs?triage=review_later")
+        assert 'id="shortlist-compare" method="get" action="/compare"' in shortlist.text
+        assert 'form="shortlist-compare" name="job" value="fa01"' in shortlist.text
+        assert 'form="jobs-bulk" name="source_job_ids"' in shortlist.text
+        assert "Clear selection" in shortlist.text
+        before = rows()
+        result = client.get("/compare", params=params)
+        assert result.status_code == 200
+        assert result.text.count('class="panel comparison-job"') == 2
+        assert result.text.index(">Python Knowledge Reviewer</h2>") < result.text.index(
+            ">Python Engineer</h2>"
+        )
+        for phrase in (
+            "Original source · stored facts",
+            "Accepted English analysis · separate interpretation",
+            "Required criteria",
+            "Preferred criteria",
+            "Build Python services",
+            "SQL knowledge is preferred.",
+            "Berlin",
+            "Full-time",
+            "Not recorded",
+            _FA_DESCRIPTION,
+            "Back to shortlist · clear selection",
+        ):
+            assert phrase in result.text
+        three = client.get("/compare", params=params + [("job", "new03")])
+        assert three.status_code == 200
+        assert three.text.count('class="panel comparison-job"') == 3
+        assert "No current parsed source is available" in three.text
+        for jobs, code in [
+            ((), 422),
+            (("fa01",), 422),
+            (("fa01", "fa01"), 422),
+            (("fa01", "en02", "new03", "extra"), 422),
+            (("fa01", "absent"), 404),
+        ]:
+            invalid = client.get(
+                "/compare", params=[("from_shortlist", "1")] + [("job", j) for j in jobs]
+            )
+            assert invalid.status_code == code
+            assert 'role="alert"' in invalid.text
+            assert "Choose again / clear selection" in invalid.text
+            assert 'class="panel comparison-job"' not in invalid.text
+        assert rows() == before
+        # Reopening an old URL must not silently compare an unmarked local job.
+        workflow = JobWorkflowStore(db)
+        workflow.set_state(("new03",), triage_state="unreviewed")
+        unmarked = rows()
+        rejected = client.get("/compare", params=params + [("job", "new03")])
+        assert rejected.status_code == 422
+        assert "no longer in the local shortlist" in rejected.text
+        assert rows() == unmarked
+        workflow.set_state(("new03",), triage_state="review_later")
+        before = rows()  # intentional fixture writes above are not comparison actions
+        assert app.state.operations.recent() == ()
+        assert files(output) == public
+        _revise_source(db)
+        revised_rows = rows()
+        assert revised_rows["workflow"] == before["workflow"]
+        revised = client.get("/compare", params=params)
+        assert revised.status_code == 200
+        assert "نسخه جدید آگهی" in revised.text
+        assert "Claims from older versions are not admitted as current" in revised.text
+        assert revised.text.count('class="comparison-fact"') == 3
+        assert "No configured-current English projection is available" in revised.text
+        assert rows() == revised_rows
+        # The comparison must not automatically refresh the explicit export.
+        assert files(output) == public
+        assert app.state.operations.recent() == ()
+    gc.collect()
+    assert files(decoy.parent) == decoy_before
+    assert all(b"private comparison note" not in v for v in public.values())
+
+
+def test_offline_shortlist_comparison_does_not_discover_model(tmp_path: Path):
+    db = tmp_path / "state.sqlite3"
+    _seed_shortlist_comparison(db)
+    settings = _settings(db).model_copy(update={"translation_lm_studio_model": None})
+    assert settings.effective_translation_lm_studio_model() is None
+    with TestClient(build_runtime_app(settings)) as client:
+        response = client.get("/compare?from_shortlist=1&job=fa01&job=en02")
+    assert response.status_code == 200
+    assert response.text.count('class="comparison-fact"') == 3
+    assert "No configured-current English projection is available" in response.text
+    assert "Build Python services" in response.text
+    assert _FA_DESCRIPTION in response.text

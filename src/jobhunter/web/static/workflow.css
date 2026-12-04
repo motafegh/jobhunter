@@ -163,3 +163,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .comparison-selectors { grid-template-columns: 1fr; }
   .comparison-filter .button, .comparison-evidence summary, .comparison-grouping > summary { min-height: 44px; }
 }
+
+.comparison-conditions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+.comparison-conditions dt { color: var(--muted); }
+.comparison-conditions dd { margin: 0; overflow-wrap: anywhere; }

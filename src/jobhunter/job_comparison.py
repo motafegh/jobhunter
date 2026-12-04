@@ -18,7 +18,7 @@ from jobhunter.p2_3a0_profile_experiment import (
     compose_p23a0_strategy_a,
     compose_p23a0_strategy_b_from_current_capability,
 )
-from jobhunter.storage import JobHunterStore
+from jobhunter.storage import JobDetailView, JobHunterStore
 from jobhunter.translation_service import build_translation_service
 
 
@@ -52,6 +52,10 @@ class ComparisonJob:
     groups: tuple[ComparisonGroup, ...]
     grouping_notice: str
     capability_artifact_id: int | None
+    source_detail: JobDetailView | None
+    source_versions: int
+    lifecycle_state: str
+    configured_projection: bool
 
     @property
     def requirements(self) -> tuple[CanonicalClaimReviewItem, ...]:
@@ -75,7 +79,7 @@ class JobComparison:
 
 
 def build_job_comparison(
-    settings: Settings, job_ids: tuple[str, ...], query: str = "",
+    settings: Settings, job_ids: tuple[str, ...], query: str = "", *, offline: bool = False,
 ) -> JobComparison:
     """Read accepted facts once; optional grouping never changes the claim denominator.
 
@@ -90,14 +94,29 @@ def build_job_comparison(
     if len(query) > 120:
         raise ValueError("Use at most 120 characters for the wording filter")
     query = " ".join(query.split())
-    current_claims = (
-        build_canonical_registry_review_reader(settings).list_current_claims(
-            mapping_state="all", limit=5000,
-        )
-        if settings.effective_analysis_lm_studio_model() else ()
-    )
-    if len(current_claims) == 5000:
-        raise ValueError("The accepted claim set exceeds this bounded comparison view")
+    # Do not discover a model via a provider endpoint on the offline read path.
+    # Native English remains usable without an effective translation identity.
+    if offline and settings.translation_enabled and (
+        (settings.translation_provider == "lm-studio"
+         and not settings.effective_translation_lm_studio_model())
+        or (settings.translation_provider == "google-cloud"
+            and not settings.google_translation_api_key)
+    ):
+        settings = settings.model_copy(update={"translation_enabled": False})
+    current_claims = ()
+    if settings.effective_analysis_lm_studio_model():
+        reader = build_canonical_registry_review_reader(settings)
+        if offline:
+            # Bound the accepted-claim display to these explicit selections.
+            claim_sets = [
+                reader.list_current_claims(source_job_id=job_id, mapping_state="all", limit=5000)
+                for job_id in selected
+            ]
+        else:
+            claim_sets = [reader.list_current_claims(mapping_state="all", limit=5000)]
+        if any(len(claims) == 5000 for claims in claim_sets):
+            raise ValueError("The accepted claim set exceeds this bounded comparison view")
+        current_claims = tuple(claim for claims in claim_sets for claim in claims)
     claims_by_job: dict[str, list[CanonicalClaimReviewItem]] = {}
     for claim in current_claims:
         claims_by_job.setdefault(claim.source_job_id, []).append(claim)
@@ -106,6 +125,7 @@ def build_job_comparison(
     source.initialize()
     translation_service = build_translation_service(settings)
     options: dict[str, ComparisonOption] = {}
+    source_context = {}
     for job_id in dict.fromkeys((*claims_by_job, *selected)):
         posting = source.get_job(job_id)
         if posting is None:
@@ -115,6 +135,11 @@ def build_job_comparison(
         fields = dict(detail.fields) if detail else {}
         if translation is not None:
             fields.update(translation.fields)
+        if job_id in selected:
+            source_context[job_id] = (
+                detail, source.count_job_detail_versions(job_id), posting.lifecycle_state,
+                translation is not None,
+            )
         options[job_id] = ComparisonOption(
             source_job_id=job_id,
             title=fields.get("title") or posting.title_observed or job_id,
@@ -125,7 +150,7 @@ def build_job_comparison(
     jobs = tuple(
         _comparison_job(
             settings, options[job_id], tuple(claims_by_job.get(job_id, ())),
-            query, capability_store,
+            query, capability_store, *source_context[job_id],
         )
         for job_id in selected
     )
@@ -152,6 +177,10 @@ def _comparison_job(
     claims: tuple[CanonicalClaimReviewItem, ...],
     query: str,
     capability_store: CapabilityIntelligenceStore,
+    source_detail: JobDetailView | None,
+    source_versions: int,
+    lifecycle_state: str,
+    configured_projection: bool,
 ) -> ComparisonJob:
     needle = query.casefold()
     matching = tuple(
@@ -196,4 +225,6 @@ def _comparison_job(
         option=option, claims=claims, matching_claims=matching, groups=groups,
         grouping_notice=notice,
         capability_artifact_id=grouping.capability_artifact_id if grouping else None,
+        source_detail=source_detail, source_versions=source_versions,
+        lifecycle_state=lifecycle_state, configured_projection=configured_projection,
     )

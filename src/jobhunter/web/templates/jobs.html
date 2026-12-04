@@ -52,6 +52,14 @@
   <div class="panel-header"><div><p class="eyebrow">Local catalog</p><h2>{{ jobs|length }} matching jobs{% if triage == "review_later" %} in shortlist{% endif %}</h2></div></div>
   <p class="muted">English filters and badges show stored artifacts for the latest source, not configured readiness. Accepted analysis is counted independently of its projection match. Check a job detail or the <a href="/report">Phase-1 report</a> before selecting processing actions.</p>
   {% if jobs %}
+  {% if triage == 'review_later' %}
+  <form id="shortlist-compare" method="get" action="/compare" class="bulk-toolbar">
+    <input type="hidden" name="from_shortlist" value="1">
+    <span class="field-help">Select two or three saved jobs in the Compare column. Selection is temporary and uses the visible catalog order, not a ranking.</span>
+    <button class="button primary" type="submit">Compare selected jobs</button>
+    <button class="button ghost" type="reset">Clear selection</button>
+  </form>
+  {% endif %}
   <form id="jobs-bulk" method="post" action="/actions/jobs-bulk" data-operation-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="bulk-toolbar">
@@ -73,12 +81,13 @@
   </form>
     <div class="table-wrap job-table-wrap">
       <table class="job-table">
-        <thead><tr><th></th><th>Role / company</th><th>Location</th><th>Workflow / shortlist</th><th>Source</th><th>Stored English v2</th><th>Stored accepted English</th><th>Search matches</th><th>Last found</th></tr></thead>
+        <thead><tr><th>Bulk</th>{% if triage == "review_later" %}<th>Compare</th>{% endif %}<th>Role / company</th><th>Location</th><th>Workflow / shortlist</th><th>Source</th><th>Stored English v2</th><th>Stored accepted English</th><th>Search matches</th><th>Last found</th></tr></thead>
         <tbody>
         {% for job in jobs %}
           <tr>
             <td><input type="checkbox" form="jobs-bulk" name="source_job_ids" value="{{ job.source_job_id }}" aria-label="Select {{ job.title }}"></td>
-            <td><a class="job-title" href="/jobs/{{ job.source_job_id }}">{{ job.title }}</a><div class="job-meta">Company: {{ job.company }}</div><div class="technical-ref">Jobinja reference: {{ job.source_job_id }}</div></td>
+            {% if triage == 'review_later' %}<td><input type="checkbox" form="shortlist-compare" name="job" value="{{ job.source_job_id }}" aria-label="Compare {{ job.title }}"></td>{% endif %}
+            <td><a class="job-title" href="/jobs/{{ job.source_job_id }}" dir="auto">{{ job.title }}</a><div class="job-meta" dir="auto">Company: {{ job.company }}</div><div class="technical-ref">Jobinja reference: {{ job.source_job_id }}</div></td>
             <td><div>{{ job.location }}</div><div class="job-meta">{{ job.employment_type }}</div></td>
             <td><span class="badge {% if job.triage_state == 'interested' %}good{% elif job.triage_state == 'not_relevant' %}bad{% elif job.triage_state == 'review_later' %}warn{% endif %}">{{ job.triage_state.replace('_', ' ') }}</span>
               <form class="shortlist-row" method="post" action="/jobs/{{ job.source_job_id|urlencode }}/shortlist">
