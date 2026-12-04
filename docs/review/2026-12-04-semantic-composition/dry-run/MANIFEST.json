@@ -1,0 +1,21 @@
+{
+  "contract": "composition-review-package-v1",
+  "authority": "exposed_mechanics_only",
+  "verified_commit": "16f2b82d57c05aec1e231bc3c34650752e0c43ec",
+  "published_base": "f2e9d9c87ffca4f896eb2317b1aed45975813ba7",
+  "ci_run": 47232282137,
+  "source_git_blobs": {
+    "tests/fixtures/p16_composition/expectations.json": "34ff072c848677b7152b9101fe07b91d5e5217a8",
+    "docs/working-memory/2026-12-04_p16_readiness/SAFE_OFFLINE_SEMANTIC_COMPOSITION_INTEGRATION.json": "b6998f80fdd93b1882db27ff00cae868f7305199"
+  },
+  "files": {
+    "README.md": "734110cd19a50064a50e36f66dfb1eecd3f67819d7804fa717e396a3c9e7f23c",
+    "PROTOCOL.md": "3d7f1893ce618ca98cd2549e4a725cd51b6a5a12dfac46b06107099e6f35ac52",
+    "REVIEW_REPORT.md": "bb253cc1ab6de2d647da7f8e2bbb6529bcb662d8d56c4f8d1642056d8eb5fb0f",
+    "expectations.json": "a22e46115fc18f4d7c26b5b726863fbe1e5902dbc9373830e136356104dc4f7b",
+    "CI_RECEIPT.json": "24c7531ae60667e3778a93049d5e6f01f508ead484bd0fea628a26c80f697bb3",
+    "OBSERVED_REPLAY.json": "110dd18eae6b9b7286350b8d3f2a313e2e971bfc63fd4473dc5404b97441a669",
+    "TRACE.md": "bae82fec74fbbf4e92dcb0acd9211d4993e7f01fbe1880738102d766d1468082",
+    "verify.mjs": "6896ec36a9252c6ed57526bbc24c785fae7b7fb95a750ea25f1efab977d3b92d"
+  }
+}

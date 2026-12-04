@@ -1,5 +1,7 @@
 # P1.6 Semantic Architecture Evolution and Reliability — execution checklist
 
+**2026-12-04 semantic-composition review readiness:** [Protocol and exposed dry-run package](working-memory/2026-12-04_P16_SEMANTIC_COMPOSITION_REVIEW_READINESS.md) — fixed source-first reviewer form, independent case seal/gate proposed; nine retained CI cases traced and archive/manifest/core verified. No new semantic cases, actual independent review or adoption; no candidate or CI changes, WSL offline, live E3 HOLD; 28/45.
+
 **2026-12-04 semantic-evidence composition integration:** [Development closure](working-memory/2026-12-04_P16_OFFLINE_SEMANTIC_COMPOSITION_INTEGRATION.md) — actual fabricated A2 original/projection packet, reconciliation and verified view; 26 focused/169 broader selected synthetic tests, exact CI 47232282137 green, three identical replay hashes. WSL offline; original CI workflow restored. No deployed changes or frozen evaluator execution, live E3 HOLD; 28/45.
 
 **Adopted:** 2026-11-24, following owner agreement to the strategic review and staged investigation.

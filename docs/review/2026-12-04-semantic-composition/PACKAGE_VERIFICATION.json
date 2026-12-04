@@ -1,0 +1,69 @@
+{
+  "contract": "composition-review-readiness-package-v1",
+  "status": "mechanics_verified_independent_review_open",
+  "base": "f2e9d9c87ffca4f896eb2317b1aed45975813ba7",
+  "tested_commit": "16f2b82d57c05aec1e231bc3c34650752e0c43ec",
+  "exact_ci": 47232282137,
+  "execution": "connector-side pure JavaScript verifier on exact fixture and CI log bytes; portable Node entrypoint generated from same functions, not run in local checkout",
+  "prior_actual_ci": "26 focused, 169 broader; no new A2 execution",
+  "package_summary": {
+    "status": "PASS_EXPOSED_MECHANICS_ONLY",
+    "cases": 9,
+    "source_families": 4,
+    "claim_occurrences": 44,
+    "relation_occurrences": 12,
+    "candidate_only_claims": 32,
+    "held_or_quarantined_claims": 12,
+    "candidate_only_relations": 4,
+    "held_relations": 8,
+    "old_review_rejections": 1,
+    "all_sealed_dispositions_match": true,
+    "actual_a2_rerun": false,
+    "independent_review_performed": false,
+    "adoption_authorized": false
+  },
+  "corruption_controls": [
+    {
+      "control": "changed_source",
+      "rejected": true,
+      "reason": "file hash mismatch: expectations.json"
+    },
+    {
+      "control": "changed_output",
+      "rejected": true,
+      "reason": "file hash mismatch: OBSERVED_REPLAY.json"
+    },
+    {
+      "control": "missing_trace",
+      "rejected": true,
+      "reason": "file inventory mismatch"
+    },
+    {
+      "control": "changed_trace_rehashed",
+      "rejected": true,
+      "reason": "trace differs"
+    }
+  ],
+  "archive": {
+    "entries": 9,
+    "crc_and_sha256_verified": true,
+    "bytes": 70364,
+    "sha256": "82f05354c0e23dcaa91da3de99ead975918ab3432bf036a1600fac49ec4f97e5"
+  },
+  "archive_git_blob": "330ee12463ce667821a5bdf7e0c7c179f5da0471",
+  "manifest_sha256": "d763e8f8bb9ec4b3dbc03ec3689c45f309f4ab520cc485ec6b1f66153865f7a3",
+  "source_git_blobs": {
+    "tests/fixtures/p16_composition/expectations.json": "34ff072c848677b7152b9101fe07b91d5e5217a8",
+    "docs/working-memory/2026-12-04_p16_readiness/SAFE_OFFLINE_SEMANTIC_COMPOSITION_INTEGRATION.json": "b6998f80fdd93b1882db27ff00cae868f7305199"
+  },
+  "limits": [
+    "No actual independent review, independent case or adoption; exposed-only trace.",
+    "Recorded source-to-output hashes not recomputed from full A2 objects; actual prior CI checked source coordinates.",
+    "WSL offline, isolated clone DNS blocked; no local repository sync or new integration test.",
+    "Portable Node CLI filesystem wrapper not yet executed; same verifier core executed, archive CRC and SHA checked."
+  ],
+  "zero_new_a2_executions": true,
+  "live_E3_hold": true,
+  "master_completed": 28,
+  "master_total": 45
+}
