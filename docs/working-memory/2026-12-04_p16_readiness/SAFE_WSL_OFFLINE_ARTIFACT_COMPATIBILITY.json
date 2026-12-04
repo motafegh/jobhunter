@@ -1,0 +1,734 @@
+{
+  "base": "acb855b0c812a5594cffb0c21c716b017f1d3a06",
+  "cases": [
+    {
+      "case": "canonical",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 0,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": true,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Current",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready",
+          "Work described · 0"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 37321,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "current v2 producer identity"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "accepted storage flag",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v30",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio-translation-v2"
+    },
+    {
+      "case": "bare-provider",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 2,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": false,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Stale dependency",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English missing",
+          "English analysis missing",
+          "Original analysis ready"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 33943,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "bare fixture-only identity"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "P1.6 semantic review failed: No configured current English projection exists",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v30",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio"
+    },
+    {
+      "case": "historical-v1",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 2,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": false,
+      "corpus": {
+        "counts": {
+          "capabilities": 0,
+          "english_projections": 0,
+          "jobs": 1,
+          "p16_english": 0,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "5c448f3efa7fa46d034941ab994eb12f7c2e0f6c66d325cfec1a342295d3d63f"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Stale dependency",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English v1 needs repair",
+          "English analysis missing",
+          "Original analysis ready"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "0"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 34853,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "historical identity-only control; v2 projection payload, not v1 replay"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "P1.6 semantic review failed: No configured current English projection exists",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v30",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v1",
+      "stored_provider": "lm-studio-translation-v1"
+    },
+    {
+      "case": "sparse-negative",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 0,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": true,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Current",
+        "dashboard": 200,
+        "detail": 500,
+        "detail_badges": [],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": true,
+        "port": 35039,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": false,
+        "provider_identity": "current v2 producer identity"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": "absent",
+      "review_disposition": "accepted storage flag",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v30",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio-translation-v2"
+    },
+    {
+      "case": "accepted-v20",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 0,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": true,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Current",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready",
+          "Work described · 0"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 36693,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "current v2 producer identity"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "accepted storage flag",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v20",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio-translation-v2"
+    },
+    {
+      "case": "accepted-v21",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 0,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": true,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Current",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready",
+          "Work described · 0"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 35397,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "current v2 producer identity"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "accepted storage flag",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v21",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio-translation-v2"
+    },
+    {
+      "case": "accepted-v23",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 0,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": true,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Current",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready",
+          "Work described · 0"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 36619,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "current v2 producer identity"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "accepted storage flag",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v23",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio-translation-v2"
+    },
+    {
+      "case": "accepted-v28",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 0,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": true,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Current",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready",
+          "Work described · 0"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 33955,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "current v2 producer identity"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "accepted storage flag",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v28",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio-translation-v2"
+    },
+    {
+      "case": "model-switch",
+      "cli_exit_codes": {
+        "list": 0,
+        "review": 2,
+        "source": 0,
+        "translation": 0,
+        "translation_status": 0
+      },
+      "configured_projection": false,
+      "corpus": {
+        "counts": {
+          "capabilities": 1,
+          "english_projections": 1,
+          "jobs": 1,
+          "p16_english": 1,
+          "p16_original": 1,
+          "sources": 1
+        },
+        "exit_codes": {
+          "export": 0,
+          "status": 0,
+          "verify": 0
+        },
+        "manifest_sha256": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3"
+      },
+      "effective_identity": [
+        "lm-studio-translation-v2",
+        "other-translation-model",
+        "english-projection-v2"
+      ],
+      "http": {
+        "capability": 200,
+        "capability_badge": "Stale dependency",
+        "dashboard": 200,
+        "detail": 200,
+        "detail_badges": [
+          "English missing",
+          "English analysis missing",
+          "Original analysis ready"
+        ],
+        "jobs": 200,
+        "metrics": {
+          "Current parsed": "1",
+          "Detail available": "1",
+          "Discovered jobs": "1",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "missing_responsibilities_exception": false,
+        "port": 35989,
+        "shutdown_exit": 0
+      },
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "producer_conformance": {
+        "analysis": true,
+        "provider_identity": "current v2 producer identity; configured model changed"
+      },
+      "projection_sha256": "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+      "responsibilities": [],
+      "review_disposition": "P1.6 semantic review failed: No configured current English projection exists",
+      "source_version": 1,
+      "storage_analysis_prompt": "job-analysis-english-v30",
+      "storage_review": "accepted",
+      "stored_projection_schema": "english-projection-v2",
+      "stored_provider": "lm-studio-translation-v2"
+    }
+  ],
+  "limits": [
+    "fabricated qualification-only data; authored claims, not inference or independent semantic review",
+    "v1 identity control uses v2 projection content and fingerprint; not historical replay",
+    "Capability is opaque storage sentinel, not producer-qualified",
+    "aggregate counts are not configured eligibility",
+    "no OS-level egress proof, no full suite or CI"
+  ],
+  "observed": {
+    "eight_case_seconds": 64.84,
+    "final_selected_regression_seconds": 3.59,
+    "final_selected_regressions_passed": 45,
+    "focused_initial_tests_passed": 19,
+    "install_seconds": 50.1,
+    "missing_array_final_guard_rejects": 6,
+    "missing_array_typed_validation_rejects": 6,
+    "model_switch_seconds": 11.88,
+    "pure_producer_shape_versions": [
+      9,
+      20,
+      21,
+      23,
+      28,
+      30
+    ],
+    "regression_network_events": 0
+  },
+  "packages": {
+    "Jinja2": "3.1.6",
+    "MarkupSafe": "3.0.4",
+    "Pygments": "2.21.0",
+    "aiohappyeyeballs": "2.7.1",
+    "aiohttp": "3.14.5",
+    "aiosignal": "1.4.0",
+    "annotated-doc": "0.0.7",
+    "annotated-types": "0.8.0",
+    "anyio": "4.14.2",
+    "attrs": "26.1.0",
+    "certifi": "2026.11.20",
+    "charset-normalizer": "3.5.3",
+    "click": "8.5.1",
+    "distro": "1.9.0",
+    "docstring_parser": "0.18.0",
+    "fastapi": "0.165.1",
+    "frozenlist": "1.8.0",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httpcore2": "2.18.0",
+    "httpx": "0.29.0",
+    "httpx2": "2.18.0",
+    "idna": "3.21",
+    "iniconfig": "2.3.1",
+    "instructor": "1.18.0",
+    "jiter": "0.18.0",
+    "jobhunter-local": "0.1.0",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "markdown-it-py": "4.3.0",
+    "mdurl": "0.1.2",
+    "multidict": "7.2.1",
+    "openai": "2.54.0",
+    "opentelemetry-api": "1.45.3",
+    "packaging": "26.4",
+    "pip": "24.0",
+    "pluggy": "1.7.0",
+    "propcache": "0.5.4",
+    "pydantic": "2.14.4",
+    "pydantic_core": "2.50.5",
+    "pytest": "8.4.2",
+    "python-multipart": "0.0.34",
+    "referencing": "0.37.0",
+    "regex": "2026.12.2",
+    "requests": "2.34.2",
+    "rich": "15.0.0",
+    "rpds-py": "2026.9.1",
+    "ruff": "0.17.6",
+    "shellingham": "1.5.4",
+    "sniffio": "1.3.1",
+    "starlette": "1.10.0",
+    "tenacity": "9.2.1",
+    "tqdm": "4.70.1",
+    "truststore": "0.10.5",
+    "typer": "0.29.3",
+    "typing-inspection": "0.4.5",
+    "typing_extensions": "4.16.0",
+    "urllib3": "2.8.0",
+    "uvicorn": "0.55.0",
+    "yarl": "1.25.1"
+  },
+  "scratch_sha256": {
+    "guard/sitecustomize.py": "e27815e58a9dea1f9892e4625160693ecaade5133afbddc5f9e6a7aaa4368beb",
+    "qualification.log": "ffd9a87dea22a82f7e6e0d51f220f7b7173bd0cd97654ce4389cb3b137703072",
+    "qualify.py": "7bc133f9981f916d79a0455470be34ad2fd4847d57667bbf10963b55d38c6529",
+    "regressions.log": "c38bad83799dd24055f1839fbedd629a55b0a5008098a7806e2d9d33c4e51517",
+    "switch.log": "cbe0999c8f2d9bbb2168fe0c21b1d50e150b8ec11af99cbc95522f0ca372d7d5",
+    "switch.py": "eb94cf610ca04c96e053200c7938ed6ac3b8fb1fc585273811075f83a233ec9c"
+  },
+  "test_git_blob": "cc197461d9decd351589374f5d899c391ad26b82",
+  "test_sha256": "497a2810bd770c52da5f38d6cf304c65092a80689e6c14320481f604aae252b6"
+}
