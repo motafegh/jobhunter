@@ -431,6 +431,7 @@ def create_app(
                 page="dashboard",
                 notice=notice,
                 stats=repository.dashboard_stats(),
+                daily_review=repository.daily_review(),
                 intelligence=overview_intelligence(settings),
                 priority_preview=priority_preview,
                 recent_runs=repository.recent_runs(limit=6),
@@ -449,10 +450,12 @@ def create_app(
         triage: str = "all",
         analysis: str = "all",
         preparation: Literal["all", "open", "changed", "open_changed"] = "all",
+        evidence: Literal["all", "missing"] = "all",
     ):
         repository: WebRepository = request.app.state.web_repository
         if triage != "review_later":
             preparation = "all"
+            evidence = "all"
         rows = repository.list_jobs(
             query=q,
             detail=detail,
@@ -461,6 +464,7 @@ def create_app(
             triage=triage,
             analysis=analysis,
             preparation=preparation,
+            evidence=evidence,
         )
         return _TEMPLATES.TemplateResponse(
             request=request,
@@ -476,6 +480,7 @@ def create_app(
                 triage=triage,
                 analysis=analysis,
                 preparation=preparation,
+                evidence=evidence,
                 translation_enabled=settings.translation_enabled,
             ),
         )

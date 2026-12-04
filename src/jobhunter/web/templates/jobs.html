@@ -51,6 +51,10 @@
       <option value="changed" {% if preparation == 'changed' %}selected{% endif %}>Has changed task context</option>
       <option value="open_changed" {% if preparation == 'open_changed' %}selected{% endif %}>Open + changed (same posting)</option>
     </select></label>
+    <label class="preparation-filter"><span>Latest-source evidence</span><select name="evidence">
+      <option value="all" {% if evidence == 'all' %}selected{% endif %}>All stored evidence states</option>
+      <option value="missing" {% if evidence == 'missing' %}selected{% endif %}>Missing latest-source evidence</option>
+    </select></label>
     {% endif %}
     <button class="button primary" type="submit">Filter</button><a class="button ghost" href="{{ '/jobs?triage=review_later' if triage == 'review_later' else '/jobs' }}">Reset filters</a>
   </form>
@@ -60,6 +64,7 @@
   <div class="panel-header"><div><p class="eyebrow">Local catalog</p><h2>{{ jobs|length }} matching jobs{% if triage == "review_later" %} in shortlist{% endif %}</h2></div></div>
   <p class="muted">English filters and badges show stored artifacts for the latest source, not configured readiness. Accepted analysis is counted independently of its projection match. Check a job detail or the <a href="/report">Phase-1 report</a> before selecting processing actions.</p>
   {% if triage == 'review_later' %}
+  <p class="field-help"><a href="/">Daily opportunity review</a> · {% if evidence == 'missing' %}Showing saved postings with missing parsed source, stored English v2 or stored accepted English analysis for the latest source. Older artifacts are not counted. This is not a configured-dependency check; inspect job detail or the <a href="/report">configured report</a>.{% else %}Use the latest-source evidence filter to find stored inventory gaps.{% endif %}</p>
   <p class="muted">Private preparation shows your local reminders only, not employer facts, eligibility, or readiness. Changed task context includes reminders made before a source version was recorded and reminders referring to an earlier stored version, whether open or done. It is separate from semantic artifact availability. Up to 500 matching saved postings are displayed, in catalog order. Preparation filters apply only to Shortlist.</p>
   {% endif %}
   {% if jobs %}
@@ -136,7 +141,7 @@
       </table>
     </div>
   {% else %}
-    {% if triage == 'review_later' %}<div class="empty-state">No saved jobs match these filters. {% if preparation != "all" %}No matching preparation tasks in this filtered shortlist. {% endif %}<a href="/jobs?triage=review_later">Clear shortlist filters</a> or <a href="/jobs">browse local jobs</a> to save one for later.</div>
+    {% if triage == 'review_later' %}<div class="empty-state">No saved jobs match these filters. {% if preparation != "all" %}No matching preparation tasks in this filtered shortlist. {% endif %}{% if evidence == "missing" %}No matching stored evidence gaps in this filtered shortlist; configured admission is not assessed. {% endif %}<a href="/jobs?triage=review_later">Clear shortlist filters</a> or <a href="/jobs">browse local jobs</a> to save one for later.</div>
     {% else %}<div class="empty-state">No jobs match the current filters.</div>{% endif %}
   {% endif %}
 </section>

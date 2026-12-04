@@ -180,3 +180,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .preparation-cell > * { margin-block: 4px; }
 .preparation-cell .badge { white-space: normal; }
 .preparation-filter { min-width: 0; }
+
+.daily-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-block: 16px; }
+.daily-review-item { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0; }
+.daily-review-item h3 { margin: 0; }
+.daily-review-item p { margin: 0; }
+.daily-review-count { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.daily-review-item .button { margin-top: auto; min-height: 44px; }

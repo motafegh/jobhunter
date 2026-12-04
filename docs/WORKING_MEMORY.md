@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-12-04 daily opportunity review:** [Demonstration and receipt](working-memory/2026-12-04_DAILY_OPPORTUNITY_REVIEW.md) — existing dashboard has four read-only paths into Shortlist; bounded overlapping posting counts, stored evidence gaps distinct from configured admission. Actual 21 GETs, 62 selected tests, workflow/task/priority/public bytes and isolated runtime preserved; empty and revised states demonstrated. No live upgrade, independent review open, live E3 HOLD, 28/45.
+
 **2026-12-04 shortlist preparation overview:** [Demonstration and receipt](working-memory/2026-12-04_SHORTLIST_PREPARATION_OVERVIEW.md) — private open/done/changed-context counts, combined preparation filters/reset, checklist links, bounded batch read, existing comparison preserved. Actual 17 loopback GETs, 61 selected tests, workflow/task/priority/public bytes and isolated runtime preserved; changed source context distinct from stale semantic evidence. No live upgrade, independent review open, live E3 HOLD, 28/45.
 
 **2026-12-04 local review checklist:** [Demonstration and receipt](working-memory/2026-12-04_LOCAL_REVIEW_CHECKLIST.md) — additive private posting-keyed tasks in existing workflow store, add/edit/done/reopen/confirmed remove, source revision context warning, stale task revision guard. Actual 22 loopback interactions, 59 selected tests, workflow/priority/public bytes and isolated runtime preserved; no contact or model. No live upgrade, independent review open, live E3 HOLD, 28/45.

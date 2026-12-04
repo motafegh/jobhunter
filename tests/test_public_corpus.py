@@ -1384,3 +1384,175 @@ def test_private_preparation_overview_filters_and_preservation(tmp_path: Path, m
     gc.collect()
     assert files(decoy.parent) == decoy_before
     assert all(b"Private English question" not in data for data in public.values())
+
+
+def test_daily_review_links_counts_and_private_preservation(tmp_path: Path, monkeypatch):
+    import re
+    import sqlite3
+    from contextlib import closing
+    from html import unescape
+
+    db = tmp_path / "a" / "state.sqlite3"
+    decoy = tmp_path / "b" / "state.sqlite3"
+    _seed_preparation_overview(db)
+    _seed_full_chain(decoy)
+    JobWorkflowStore(decoy).add_review_task("fa01", "Separate runtime reminder")
+    settings = _settings(db)
+    workflow = JobWorkflowStore(db)
+
+    def project(path):
+        dest = path.parent / "explicit-export"
+        export_public_corpus(
+            path,
+            output_dir=dest,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        )
+        return dest
+
+    def files(parent):
+        return {p.relative_to(parent): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+
+    def rows():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            assert conn.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+            assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+            return {
+                name: conn.execute(f'SELECT * FROM "{name}" ORDER BY id').fetchall()
+                for name in (
+                    "job_postings",
+                    "job_detail_versions",
+                    "job_translation_artifacts",
+                    "job_analysis_artifacts",
+                    "job_capability_intelligence_artifacts",
+                    "job_user_review_tasks",
+                    "job_discoveries",
+                )
+            } | {
+                "workflow": conn.execute(
+                    "SELECT * FROM job_user_workflow ORDER BY job_posting_id"
+                ).fetchall()
+            }
+
+    output = project(db)
+    project(decoy)
+    gc.collect()
+    public = files(output)
+    decoy_before = files(decoy.parent)
+    priority = workflow.prioritized_missing_job_ids(limit=5)
+    app = build_runtime_app(settings)
+    original = JobWorkflowStore.review_task_summaries
+    batches = []
+
+    def counted(self, ids):
+        batches.append(ids)
+        return original(self, ids)
+
+    monkeypatch.setattr(JobWorkflowStore, "review_task_summaries", counted)
+
+    def landing(client):
+        response = client.get("/")
+        assert response.status_code == 200
+        panel = response.text.split('<section class="panel daily-review"', 1)[1].split(
+            "</section>", 1
+        )[0]
+        cards = re.findall(r'<article class="daily-review-item">(.*?)</article>', panel, re.S)
+        assert len(cards) == 4
+        counts = [int(re.search(r'class="daily-review-count">(\d+)', c).group(1)) for c in cards]
+        links = [unescape(re.search(r'href="([^"]+)"', c).group(1)) for c in cards]
+        assert "Private English question" not in panel and "بررسی نیازمندی خصوصی" not in panel
+        assert (
+            "Categories can overlap" in panel
+            and "Configured dependencies are not assessed" in panel
+        )
+        return counts, links, panel
+
+    def visible(client, path):
+        response = client.get(path)
+        assert response.status_code == 200
+        return re.findall(r'form="shortlist-compare" name="job" value="([^"]+)"', response.text)
+
+    with TestClient(app) as client:
+        before = rows()
+        counts, links, panel = landing(client)
+        assert counts == [3, 1, 0, 1]
+        assert batches == [("new03", "en02", "fa01")]
+        assert [visible(client, path) for path in links] == [
+            ["new03", "en02", "fa01"],
+            ["fa01"],
+            [],
+            ["new03"],
+        ]
+        assert "No known changed reminder context" in panel
+        assert "No stored source context" in client.get(links[3]).text
+        assert client.get("/jobs?triage=review_later&evidence=invalid").status_code == 422
+        assert visible(client, links[3] + "&preparation=open") == []
+        assert client.get("/jobs?evidence=missing").status_code == 200
+        assert "other04" in client.get("/jobs?evidence=missing").text
+        assert rows() == before and app.state.operations.recent() == ()
+        assert files(output) == public
+        assert verify_public_corpus(
+            db,
+            output_dir=output,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        ).ok
+        _revise_source(db)
+        revised_rows = rows()
+
+    restarted = build_runtime_app(settings)
+    with TestClient(restarted) as client:
+        counts, links, panel = landing(client)
+        assert counts == [3, 1, 1, 2]
+        assert [visible(client, path) for path in links] == [
+            ["new03", "en02", "fa01"],
+            ["fa01"],
+            ["fa01"],
+            ["new03", "fa01"],
+        ]
+        combined = links[3] + "&preparation=open_changed"
+        assert visible(client, combined) == ["fa01"]
+        assert visible(client, links[3] + "&q=en02") == []
+        assert [
+            r.source_job_id
+            for r in restarted.state.web_repository.list_jobs(
+                triage="review_later", evidence="missing", preparation="open", limit=1
+            )
+        ] == ["fa01"]
+        assert 'href="/jobs/fa01#review-checklist"' in client.get(links[2]).text
+        detail = client.get("/jobs/fa01")
+        assert "Source changed since this task was created" in detail.text
+        assert "English analysis missing for configured dependency" in detail.text
+        compare = client.get("/compare?from_shortlist=1&job=en02&job=fa01")
+        assert compare.status_code == 200 and compare.text.count('class="comparison-fact"') == 3
+        assert rows() == revised_rows and restarted.state.operations.recent() == ()
+        assert files(output) == public
+
+    # Stored inventory gaps are not a configured-admission count.
+    changed_settings = settings.model_copy(update={"translation_lm_studio_model": "other-model"})
+    with TestClient(build_runtime_app(changed_settings)) as client:
+        assert landing(client)[0] == [3, 1, 1, 2]
+        assert "Configured dependencies are not assessed" in landing(client)[2]
+
+    # Empty and unknown summaries are not interpreted as readiness.
+    with TestClient(build_runtime_app(_settings(tmp_path / "empty/state.sqlite3"))) as client:
+        counts, _, panel = landing(client)
+        assert counts == [0, 0, 0, 0] and "No saved opportunities yet" in panel
+
+    def incomplete(self, ids):
+        result = original(self, ids)
+        result.pop("fa01", None)
+        return result
+
+    monkeypatch.setattr(JobWorkflowStore, "review_task_summaries", incomplete)
+    with TestClient(build_runtime_app(settings)) as client:
+        counts, _, panel = landing(client)
+        assert counts == [3, 0, 0, 2]
+        assert "Task summaries unavailable for 1 saved posting(s)" in panel
+    assert revised_rows["workflow"] == before["workflow"]
+    assert revised_rows["job_user_review_tasks"] == before["job_user_review_tasks"]
+    assert rows() == revised_rows
+    assert workflow.prioritized_missing_job_ids(limit=5) == priority
+    gc.collect()
+    assert files(decoy.parent) == decoy_before
+    assert files(output) == public

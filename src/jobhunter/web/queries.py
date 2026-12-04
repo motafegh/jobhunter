@@ -56,6 +56,23 @@ class WebJobRow:
     latest_check_at: str | None
     preparation: ReviewTaskSummary | None = None
 
+    @property
+    def stored_evidence_gap(self) -> bool:
+        """Latest-source inventory only; not configured dependency admission."""
+        return self.detail_status != "parsed" or not self.translated or not self.analyzed
+
+
+@dataclass(frozen=True, slots=True)
+class DailyReview:
+    """One bounded shortlist slice, with overlapping posting counts."""
+
+    saved_jobs: int
+    open_jobs: int
+    changed_jobs: int
+    evidence_gap_jobs: int
+    unknown_preparation_jobs: int
+    may_be_truncated: bool
+
 
 @dataclass(frozen=True, slots=True)
 class RecentRun:
@@ -214,6 +231,7 @@ class WebRepository:
         triage: str = "all",
         analysis: str = "all",
         preparation: str = "all",
+        evidence: str = "all",
         limit: int = 500,
     ) -> tuple[WebJobRow, ...]:
         if detail not in {"all", "available", "missing"}:
@@ -234,9 +252,12 @@ class WebRepository:
             raise ValueError("unsupported triage filter")
         if preparation not in {"all", "open", "changed", "open_changed"}:
             raise ValueError("unsupported preparation filter")
-        # Preparation is scoped to the shortlist, not all catalog triage views.
+        if evidence not in {"all", "missing"}:
+            raise ValueError("unsupported evidence filter")
+        # Daily review predicates are scoped to the shortlist.
         if triage != "review_later":
             preparation = "all"
+            evidence = "all"
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
 
@@ -358,33 +379,32 @@ class WebRepository:
             if needle and needle not in haystack:
                 continue
 
-            result.append(
-                WebJobRow(
-                    source_job_id=str(row["source_job_id"]),
-                    title=title,
-                    company=company,
-                    company_slug=company_slug,
-                    location=location,
-                    employment_type=employment_type,
-                    source_language=source_language,
-                    lifecycle_state=lifecycle_state,
-                    triage_state=triage_state,
-                    detail_status=str(row["parse_status"] or "missing"),
-                    semantic_versions=int(row["semantic_versions"] or 0),
-                    translated=translated,
-                    analyzed=analyzed,
-                    discovery_matches=int(row["discovery_matches"] or 0),
-                    last_seen_at=str(row["last_seen_at"]),
-                    latest_detail_at=(
-                        str(row["latest_detail_at"])
-                        if row["latest_detail_at"] is not None
-                        else None
-                    ),
-                    latest_check_at=(
-                        str(row["latest_check_at"]) if row["latest_check_at"] is not None else None
-                    ),
-                )
+            job = WebJobRow(
+                source_job_id=str(row["source_job_id"]),
+                title=title,
+                company=company,
+                company_slug=company_slug,
+                location=location,
+                employment_type=employment_type,
+                source_language=source_language,
+                lifecycle_state=lifecycle_state,
+                triage_state=triage_state,
+                detail_status=str(row["parse_status"] or "missing"),
+                semantic_versions=int(row["semantic_versions"] or 0),
+                translated=translated,
+                analyzed=analyzed,
+                discovery_matches=int(row["discovery_matches"] or 0),
+                last_seen_at=str(row["last_seen_at"]),
+                latest_detail_at=(
+                    str(row["latest_detail_at"]) if row["latest_detail_at"] is not None else None
+                ),
+                latest_check_at=(
+                    str(row["latest_check_at"]) if row["latest_check_at"] is not None else None
+                ),
             )
+            if evidence == "missing" and not job.stored_evidence_gap:
+                continue
+            result.append(job)
             if preparation == "all" and len(result) >= limit:
                 break
         if triage != "review_later":
@@ -413,6 +433,20 @@ class WebRepository:
                 if len(prepared) >= limit:
                     return tuple(prepared)
         return tuple(prepared)
+
+    def daily_review(self) -> DailyReview:
+        """Summarize the same bounded, ordered shortlist displayed to the user."""
+        jobs = self.list_jobs(triage="review_later", limit=500)
+        return DailyReview(
+            saved_jobs=len(jobs),
+            open_jobs=sum(j.preparation is not None and j.preparation.open_count > 0 for j in jobs),
+            changed_jobs=sum(
+                j.preparation is not None and j.preparation.changed_context_count > 0 for j in jobs
+            ),
+            evidence_gap_jobs=sum(j.stored_evidence_gap for j in jobs),
+            unknown_preparation_jobs=sum(j.preparation is None for j in jobs),
+            may_be_truncated=len(jobs) == 500,
+        )
 
     def recent_runs(self, *, limit: int = 8) -> tuple[RecentRun, ...]:
         if not 1 <= limit <= 50:

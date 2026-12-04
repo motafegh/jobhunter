@@ -7,6 +7,39 @@
 {% block content %}
 {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
 
+<section class="panel daily-review" aria-labelledby="daily-review-heading">
+  <div class="panel-header"><div><p class="eyebrow">Private · local only</p><h2 id="daily-review-heading">Daily opportunity review</h2></div></div>
+  <p class="muted">Pick a place to continue your review. These are counts of saved postings, not a score, ranking, eligibility or readiness assessment. Categories can overlap. No automatic action is taken.</p>
+  {% if daily_review.may_be_truncated %}<p class="field-help">Counts cover the first 500 saved postings in catalog order; there may be more. Filtered lists can include other matching postings.</p>
+  {% else %}<p class="field-help">Scope: your current local shortlist (up to 500 postings), not live employer availability.</p>{% endif %}
+  {% if not daily_review.saved_jobs %}<p class="empty-state">No saved opportunities yet. <a href="/jobs">Browse local jobs</a> and save one for later.</p>{% endif %}
+  <div class="daily-review-grid">
+    <article class="daily-review-item">
+      <h3>Saved opportunities</h3><strong class="daily-review-count">{{ daily_review.saved_jobs }}</strong>
+      <p class="muted">Return to saved postings, compare them or open a detail.</p>
+      <a class="button ghost" href="/jobs?triage=review_later">Open shortlist</a>
+    </article>
+    <article class="daily-review-item">
+      <h3>Open preparation</h3><strong class="daily-review-count">{{ daily_review.open_jobs }}</strong>
+      <p class="muted">{% if daily_review.open_jobs %}Saved postings with at least one open private task.{% else %}No known open tasks in this view. This does not establish readiness.{% endif %}</p>
+      <a class="button ghost" href="/jobs?triage=review_later&amp;preparation=open">Review open tasks</a>
+    </article>
+    <article class="daily-review-item">
+      <h3>Changed source context</h3><strong class="daily-review-count">{{ daily_review.changed_jobs }}</strong>
+      <p class="muted">{% if daily_review.changed_jobs %}Saved postings with a reminder from a different stored source version, open or done.{% else %}No known changed reminder context in this view.{% endif %} A task without a stored source is not proof of freshness.</p>
+      <a class="button ghost" href="/jobs?triage=review_later&amp;preparation=changed">Recheck reminders</a>
+    </article>
+    <article class="daily-review-item">
+      <h3>Missing latest-source evidence</h3><strong class="daily-review-count">{{ daily_review.evidence_gap_jobs }}</strong>
+      <p class="muted">{% if daily_review.evidence_gap_jobs %}Saved postings without parsed source, stored English v2 or stored accepted English analysis for the latest source.{% else %}No such stored inventory gaps in this view.{% endif %} Configured dependencies are not assessed by this count.</p>
+      <a class="button ghost" href="/jobs?triage=review_later&amp;evidence=missing">Inspect evidence gaps</a>
+    </article>
+  </div>
+  {% if daily_review.unknown_preparation_jobs %}<p class="notice warn-notice">Task summaries unavailable for {{ daily_review.unknown_preparation_jobs }} saved posting(s). Preparation counts reflect known summaries only.</p>{% endif %}
+  <p class="field-help">Stored artifacts can still be incompatible with the selected configuration. Check individual job details or the existing <a href="/report">configured dependency report</a> for exact current admission. Missing or older evidence is not a negative finding about the employer.</p>
+</section>
+
+
 <section class="panel research-hero">
   <div>
     <p class="eyebrow">Start with the questions that matter</p>

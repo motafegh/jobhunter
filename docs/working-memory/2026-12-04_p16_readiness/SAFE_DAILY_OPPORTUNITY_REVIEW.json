@@ -1,0 +1,382 @@
+{
+  "after_revision_evidence": {
+    "job_analysis_artifacts": [
+      "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+      "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+      "20b2b16aedb3bf9f6ba7ea3cb1cb98e0f9eed88a820babd03f3a7576232b6c0c",
+      "05e6451ab0109f650c37233fa65cdce69ee76af6b118fbb9bad7bd34e9b606a2"
+    ],
+    "job_capability_intelligence_artifacts": [
+      "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+      "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+    ],
+    "job_detail_versions": [
+      "0799f4f776beb5cf107b7c525508104da63684e3029977ed9c1b9bba2a09fa1e",
+      "550d053584b7f803bcd5a3b6d459341860b2b209f59521be5b634ff35fd95b6c",
+      "8497bb8797dae6f294f5155b4c6bf4dfcf6617c6f6dae2ae9cae72a9d426f617"
+    ],
+    "job_discoveries": [],
+    "job_postings": [
+      "31767ec8a194773c3635ab4645d92dfec72ff5f734da81141dab2ef0b4f982d5",
+      "e588e49cc26b1c4ca0790281b2390169fd72b7773187cb483fa0abe84ea94adc",
+      "b8c7078405a6a8d6261b14e5b8af4d34ecdbad62cfd850505b2f2339d2556c2c",
+      "4f245dc7d6ceffb2ee37ef8abf14f1cfd684924cdb094e15f5c631b81255d1ab"
+    ],
+    "job_translation_artifacts": [
+      "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+      "df277659bdf7f00cdb29c34e6b43396c5c3688bba572153aaa93bf4d3f14178b"
+    ],
+    "job_user_review_tasks": [
+      "60154f04c97857ca2f8d599d3a9f376c800ac7abcd453c3afc15b4c76d18c566",
+      "f386bd7d88bde86fa2f347da33202cc721862ab956aa90386aca7957d83a53fa",
+      "1ecba6d5ee8723d0488b717a29550969f6d5c6d891ea155444299227638ada67",
+      "f949d26867a98a4fa61d79143c39a5b471c469eac252a6a1f6eb61bc4b67d33c"
+    ],
+    "job_user_workflow": [
+      "2eb226ef91a14f7ace9056fc8ade21aa4fe87ce1d556244d3c21f9d0879c4ea7",
+      "45c9864e53eecf8d8d2daf5f010863d271294643d6e2fc5fd671692c21458daf",
+      "5e9f8604f033d9cf8203e4323827f076aac80c0749bbe7e9a1f7dbb98c4f09b5"
+    ]
+  },
+  "base": "693c17d1354836e1f7d250ddcf8cb2ca66032276",
+  "before_evidence": {
+    "job_analysis_artifacts": [
+      "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+      "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+      "20b2b16aedb3bf9f6ba7ea3cb1cb98e0f9eed88a820babd03f3a7576232b6c0c",
+      "05e6451ab0109f650c37233fa65cdce69ee76af6b118fbb9bad7bd34e9b606a2"
+    ],
+    "job_capability_intelligence_artifacts": [
+      "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+      "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+    ],
+    "job_detail_versions": [
+      "0799f4f776beb5cf107b7c525508104da63684e3029977ed9c1b9bba2a09fa1e",
+      "550d053584b7f803bcd5a3b6d459341860b2b209f59521be5b634ff35fd95b6c"
+    ],
+    "job_discoveries": [],
+    "job_postings": [
+      "93fbf942402107d59949dc51ebc105a75bbeb1ff7051a9213330d6b2376c12ae",
+      "e588e49cc26b1c4ca0790281b2390169fd72b7773187cb483fa0abe84ea94adc",
+      "b8c7078405a6a8d6261b14e5b8af4d34ecdbad62cfd850505b2f2339d2556c2c",
+      "4f245dc7d6ceffb2ee37ef8abf14f1cfd684924cdb094e15f5c631b81255d1ab"
+    ],
+    "job_translation_artifacts": [
+      "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+      "df277659bdf7f00cdb29c34e6b43396c5c3688bba572153aaa93bf4d3f14178b"
+    ],
+    "job_user_review_tasks": [
+      "60154f04c97857ca2f8d599d3a9f376c800ac7abcd453c3afc15b4c76d18c566",
+      "f386bd7d88bde86fa2f347da33202cc721862ab956aa90386aca7957d83a53fa",
+      "1ecba6d5ee8723d0488b717a29550969f6d5c6d891ea155444299227638ada67",
+      "f949d26867a98a4fa61d79143c39a5b471c469eac252a6a1f6eb61bc4b67d33c"
+    ],
+    "job_user_workflow": [
+      "2eb226ef91a14f7ace9056fc8ade21aa4fe87ce1d556244d3c21f9d0879c4ea7",
+      "45c9864e53eecf8d8d2daf5f010863d271294643d6e2fc5fd671692c21458daf",
+      "5e9f8604f033d9cf8203e4323827f076aac80c0749bbe7e9a1f7dbb98c4f09b5"
+    ]
+  },
+  "changed_git_blobs": {
+    "src/jobhunter/web/app.py": "7ee251402a94acd48483709fa54c589685da6232",
+    "src/jobhunter/web/queries.py": "d26a442058aa202d9911863c71fb6a8e1564e25d",
+    "src/jobhunter/web/static/workflow.css": "000ff6e98b26617da6afc61ba9f295501bc91a54",
+    "src/jobhunter/web/templates/dashboard.html": "c40442bc29308bac02a233f7122539447ace88a3",
+    "src/jobhunter/web/templates/jobs.html": "d69d222d0ad059390175d04e80d619ec2170f858",
+    "tests/test_public_corpus.py": "9057147861da4b528b10b9da519632687c07e0e5"
+  },
+  "decoy": {
+    "canary.txt": "1b9951b417117323fb93b058bccf49af7f305e2a26d220f0906f31799b080474",
+    "explicit-export/jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+    "explicit-export/jobs/fa01/english-projection.json": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044",
+    "explicit-export/jobs/fa01/p16-english.json": "29873874fbbaf30968163abb8c50cca04ef22c3a976ebccd402401a85c2fc3d1",
+    "explicit-export/jobs/fa01/p16-original.json": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e",
+    "explicit-export/jobs/fa01/source.json": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf",
+    "explicit-export/manifest.json": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3",
+    "local.toml": "00ad4dcff86df961338956da052586586d637a2f3501585e5004217313aa8018",
+    "state.sqlite3": "d533890484097d96c78af4fb94dc3ebf797ad112400b95dca28d885e46ba1ca0"
+  },
+  "decoy_unchanged": true,
+  "environment": {
+    "dependency_adjustment": "scratch-only opentelemetry-api==1.45.3 (previously qualified)",
+    "git": "2.43.0",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "os": "Ubuntu 24.04 WSL2",
+    "packages": {
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "Pygments": "2.21.0",
+      "aiohappyeyeballs": "2.7.1",
+      "aiohttp": "3.14.5",
+      "aiosignal": "1.4.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.14.2",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "distro": "1.9.0",
+      "docstring_parser": "0.18.0",
+      "fastapi": "0.165.1",
+      "frozenlist": "1.8.0",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpcore2": "2.18.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.0",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "instructor": "1.18.0",
+      "jiter": "0.18.0",
+      "jobhunter-local": "0.1.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "multidict": "7.2.1",
+      "openai": "2.54.0",
+      "opentelemetry-api": "1.45.3",
+      "packaging": "26.4",
+      "pip": "24.0",
+      "pluggy": "1.7.0",
+      "propcache": "0.5.4",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pytest": "8.4.2",
+      "python-multipart": "0.0.34",
+      "referencing": "0.37.0",
+      "regex": "2026.12.2",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "rpds-py": "2026.9.1",
+      "ruff": "0.17.6",
+      "shellingham": "1.5.4",
+      "sniffio": "1.3.1",
+      "starlette": "1.10.0",
+      "tenacity": "9.2.1",
+      "tqdm": "4.70.1",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "urllib3": "2.8.0",
+      "uvicorn": "0.55.0",
+      "yarl": "1.25.1"
+    },
+    "python": "3.12.3",
+    "sqlite": "3.45.1"
+  },
+  "events": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&preparation=open",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&preparation=changed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&evidence=missing",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs/fa01",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&evidence=missing&preparation=open",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&evidence=invalid",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=en02&job=fa01",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&preparation=open",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&preparation=changed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&evidence=missing",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&evidence=missing&preparation=open_changed",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later&evidence=missing&q=en02",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs/fa01",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/compare?from_shortlist=1&job=en02&job=fa01",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/jobs?triage=review_later",
+      "status": 200
+    }
+  ],
+  "export_verify_after_revision": 1,
+  "export_verify_with_tasks": 0,
+  "network": [
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect",
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect",
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect"
+  ],
+  "port": 35149,
+  "priority_unchanged": true,
+  "public_baseline": {
+    "jobs/en02/capability.json": "532d1f6f6a6d25b604a00136d535bfffeb90c4e12fd656dcb64c0cf3dace3e6a",
+    "jobs/en02/english-projection.json": "e10d977b98e65315baba971844274e584afa63176465f1d3bbdd1d0f8c991092",
+    "jobs/en02/p16-english.json": "85dc326c5cf93f59c008ad7e2b3b009a1f1ac212d4e781e7318cf7519cb975c8",
+    "jobs/en02/p16-original.json": "c4ff7e45c330b4ebf792ab23668fcc794ca1a59581e7ff4fdcc5b208d1b53c40",
+    "jobs/en02/source.json": "dd3fa9434c7f879c39c3a4ca010561e30c746d11db677f3f15034d3fd31e271a",
+    "jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+    "jobs/fa01/english-projection.json": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044",
+    "jobs/fa01/p16-english.json": "29873874fbbaf30968163abb8c50cca04ef22c3a976ebccd402401a85c2fc3d1",
+    "jobs/fa01/p16-original.json": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e",
+    "jobs/fa01/source.json": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf",
+    "jobs/new03/source.json": "b9a3603698529e76191d8a0b374ceead467a2fd36758d52073ee9b91172d384a",
+    "jobs/other04/source.json": "38fed8af491def99f4785c353ca8f2f0b24c76b30e772cab18f05650ab906e85",
+    "manifest.json": "f74c01d0034581cc66e743c14c2f15e87720338922594212f2ebd788ec81780d"
+  },
+  "public_unchanged": true,
+  "regressions": {
+    "CI": "not executed; scoped skip-ci publication",
+    "format_selected": "pass",
+    "git_diff_check": "pass",
+    "lint": "pass",
+    "network_events": 0,
+    "passed": 62,
+    "seconds": 12.2,
+    "warnings_as_errors": true
+  },
+  "scope": "existing fabricated validated storage fixtures, actual installed loopback HTTP GETs; four overlapping counts of postings within first 500 saved; missing latest-source stored evidence not configured admission; no JS/screenshots, no employer contact, no new export feature; scratch baseline only, no refresh after source revision",
+  "scratch_sha256": {
+    "demo.log": "ae35d09ae532325f2fae148fa02bff3b85a98b33a31132e7107e13ae8af51d59",
+    "demonstrate.py": "6c10e535aa778b5f6ff4fdf18826e2aee275b7d6e54c69c3ae175d0cb423c6bb",
+    "guard/sitecustomize.py": "e27815e58a9dea1f9892e4625160693ecaade5133afbddc5f9e6a7aaa4368beb",
+    "tests-first.log": "c31c18b879f05cdc5cf0790eb3946d8eeccf417a5ec280b781960a2bf1468a3e"
+  },
+  "shutdowns": 3,
+  "summaries": {
+    "empty": {
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "initial": {
+      "counts": [
+        3,
+        1,
+        0,
+        1
+      ],
+      "destinations": {
+        "/jobs?triage=review_later": [
+          "new03",
+          "en02",
+          "fa01"
+        ],
+        "/jobs?triage=review_later&evidence=missing": [
+          "new03"
+        ],
+        "/jobs?triage=review_later&preparation=changed": [],
+        "/jobs?triage=review_later&preparation=open": [
+          "fa01"
+        ]
+      }
+    },
+    "revised": {
+      "counts": [
+        3,
+        1,
+        1,
+        2
+      ],
+      "destinations": {
+        "/jobs?triage=review_later": [
+          "new03",
+          "en02",
+          "fa01"
+        ],
+        "/jobs?triage=review_later&evidence=missing": [
+          "new03",
+          "fa01"
+        ],
+        "/jobs?triage=review_later&preparation=changed": [
+          "fa01"
+        ],
+        "/jobs?triage=review_later&preparation=open": [
+          "fa01"
+        ]
+      }
+    }
+  },
+  "task_rows_unchanged": true,
+  "workflow_rows_unchanged": true
+}

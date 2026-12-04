@@ -685,7 +685,7 @@ Blueprint must not feed current Market truth, personal readiness, recommendation
 
 ## 22. Future private/personal state
 
-Current workflow triage remains local human state and is not employer truth. The local review checklist is an additive posting-keyed collection owned by JobWorkflowStore, distinct from triage and notes; task creation source-version markers are context only. Private reminders and completion state are not accepted personal evidence, employer facts or public projection inputs. Shortlist uses bounded batched aggregate reads of the existing task table (no task text) and applies preparation predicates before the catalog result cap; no new tracker or ranking.
+Current workflow triage remains local human state and is not employer truth. The local review checklist is an additive posting-keyed collection owned by JobWorkflowStore, distinct from triage and notes; task creation source-version markers are context only. Private reminders and completion state are not accepted personal evidence, employer facts or public projection inputs. Shortlist uses bounded batched aggregate reads of the existing task table (no task text) and applies preparation predicates before the catalog result cap; no new tracker or ranking. Daily review reuses the bounded shortlist read and its batched task summaries, with a shared latest-source stored-evidence gap predicate for dashboard counts and shortlist filtering. Configured dependency admission remains separate.
 
 Personal capability evidence, readiness, gaps, constraints, applications, outcomes, and strategy remain later product domains.
 
