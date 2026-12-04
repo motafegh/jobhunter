@@ -1,0 +1,2352 @@
+{
+  "common_snapshot_schema": {
+    "accepted_rows": [
+      [
+        1,
+        1,
+        1,
+        "job-analysis-english-v28",
+        "job-analysis-v5",
+        "analysis-model",
+        "accepted"
+      ],
+      [
+        2,
+        1,
+        null,
+        "job-analysis-original-v9",
+        "job-analysis-v4",
+        "analysis-model",
+        "accepted"
+      ],
+      [
+        3,
+        2,
+        2,
+        "job-analysis-english-v30",
+        "job-analysis-v5",
+        "analysis-model",
+        "accepted"
+      ],
+      [
+        4,
+        2,
+        null,
+        "job-analysis-original-v9",
+        "job-analysis-v4",
+        "analysis-model",
+        "accepted"
+      ],
+      [
+        5,
+        3,
+        3,
+        "job-analysis-english-v30",
+        "job-analysis-v5",
+        "analysis-model",
+        "accepted"
+      ],
+      [
+        6,
+        3,
+        null,
+        "job-analysis-original-v9",
+        "job-analysis-v4",
+        "analysis-model",
+        "accepted"
+      ]
+    ],
+    "capability_rows": [
+      [
+        1,
+        1,
+        1,
+        1,
+        "job-capability-intelligence-v9",
+        "job-capability-intelligence-v5"
+      ],
+      [
+        2,
+        2,
+        2,
+        3,
+        "job-capability-intelligence-v9",
+        "job-capability-intelligence-v5"
+      ],
+      [
+        3,
+        3,
+        3,
+        5,
+        "job-capability-intelligence-v9",
+        "job-capability-intelligence-v5"
+      ]
+    ],
+    "entries": 63,
+    "foreign_key_check": [],
+    "integrity": "ok",
+    "objects": [
+      {
+        "definition_sha256": "293d5176417df13491c8850c844f0159e42ceb8d41e2529160ec43d41c174e15",
+        "name": "idx_analysis_artifacts_version",
+        "table": "job_analysis_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "6062b73acf4b0e45b6baca200c01062912deb8cdcc34a0e734c2fb248aa88203",
+        "name": "idx_analysis_attempts_version",
+        "table": "job_analysis_attempts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "bd0d2d9d3f4093c82fb66abc4829dc5bdccfcfde076b6c71ba202475edc49311",
+        "name": "idx_capability_artifacts_version",
+        "table": "job_capability_intelligence_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "ba3d9cb31cda34f9d915fec19d5330e7ddf010ae2c0d76af9fb405be9a975b48",
+        "name": "idx_capability_attempts_version_time",
+        "table": "job_capability_intelligence_attempts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "08b15fb4c527e59657d02750997c22b95792feb83dcb5c8b52750705385955d4",
+        "name": "idx_detail_fetch_observations_job_time",
+        "table": "job_detail_fetch_observations",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "7d7c16473f65c88344b1e9aa28e87301c2ce8867f342f161e59051255e05bcf1",
+        "name": "idx_job_lifecycle_events_job_time",
+        "table": "job_lifecycle_events",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "7c58b1822d905bd911fb4035febfd3f405503cc57e63d9e8f2a83687521648c9",
+        "name": "idx_job_user_workflow_state",
+        "table": "job_user_workflow",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "2d068837f7a6cc4a6f8b85e691e95c3ae447be6741eb00a96b30968bfd3a81b6",
+        "name": "idx_market_membership_dependency",
+        "table": "market_job_memberships",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "2025f7af370e674abbb4012b3867f8ca51a33e903c6ed669fdc5a70522c46de2",
+        "name": "idx_market_snapshot_members",
+        "table": "market_corpus_snapshot_members",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "5dd059b21da8ab5c5b18f2142108196c0688eb81ee204fdcb2c9ca052b4ecdde",
+        "name": "idx_translation_artifacts_version",
+        "table": "job_translation_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "06e5527c28df42c22e3d9cc28e3a6458e596008395ac6ce3e722e5737fb556c9",
+        "name": "idx_translation_attempts_version_time",
+        "table": "job_translation_attempts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "2b4ecdcb46774d4c0a0d618c3e077bbb36a5c1a1f82501b0fed69bac128c5532",
+        "name": "sqlite_autoindex_job_analysis_rejected_artifacts_1",
+        "table": "job_analysis_rejected_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "02d32d953af3a23e85d21296185d801f2089b72d315eb328f05dbaf6b59c1aef",
+        "name": "sqlite_autoindex_job_capability_intelligence_artifacts_1",
+        "table": "job_capability_intelligence_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "8ff069607f43d492bfbb26182cd96cc84910aa33d20e7947de27701f077900c3",
+        "name": "sqlite_autoindex_job_detail_versions_1",
+        "table": "job_detail_versions",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "ba46428e9678428ae9e85a99f424e871da2f12715c41be05487bfcd4c165922f",
+        "name": "sqlite_autoindex_job_discoveries_1",
+        "table": "job_discoveries",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "7f925c5d3a875897a7159685c5a4a68407fed1069fe1510eb98ca4fd56014049",
+        "name": "sqlite_autoindex_job_postings_1",
+        "table": "job_postings",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "2f11c665ede3fc14544e0817ebf80ac3a1059ab1e4d4d4b5053f4968ca1223a9",
+        "name": "sqlite_autoindex_job_translation_artifacts_1",
+        "table": "job_translation_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "143f30b2f62db1aa2f950d19eff9a5c274a17818a692b19641bbe9d2038b9937",
+        "name": "sqlite_autoindex_market_aggregate_profiles_1",
+        "table": "market_aggregate_profiles",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "30b7ae7510eeb0c8f09a5fc53f99bd6487d73301d03ee38c639937345d2dc1f4",
+        "name": "sqlite_autoindex_market_corpus_snapshot_members_1",
+        "table": "market_corpus_snapshot_members",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "7bda1a3a8e208889476df94fee1fcb6ff7f48322529bd3d2d65beb23f0324d44",
+        "name": "sqlite_autoindex_market_corpus_snapshot_members_2",
+        "table": "market_corpus_snapshot_members",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "23fcdfecd254b15bab8152b9f39d557eb4e0f8ac6f0a1f7f535ec443150a88c8",
+        "name": "sqlite_autoindex_market_corpus_snapshots_1",
+        "table": "market_corpus_snapshots",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "154ac025d666394846f20c3652e98506f3411414f3c9ec3384bb014e19c75e5a",
+        "name": "sqlite_autoindex_market_job_memberships_1",
+        "table": "market_job_memberships",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "e8f8c1b917eb6b213df5a92e5af98fb8f6792085990333695fb1699e6fc0471e",
+        "name": "sqlite_autoindex_market_target_definition_versions_1",
+        "table": "market_target_definition_versions",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "b3a667dbe84ded2aaa6a67ace81fd61183bc46ead77ec5a9611110367515222b",
+        "name": "sqlite_autoindex_market_target_definition_versions_2",
+        "table": "market_target_definition_versions",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "0812bcaa587ab19ec34cfaffac7dfbff43ee02e52bfec4d7a87be0dca6d37c25",
+        "name": "sqlite_autoindex_market_targets_1",
+        "table": "market_targets",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "bec84f281328811e21f95fbb58dd959cb95eaf5c435715a3252fc2c2cbdf49b8",
+        "name": "sqlite_autoindex_search_page_snapshots_1",
+        "table": "search_page_snapshots",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "369648fa0f804686a166c567a961597636c4c16292d4691e4f2d1b1a542581e5",
+        "name": "sqlite_autoindex_source_searches_1",
+        "table": "source_searches",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "27b0077d1fa65550de52a58ba11c108061a10a9ab89317ec98e2bf021a3f21f4",
+        "name": "uq_analysis_english_dependency_contract",
+        "table": "job_analysis_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "354953dfb395f9249c6e32f36b166670dc63c9f4c43cb8f95b45ff088e27c89f",
+        "name": "uq_analysis_original_contract",
+        "table": "job_analysis_artifacts",
+        "type": "index"
+      },
+      {
+        "definition_sha256": "ee7919075b20b888024c3b908d494d0e07bb93dfa08f50fcf35e2a59cbd05c92",
+        "name": "acquisition_runs",
+        "table": "acquisition_runs",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "dcd5b48d814319a5bd43a43cf18fede3a97946be3c9d81a4365e264821c470e7",
+        "name": "job_analysis_artifacts",
+        "table": "job_analysis_artifacts",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "f9229dd42d31b683b258f118b8b1e94569b62caa6191477cdac2b04d80150602",
+        "name": "job_analysis_attempts",
+        "table": "job_analysis_attempts",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "cbeca128ece13eedba7983ead78e22d5eeeeb653600230ce00b338ebfc6212b6",
+        "name": "job_analysis_rejected_artifacts",
+        "table": "job_analysis_rejected_artifacts",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "24a0a24757f2d6b9fdcfd04b6b9fcb1e773b7207fcb759474aa5066b9cc04dff",
+        "name": "job_capability_intelligence_artifacts",
+        "table": "job_capability_intelligence_artifacts",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "7e21eb84b67dc0b2bb31254d3f7603931c5bea8bbc798a7675fcc208f19dccc5",
+        "name": "job_capability_intelligence_attempts",
+        "table": "job_capability_intelligence_attempts",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "c47311d06fea02dc6f0b46020d49828699a52fa94fd0413e5c43d0883e1fb01f",
+        "name": "job_detail_fetch_observations",
+        "table": "job_detail_fetch_observations",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "ccb77745e77a246a513e9dabc723e4f5f9a5bb52b02bfa75bdc9d7ac3f0e6593",
+        "name": "job_detail_versions",
+        "table": "job_detail_versions",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "e1efe5e2bbac9b6230429d857f25ed008a71dae510e0b08f8c92f8c698bcd953",
+        "name": "job_discoveries",
+        "table": "job_discoveries",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "0eda9f5e6ee254813a9fe3351b3ce20427eac8959c431617650d6241ca1fc305",
+        "name": "job_lifecycle_events",
+        "table": "job_lifecycle_events",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "469f6ac37454456f4c7f04f560300205ea4605f6c7ebf76e5d706a94d540eb74",
+        "name": "job_postings",
+        "table": "job_postings",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "a106fb1ace152178a829b653916ff870789f98d747db780a6c1dd5649e718095",
+        "name": "job_translation_artifacts",
+        "table": "job_translation_artifacts",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "4fdaa1df584077bb4c57f60af750fb3d0e8fdf2138a220af77adf55314f0c082",
+        "name": "job_translation_attempts",
+        "table": "job_translation_attempts",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "ee61de08c3f1428c62a507eea68b1237756fd2e4b5addf225cad0750f0bcd2ac",
+        "name": "job_user_workflow",
+        "table": "job_user_workflow",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "88a864efc70ef22ab82a0431384b86a9040ca838af11ac27d13f90b8facc61f9",
+        "name": "market_aggregate_profiles",
+        "table": "market_aggregate_profiles",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "3aa3629e2c93134c8527738bbb9cd7cf952d9c0110020c5f47cd6ebef4de30ba",
+        "name": "market_corpus_snapshot_members",
+        "table": "market_corpus_snapshot_members",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "58fc15f10ba092112596a84a09cdbb5c1c4e7cdfa7757c973a07b8c2c555d1a0",
+        "name": "market_corpus_snapshots",
+        "table": "market_corpus_snapshots",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "a21c6a3fcd4b1f0b9e6d941ed341da3580515962d867dccb481bd69835ac09c2",
+        "name": "market_job_memberships",
+        "table": "market_job_memberships",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "be2b34364779c290a6e489461ca245a426945ce074defbaec9b6f04b4eb5dd34",
+        "name": "market_research_runs",
+        "table": "market_research_runs",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "f57603ee1b1e19f0fa2e39f59701b62133c99a19c6f42d89576a9eb2b5d6363d",
+        "name": "market_target_definition_versions",
+        "table": "market_target_definition_versions",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "5bfd21d9de176c9399574c47406860e9d8c65f1888f405ca6e733db2d11daeed",
+        "name": "market_targets",
+        "table": "market_targets",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "3a5d580c67ec9b54a1806f1079d3bee735253fd8ff1ad2903fa37b2250dcf5a2",
+        "name": "search_page_snapshots",
+        "table": "search_page_snapshots",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "3262c36512fe9bd7a980ada8a7f3b8ffebae5c0b65c6f82e1ffc2d22cf2db103",
+        "name": "source_searches",
+        "table": "source_searches",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "420604012bd061a0fe250a406dac8517d6a17b104b05315174c166cf39670eab",
+        "name": "sqlite_sequence",
+        "table": "sqlite_sequence",
+        "type": "table"
+      },
+      {
+        "definition_sha256": "82b5022b424d275c6345a6f392bdc19c4dd305b45b63afc452cf6d5c00517ba7",
+        "name": "market_aggregate_profiles_immutable_delete",
+        "table": "market_aggregate_profiles",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "abf96495c8d5f387090f9bbcacacb882d84d8c0197aec213013ffc869b469b8f",
+        "name": "market_aggregate_profiles_immutable_update",
+        "table": "market_aggregate_profiles",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "28fa7fe23b2f9e21b2907d637068ac8a2ff89472b391b0d5a74ad8dee1d139c0",
+        "name": "market_corpus_snapshot_members_immutable_delete",
+        "table": "market_corpus_snapshot_members",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "3e5f287cf517465b45c6e6f92e2625700b55d9bc996dbf89aecda54f66063e1b",
+        "name": "market_corpus_snapshot_members_immutable_update",
+        "table": "market_corpus_snapshot_members",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "fdf5f90edb58b52bb84d4a7e4a64b91b65e31fd3fe403080e1e97fd9de831c74",
+        "name": "market_corpus_snapshots_immutable_delete",
+        "table": "market_corpus_snapshots",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "18155d699312a99a35fe60ccb6d553d3e34b23367081b42bb8f59d2642e90706",
+        "name": "market_corpus_snapshots_immutable_update",
+        "table": "market_corpus_snapshots",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "4cdba2a16a914bf08c1e8cbe1d849df65305db665478cdafa3253905e0160467",
+        "name": "market_job_memberships_immutable_delete",
+        "table": "market_job_memberships",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "b7d2f1b1bcbd2a245be7902efecf97f09daae46ae58fa887ae83760afb4676ab",
+        "name": "market_job_memberships_immutable_update",
+        "table": "market_job_memberships",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "d4be0c32f3f71f6f3b11e158613680c108d567634ac69eab5cbdc6027d772995",
+        "name": "market_target_definition_versions_immutable_delete",
+        "table": "market_target_definition_versions",
+        "type": "trigger"
+      },
+      {
+        "definition_sha256": "02452f8416338c09c454fb0ff2d28842cd53a34a387f61620f768f28025f0094",
+        "name": "market_target_definition_versions_immutable_update",
+        "table": "market_target_definition_versions",
+        "type": "trigger"
+      }
+    ],
+    "pragmas_immutable": {
+      "application_id": 0,
+      "encoding": "UTF-8",
+      "freelist_count": 0,
+      "journal_mode": "delete",
+      "page_count": 62,
+      "page_size": 4096,
+      "schema_version": 1,
+      "user_version": 0
+    },
+    "row_count_including_sqlite_sequence": 24,
+    "sha256": "190f7c93fe6f838f05f27aec46ce3ed25a898f8b9440da9c05e9fda3b69f271e",
+    "tables": {
+      "acquisition_runs": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_analysis_artifacts": {
+        "count": 6,
+        "row_hashes": [
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "7b630974d55f2286ad8c6833e54e48a4cccf9d0f44a0f45fe3040250c80f17e5",
+          "7bdb6b281048be27b61e224cda43134c2a8b05b5d819a947c5c3781a60a2b31f",
+          "99012ab64e7d623bb9d9bfb8ae4dbd95c18d79ed3d3a61e7b17a3a58189110f6",
+          "b04df4b0c171e372a53ce504421b37c17a20f7157e7757295ae69047f4927f9b",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864"
+        ],
+        "rows_sha256": "a8ebed9a1ed68a76f9ad9b99f9a548352c75f615028b9cc56f67ec470d8661c4"
+      },
+      "job_analysis_attempts": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_analysis_rejected_artifacts": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_capability_intelligence_artifacts": {
+        "count": 3,
+        "row_hashes": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2",
+          "f9f9ca6971524e8b3e75997e548b745da9be5ac559031be59ed1a1c4030ac82a"
+        ],
+        "rows_sha256": "7c880868b19d2c662ce5820faceb1d5f996829bfc621e422089a85e9e3f8fa8d"
+      },
+      "job_capability_intelligence_attempts": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_detail_fetch_observations": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_detail_versions": {
+        "count": 4,
+        "row_hashes": [
+          "25a1631de8e78cfb3a16813408a04feede310e61855131f7c9415203db948b81",
+          "3ed631b803bdc0b67751cbdb5279bf8f6bfd615de624f771dd19c99a5b0f6c14",
+          "a7117795afae80fb851cda1fe8388976109a77a2bf438dcc9afaf19285542067",
+          "f1b0b7a112b1a783b254ea23b415c6f02579dcbf12c730d82efae52aa0089bd0"
+        ],
+        "rows_sha256": "fbd03088f8112eb47a622eb0ba519a66eba0fc8f7023a3459da2c6070d6fd668"
+      },
+      "job_discoveries": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_lifecycle_events": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_postings": {
+        "count": 3,
+        "row_hashes": [
+          "92c152a61e5be19b8d66e0390b949280104adf253f14985570518085acb4e419",
+          "93fbf942402107d59949dc51ebc105a75bbeb1ff7051a9213330d6b2376c12ae",
+          "f7031559db8011c483dd6b436d0ec312d97fa28657270c45f5e05894bc7e7f38"
+        ],
+        "rows_sha256": "212795a4fa95bcb44089a123b834a61aa2abbf8d0ac7ac275cfd7642d52f4047"
+      },
+      "job_translation_artifacts": {
+        "count": 3,
+        "row_hashes": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "2a7f427a48c668ff34b7dfeb03fc61d0460d22373994dc9bbd002f997d9c197b",
+          "abf44c20ab38e6c130b54f8bc5a3083a99077cb5a4122d4fb8da345a9889f486"
+        ],
+        "rows_sha256": "f7df79f8abfbef967e06fd7837628467d4dd0f02d98ca2ad962bfe0d2451426e"
+      },
+      "job_translation_attempts": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "job_user_workflow": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "market_aggregate_profiles": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "market_corpus_snapshot_members": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "market_corpus_snapshots": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "market_job_memberships": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "market_research_runs": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "market_target_definition_versions": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "market_targets": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "search_page_snapshots": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "source_searches": {
+        "count": 0,
+        "row_hashes": [],
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "sqlite_sequence": {
+        "count": 5,
+        "row_hashes": [
+          "07583afe4b57675cd0f46228e492ae4467350f76e84761fb7d565f6d7ed3260f",
+          "0c927fb7779c37d2dc84ded4ca7c44a5a498cc6faadf6bf276dd80c5f2c84095",
+          "966029dfb15237ade7c7eabc237eb45856e942ee752c7410d7183acce89e6c79",
+          "a42c790b05c81e4ded46fdaa6cfcbc6c18796fe765fba104d57f96b1e1125bf6",
+          "da721fcabc0155ea434cf909bb4c1a530d4b863dbba7fb9d6e42c28176466ba5"
+        ],
+        "rows_sha256": "1a075bccc821ec52989e59cb06dccba9d12b9bd77d29abc72853231ccc24fe9b"
+      }
+    },
+    "translation_rows": [
+      [
+        1,
+        1,
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2",
+        "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0"
+      ],
+      [
+        2,
+        2,
+        "lm-studio-translation-v2",
+        "other-translation-model",
+        "english-projection-v2",
+        "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0"
+      ],
+      [
+        3,
+        3,
+        "lm-studio-translation-v2",
+        "translation-model",
+        "english-projection-v2",
+        "ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0"
+      ]
+    ]
+  },
+  "contract": "offline-populated-upgrade-recovery-v1",
+  "decoy": {
+    "after": {
+      "evidence/canary.txt": {
+        "bytes": 58,
+        "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+      },
+      "explicit-export/jobs/fa04/capability.json": {
+        "bytes": 525,
+        "sha256": "99187b4919edc7ec8b4d80f51aa1d515fc71b2a997f83c3c7e5ce207bdb0d15d"
+      },
+      "explicit-export/jobs/fa04/english-projection.json": {
+        "bytes": 887,
+        "sha256": "73f12ecda7199e6faecc515200f89b4891677357e0770893399885f936b67b9f"
+      },
+      "explicit-export/jobs/fa04/p16-english.json": {
+        "bytes": 886,
+        "sha256": "799d4be570d43df04d0d6c5eb8dcb901128c174c65082d52e4119219ecfe4093"
+      },
+      "explicit-export/jobs/fa04/p16-original.json": {
+        "bytes": 844,
+        "sha256": "1f34f4cf8b5c3053d384a2c8b4f34c835bf423c78a8b3edcebd5d4eec81af2d2"
+      },
+      "explicit-export/jobs/fa04/source.json": {
+        "bytes": 1058,
+        "sha256": "d2a68a655521cc3898a23a338b02af07653911aef3393f7110f460ece3a16e5e"
+      },
+      "explicit-export/manifest.json": {
+        "bytes": 1313,
+        "sha256": "d5b8a4e64650360885930eb465e0d0141d85be1ba90b17c5e612ce10585f51cc"
+      },
+      "local.toml": {
+        "bytes": 2558,
+        "sha256": "147a9437541926909edb4e958592d4ea52dca8b89b9d8d84fbcd3ba5a75e971f"
+      },
+      "state.sqlite3": {
+        "bytes": 143360,
+        "sha256": "ea1597a83739081cbd1e3fa95d7206c240c149943be01a32e85c32a0f423e6e6"
+      },
+      "unrelated.txt": {
+        "bytes": 40,
+        "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+      }
+    },
+    "all_files_unchanged": true,
+    "before": {
+      "evidence/canary.txt": {
+        "bytes": 58,
+        "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+      },
+      "explicit-export/jobs/fa04/capability.json": {
+        "bytes": 525,
+        "sha256": "99187b4919edc7ec8b4d80f51aa1d515fc71b2a997f83c3c7e5ce207bdb0d15d"
+      },
+      "explicit-export/jobs/fa04/english-projection.json": {
+        "bytes": 887,
+        "sha256": "73f12ecda7199e6faecc515200f89b4891677357e0770893399885f936b67b9f"
+      },
+      "explicit-export/jobs/fa04/p16-english.json": {
+        "bytes": 886,
+        "sha256": "799d4be570d43df04d0d6c5eb8dcb901128c174c65082d52e4119219ecfe4093"
+      },
+      "explicit-export/jobs/fa04/p16-original.json": {
+        "bytes": 844,
+        "sha256": "1f34f4cf8b5c3053d384a2c8b4f34c835bf423c78a8b3edcebd5d4eec81af2d2"
+      },
+      "explicit-export/jobs/fa04/source.json": {
+        "bytes": 1058,
+        "sha256": "d2a68a655521cc3898a23a338b02af07653911aef3393f7110f460ece3a16e5e"
+      },
+      "explicit-export/manifest.json": {
+        "bytes": 1313,
+        "sha256": "d5b8a4e64650360885930eb465e0d0141d85be1ba90b17c5e612ce10585f51cc"
+      },
+      "local.toml": {
+        "bytes": 2558,
+        "sha256": "147a9437541926909edb4e958592d4ea52dca8b89b9d8d84fbcd3ba5a75e971f"
+      },
+      "state.sqlite3": {
+        "bytes": 143360,
+        "sha256": "ea1597a83739081cbd1e3fa95d7206c240c149943be01a32e85c32a0f423e6e6"
+      },
+      "unrelated.txt": {
+        "bytes": 40,
+        "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+      }
+    }
+  },
+  "environment": {
+    "editable_locations": "separate old/new checkout",
+    "git": "2.43.0",
+    "install_parallel_wall_seconds": 99.53,
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "os": "Ubuntu 24.04 WSL2",
+    "packages_both_versions": {
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "Pygments": "2.21.0",
+      "aiohappyeyeballs": "2.7.1",
+      "aiohttp": "3.14.5",
+      "aiosignal": "1.4.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.14.2",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "distro": "1.9.0",
+      "docstring_parser": "0.18.0",
+      "fastapi": "0.165.1",
+      "frozenlist": "1.8.0",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpcore2": "2.18.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.0",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "instructor": "1.18.0",
+      "jiter": "0.18.0",
+      "jobhunter-local": "0.1.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "multidict": "7.2.1",
+      "openai": "2.54.0",
+      "opentelemetry-api": "1.45.3",
+      "packaging": "26.4",
+      "pip": "24.0",
+      "pluggy": "1.7.0",
+      "propcache": "0.5.4",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pytest": "8.4.2",
+      "python-multipart": "0.0.34",
+      "referencing": "0.37.0",
+      "regex": "2026.12.2",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "rpds-py": "2026.9.1",
+      "ruff": "0.17.6",
+      "shellingham": "1.5.4",
+      "sniffio": "1.3.1",
+      "starlette": "1.10.0",
+      "tenacity": "9.2.1",
+      "tqdm": "4.70.1",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "urllib3": "2.8.0",
+      "uvicorn": "0.55.0",
+      "yarl": "1.25.1"
+    },
+    "pip_check": "pass both",
+    "python": "3.12.3",
+    "sqlite": "3.45.1"
+  },
+  "fixture": {
+    "adaptations": [
+      "fa01/fa02/fa03 and separate decoy fa04 identities",
+      "fa01 accepted v28; fa02 v30 other-translation-model; fa03 v30 then source revision 4",
+      "scratch-relative nonexistent evidence path strings; canary separate, no raw source files"
+    ],
+    "authority": "authored validated storage fixtures, seeded accepted dispositions, opaque Capability sentinel; not independent review or inference",
+    "producer": "prior tests/test_public_corpus.py _seed_source/_seed_full_chain"
+  },
+  "headers": {
+    "new/runtime/state.sqlite3": {
+      "schema_cookie": 1,
+      "write_read_format": [
+        2,
+        2
+      ]
+    },
+    "old/recovery/state.sqlite3": {
+      "schema_cookie": 1,
+      "write_read_format": [
+        2,
+        2
+      ]
+    },
+    "old/runtime/state.sqlite3": {
+      "schema_cookie": 46,
+      "write_read_format": [
+        2,
+        2
+      ]
+    },
+    "snapshot/state.sqlite3": {
+      "schema_cookie": 1,
+      "write_read_format": [
+        2,
+        2
+      ]
+    }
+  },
+  "limits": [
+    "exact reporting revision pair only, not a new schema migration or in-place downgrade",
+    "snapshot after old ordinary reads initialize all tested schema; first old read not full initialization",
+    "immutable connection reports delete but WAL header formats 2/2 unchanged; no WAL content stress or concurrency qualification",
+    "artifact history stored with fabricated path strings; no actual raw evidence relocation or arbitrary private config backup qualification",
+    "no model generation, no real data, no OS network sandbox, no JS/screenshot",
+    "full suite/CI not run, no live authorization"
+  ],
+  "network": {
+    "events": {
+      "decoy": [],
+      "new": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "old": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "recovery": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ]
+    },
+    "port": 36329,
+    "regression_events": 0
+  },
+  "new": "9b5d437dd237254f54652367dcaaef9e71d0130f",
+  "observed": {
+    "all_12_public_files_identical": true,
+    "all_24_table_rows_preserved": true,
+    "all_63_schema_objects_preserved": true,
+    "get_200_count": 39,
+    "initial_attempt": "driver erroneously compared editable project location fields, stopped before seeding, fixed to compare name/version",
+    "new_and_recovery_main_db_bytes_equal_snapshot": true,
+    "old_and_new_regressions": [
+      {
+        "passed": 31,
+        "seconds": 3.07,
+        "version": "prior"
+      },
+      {
+        "passed": 33,
+        "seconds": 4.21,
+        "version": "new"
+      }
+    ],
+    "old_original_main_db_bytes_unchanged_after_backup": true,
+    "owned_shutdowns": 3,
+    "regression_directory_check_exit": 1,
+    "regression_directory_check_reason": "prior test created empty ignored checkout/data/evidence directory, no default SQLite or corpus; both test commands exit 0; tracked clean",
+    "rehearsal_seconds": 36.4
+  },
+  "prior": "3c48515deee183306b3f2b4b166ff2361262be39",
+  "protected": {
+    "frozen_cells_executed": 0,
+    "independent_review": "open",
+    "live_E3": "HOLD",
+    "master": "28/45",
+    "production_changes": 0
+  },
+  "public_files_common": {
+    "jobs/fa01/capability.json": {
+      "bytes": 525,
+      "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+    },
+    "jobs/fa01/english-projection.json": {
+      "bytes": 887,
+      "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+    },
+    "jobs/fa01/p16-english.json": {
+      "bytes": 886,
+      "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+    },
+    "jobs/fa01/p16-original.json": {
+      "bytes": 844,
+      "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+    },
+    "jobs/fa01/source.json": {
+      "bytes": 1058,
+      "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+    },
+    "jobs/fa02/capability.json": {
+      "bytes": 525,
+      "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+    },
+    "jobs/fa02/english-projection.json": {
+      "bytes": 893,
+      "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+    },
+    "jobs/fa02/p16-english.json": {
+      "bytes": 886,
+      "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+    },
+    "jobs/fa02/p16-original.json": {
+      "bytes": 844,
+      "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+    },
+    "jobs/fa02/source.json": {
+      "bytes": 1058,
+      "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+    },
+    "jobs/fa03/source.json": {
+      "bytes": 1061,
+      "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+    },
+    "manifest.json": {
+      "bytes": 2712,
+      "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+    }
+  },
+  "scratch_sha256": {
+    "guard/sitecustomize.py": "2545f21b78a642e1017bd448e76f64c0b9fcd7ad120e49e7f4f697d05b7212e8",
+    "initial-driver.log": "6e81198436e529d02c320bbd2027b57c1ad8eb957a5534cd3df7f10dc7e3bde1",
+    "install.sh": "97afabaaf1085c9ab5c4f3f51330e0b5895aa4bca07db675ed8d40c99af37b88",
+    "new-regressions.log": "1dc2222f2acc8b002dd2fd30b0e6542a4e6dba00f53a373d227a11c6f0b7fe47",
+    "old-regressions.log": "651a178e0266c955e1b776213c7d7c5c311537d740b66f4cbe042a5d7cb6660d",
+    "rehearsal.log": "4789cd0b7715f6024d5a20e580d7a60adbe172b15e05d9fabaa9fac822b5324d",
+    "rehearse.py": "3cc9086d3ce88eab6f6055a73f0e52b602baef605279d12f61478a9dbb2e3b9c",
+    "seed.py": "6073eaaeb37e4739a347a82fead83245f1ca62fc1459bc9dd5d68cea6aeddf91"
+  },
+  "snapshot": {
+    "archive_unchanged": true,
+    "backup_api": "sqlite3 read-only source connection .backup(new destination), explicitly close both after quiescence",
+    "byte_exact_copies_before_config_rebase": true,
+    "files": {
+      "evidence/canary.txt": {
+        "bytes": 58,
+        "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+      },
+      "explicit-export/jobs/fa01/capability.json": {
+        "bytes": 525,
+        "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+      },
+      "explicit-export/jobs/fa01/english-projection.json": {
+        "bytes": 887,
+        "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+      },
+      "explicit-export/jobs/fa01/p16-english.json": {
+        "bytes": 886,
+        "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+      },
+      "explicit-export/jobs/fa01/p16-original.json": {
+        "bytes": 844,
+        "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+      },
+      "explicit-export/jobs/fa01/source.json": {
+        "bytes": 1058,
+        "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+      },
+      "explicit-export/jobs/fa02/capability.json": {
+        "bytes": 525,
+        "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+      },
+      "explicit-export/jobs/fa02/english-projection.json": {
+        "bytes": 893,
+        "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+      },
+      "explicit-export/jobs/fa02/p16-english.json": {
+        "bytes": 886,
+        "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+      },
+      "explicit-export/jobs/fa02/p16-original.json": {
+        "bytes": 844,
+        "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+      },
+      "explicit-export/jobs/fa02/source.json": {
+        "bytes": 1058,
+        "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+      },
+      "explicit-export/jobs/fa03/source.json": {
+        "bytes": 1061,
+        "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+      },
+      "explicit-export/manifest.json": {
+        "bytes": 2712,
+        "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+      },
+      "local.toml": {
+        "bytes": 2564,
+        "sha256": "22588ca37d071c9277a1b1be6124a73664c85c06b7ce7b17302efb94b24f0cee"
+      },
+      "state.sqlite3": {
+        "bytes": 253952,
+        "sha256": "c164831fb9f153ac7f45613473069fcae28b2b8e41fb548400ac70a77aa89138"
+      },
+      "unrelated.txt": {
+        "bytes": 40,
+        "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+      }
+    },
+    "old_runtime_after_backup": {
+      "evidence/canary.txt": {
+        "bytes": 58,
+        "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+      },
+      "explicit-export/jobs/fa01/capability.json": {
+        "bytes": 525,
+        "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+      },
+      "explicit-export/jobs/fa01/english-projection.json": {
+        "bytes": 887,
+        "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+      },
+      "explicit-export/jobs/fa01/p16-english.json": {
+        "bytes": 886,
+        "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+      },
+      "explicit-export/jobs/fa01/p16-original.json": {
+        "bytes": 844,
+        "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+      },
+      "explicit-export/jobs/fa01/source.json": {
+        "bytes": 1058,
+        "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+      },
+      "explicit-export/jobs/fa02/capability.json": {
+        "bytes": 525,
+        "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+      },
+      "explicit-export/jobs/fa02/english-projection.json": {
+        "bytes": 893,
+        "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+      },
+      "explicit-export/jobs/fa02/p16-english.json": {
+        "bytes": 886,
+        "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+      },
+      "explicit-export/jobs/fa02/p16-original.json": {
+        "bytes": 844,
+        "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+      },
+      "explicit-export/jobs/fa02/source.json": {
+        "bytes": 1058,
+        "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+      },
+      "explicit-export/jobs/fa03/source.json": {
+        "bytes": 1061,
+        "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+      },
+      "explicit-export/manifest.json": {
+        "bytes": 2712,
+        "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+      },
+      "local.toml": {
+        "bytes": 2564,
+        "sha256": "22588ca37d071c9277a1b1be6124a73664c85c06b7ce7b17302efb94b24f0cee"
+      },
+      "state.sqlite3": {
+        "bytes": 253952,
+        "sha256": "c94cda608b1f93e2ba40321fd31f46512052bf52667542d35d6d002421d3df3e"
+      },
+      "state.sqlite3-shm": {
+        "bytes": 32768,
+        "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+      },
+      "state.sqlite3-wal": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unrelated.txt": {
+        "bytes": 40,
+        "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+      }
+    },
+    "old_runtime_before_backup": {
+      "evidence/canary.txt": {
+        "bytes": 58,
+        "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+      },
+      "explicit-export/jobs/fa01/capability.json": {
+        "bytes": 525,
+        "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+      },
+      "explicit-export/jobs/fa01/english-projection.json": {
+        "bytes": 887,
+        "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+      },
+      "explicit-export/jobs/fa01/p16-english.json": {
+        "bytes": 886,
+        "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+      },
+      "explicit-export/jobs/fa01/p16-original.json": {
+        "bytes": 844,
+        "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+      },
+      "explicit-export/jobs/fa01/source.json": {
+        "bytes": 1058,
+        "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+      },
+      "explicit-export/jobs/fa02/capability.json": {
+        "bytes": 525,
+        "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+      },
+      "explicit-export/jobs/fa02/english-projection.json": {
+        "bytes": 893,
+        "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+      },
+      "explicit-export/jobs/fa02/p16-english.json": {
+        "bytes": 886,
+        "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+      },
+      "explicit-export/jobs/fa02/p16-original.json": {
+        "bytes": 844,
+        "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+      },
+      "explicit-export/jobs/fa02/source.json": {
+        "bytes": 1058,
+        "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+      },
+      "explicit-export/jobs/fa03/source.json": {
+        "bytes": 1061,
+        "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+      },
+      "explicit-export/manifest.json": {
+        "bytes": 2712,
+        "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+      },
+      "local.toml": {
+        "bytes": 2564,
+        "sha256": "22588ca37d071c9277a1b1be6124a73664c85c06b7ce7b17302efb94b24f0cee"
+      },
+      "state.sqlite3": {
+        "bytes": 253952,
+        "sha256": "c94cda608b1f93e2ba40321fd31f46512052bf52667542d35d6d002421d3df3e"
+      },
+      "state.sqlite3-shm": {
+        "bytes": 32768,
+        "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+      },
+      "state.sqlite3-wal": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unrelated.txt": {
+        "bytes": 40,
+        "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+      }
+    },
+    "old_runtime_unchanged_after_backup": true,
+    "snapshot_has_no_wal_shm": true
+  },
+  "stages": {
+    "new": {
+      "all_final_rows_and_schema_equal_snapshot": true,
+      "cli": {
+        "export": {
+          "exit": 0
+        },
+        "list": {
+          "exit": 0
+        },
+        "manifest_status": {
+          "exit": 0
+        },
+        "report": {
+          "exit": 0,
+          "lines": [
+            "Configured readiness (up to 5,000 current parsed jobs; not stored inventory)",
+            "Current effective English projections: 1",
+            "Accepted current English P1.6: 1",
+            "Current Capability chains: 1",
+            "English projection: english-projection-v2",
+            "Action queues (translation missing means no matching configured projection)",
+            "Translation missing (2): fa02, fa03",
+            "Accepted analyzed jobs: 1",
+            "fa01: detail=1, translation=1, p16=1, capability=1"
+          ]
+        },
+        "review_fa01": {
+          "exit": 0,
+          "lines": [
+            "Artifact: 1",
+            "Model: analysis-model",
+            "Contract: job-analysis-english-v28 / job-analysis-v5",
+            "Semantic review: accepted",
+            "Reviewed at: 2026-08-16T18:05:00+00:00"
+          ]
+        },
+        "review_fa02": {
+          "exit": 2,
+          "lines": [
+            "P1.6 semantic review failed: No configured current English projection exists"
+          ]
+        },
+        "review_fa03": {
+          "exit": 2,
+          "lines": [
+            "P1.6 semantic review failed: No configured current English projection exists"
+          ]
+        },
+        "show_fa01": {
+          "exit": 0,
+          "lines": [
+            "Stored latest-source projection; not a configured-currentness check.",
+            "English projection: fa01",
+            "Source semantic version: 1",
+            "Provider: lm-studio-translation-v2",
+            "Model: translation-model",
+            "Schema: english-projection-v2",
+            "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+            "Job description:"
+          ]
+        },
+        "show_fa02": {
+          "exit": 0,
+          "lines": [
+            "Stored latest-source projection; not a configured-currentness check.",
+            "English projection: fa02",
+            "Source semantic version: 2",
+            "Provider: lm-studio-translation-v2",
+            "Model: other-translation-model",
+            "Schema: english-projection-v2",
+            "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+            "Job description:"
+          ]
+        },
+        "show_fa03": {
+          "exit": 1,
+          "lines": [
+            "Job 'fa03' has no English artifact for its latest semantic version."
+          ]
+        },
+        "status": {
+          "exit": 0,
+          "lines": [
+            "English translation corpus status (stored inventory)",
+            "Translation enabled: yes",
+            "Automatic after sync: no",
+            "Provider: lm-studio",
+            "Model: translation-model",
+            "External translation service: no",
+            "Latest parsed source versions (up to 5000): 3",
+            "Sampled source versions with a stored English artifact: 2",
+            "Sampled source versions without a stored English artifact: 1",
+            "Any stored provider/model/schema; not configured processing readiness. Use jobhunter report for configured dependency queues."
+          ]
+        },
+        "verify": {
+          "exit": 0
+        },
+        "verify_existing": {
+          "exit": 0
+        }
+      },
+      "export_counts": {
+        "capabilities": 2,
+        "english_projections": 2,
+        "jobs": 3,
+        "p16_english": 2,
+        "p16_original": 2,
+        "sources": 3
+      },
+      "first_read_rows_and_schema_equal_snapshot": true,
+      "http": {
+        "capability": {
+          "fa01": "Current",
+          "fa02": "Stale dependency",
+          "fa03": "Not built"
+        },
+        "dashboard": {
+          "Current parsed": "3",
+          "Detail available": "3",
+          "Discovered jobs": "3",
+          "Stored English v2": "2",
+          "Stored accepted English": "2"
+        },
+        "details": {
+          "fa01": [
+            "English v2 ready",
+            "English analysis accepted",
+            "Original analysis ready"
+          ],
+          "fa02": [
+            "English missing for configuration",
+            "English analysis missing for configured dependency",
+            "Original analysis ready"
+          ],
+          "fa03": [
+            "English missing for configuration",
+            "English analysis missing for configured dependency",
+            "Original analysis missing"
+          ]
+        },
+        "filters": {
+          "analysis=available": [
+            "fa01",
+            "fa02"
+          ],
+          "analysis=missing": [
+            "fa03"
+          ],
+          "translation=available": [
+            "fa01",
+            "fa02"
+          ],
+          "translation=missing": [
+            "fa03"
+          ]
+        },
+        "gets": {
+          "/": 200,
+          "/jobs": 200,
+          "/jobs/fa01": 200,
+          "/jobs/fa01/capability-intelligence": 200,
+          "/jobs/fa02": 200,
+          "/jobs/fa02/capability-intelligence": 200,
+          "/jobs/fa03": 200,
+          "/jobs/fa03/capability-intelligence": 200,
+          "/jobs?analysis=available": 200,
+          "/jobs?analysis=missing": 200,
+          "/jobs?translation=available": 200,
+          "/jobs?translation=missing": 200,
+          "/report": 200
+        },
+        "new_notice_fa02": true,
+        "report": {
+          "Accepted P1.6": "1",
+          "Capability chains": "1",
+          "Discovered": "3",
+          "English projections": "1",
+          "Parsed": "3",
+          "Pending P1.6": "0"
+        }
+      },
+      "runtime_files_after": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "explicit-export/jobs/fa01/capability.json": {
+          "bytes": 525,
+          "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+        },
+        "explicit-export/jobs/fa01/english-projection.json": {
+          "bytes": 887,
+          "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+        },
+        "explicit-export/jobs/fa01/p16-english.json": {
+          "bytes": 886,
+          "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+        },
+        "explicit-export/jobs/fa01/p16-original.json": {
+          "bytes": 844,
+          "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+        },
+        "explicit-export/jobs/fa01/source.json": {
+          "bytes": 1058,
+          "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+        },
+        "explicit-export/jobs/fa02/capability.json": {
+          "bytes": 525,
+          "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+        },
+        "explicit-export/jobs/fa02/english-projection.json": {
+          "bytes": 893,
+          "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+        },
+        "explicit-export/jobs/fa02/p16-english.json": {
+          "bytes": 886,
+          "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+        },
+        "explicit-export/jobs/fa02/p16-original.json": {
+          "bytes": 844,
+          "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+        },
+        "explicit-export/jobs/fa02/source.json": {
+          "bytes": 1058,
+          "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+        },
+        "explicit-export/jobs/fa03/source.json": {
+          "bytes": 1061,
+          "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+        },
+        "explicit-export/manifest.json": {
+          "bytes": 2712,
+          "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+        },
+        "local.toml": {
+          "bytes": 2564,
+          "sha256": "cd46ca78fc3d73a898894c8f61bd79254e6323bbf68bcb3c0c85249c42100216"
+        },
+        "state.sqlite3": {
+          "bytes": 253952,
+          "sha256": "c164831fb9f153ac7f45613473069fcae28b2b8e41fb548400ac70a77aa89138"
+        },
+        "state.sqlite3-shm": {
+          "bytes": 32768,
+          "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+        },
+        "state.sqlite3-wal": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "runtime_files_after_first_cli": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "explicit-export/jobs/fa01/capability.json": {
+          "bytes": 525,
+          "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+        },
+        "explicit-export/jobs/fa01/english-projection.json": {
+          "bytes": 887,
+          "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+        },
+        "explicit-export/jobs/fa01/p16-english.json": {
+          "bytes": 886,
+          "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+        },
+        "explicit-export/jobs/fa01/p16-original.json": {
+          "bytes": 844,
+          "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+        },
+        "explicit-export/jobs/fa01/source.json": {
+          "bytes": 1058,
+          "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+        },
+        "explicit-export/jobs/fa02/capability.json": {
+          "bytes": 525,
+          "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+        },
+        "explicit-export/jobs/fa02/english-projection.json": {
+          "bytes": 893,
+          "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+        },
+        "explicit-export/jobs/fa02/p16-english.json": {
+          "bytes": 886,
+          "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+        },
+        "explicit-export/jobs/fa02/p16-original.json": {
+          "bytes": 844,
+          "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+        },
+        "explicit-export/jobs/fa02/source.json": {
+          "bytes": 1058,
+          "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+        },
+        "explicit-export/jobs/fa03/source.json": {
+          "bytes": 1061,
+          "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+        },
+        "explicit-export/manifest.json": {
+          "bytes": 2712,
+          "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+        },
+        "local.toml": {
+          "bytes": 2564,
+          "sha256": "cd46ca78fc3d73a898894c8f61bd79254e6323bbf68bcb3c0c85249c42100216"
+        },
+        "state.sqlite3": {
+          "bytes": 253952,
+          "sha256": "c164831fb9f153ac7f45613473069fcae28b2b8e41fb548400ac70a77aa89138"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "runtime_files_before": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "explicit-export/jobs/fa01/capability.json": {
+          "bytes": 525,
+          "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+        },
+        "explicit-export/jobs/fa01/english-projection.json": {
+          "bytes": 887,
+          "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+        },
+        "explicit-export/jobs/fa01/p16-english.json": {
+          "bytes": 886,
+          "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+        },
+        "explicit-export/jobs/fa01/p16-original.json": {
+          "bytes": 844,
+          "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+        },
+        "explicit-export/jobs/fa01/source.json": {
+          "bytes": 1058,
+          "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+        },
+        "explicit-export/jobs/fa02/capability.json": {
+          "bytes": 525,
+          "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+        },
+        "explicit-export/jobs/fa02/english-projection.json": {
+          "bytes": 893,
+          "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+        },
+        "explicit-export/jobs/fa02/p16-english.json": {
+          "bytes": 886,
+          "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+        },
+        "explicit-export/jobs/fa02/p16-original.json": {
+          "bytes": 844,
+          "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+        },
+        "explicit-export/jobs/fa02/source.json": {
+          "bytes": 1058,
+          "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+        },
+        "explicit-export/jobs/fa03/source.json": {
+          "bytes": 1061,
+          "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+        },
+        "explicit-export/manifest.json": {
+          "bytes": 2712,
+          "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+        },
+        "local.toml": {
+          "bytes": 2564,
+          "sha256": "cd46ca78fc3d73a898894c8f61bd79254e6323bbf68bcb3c0c85249c42100216"
+        },
+        "state.sqlite3": {
+          "bytes": 253952,
+          "sha256": "c164831fb9f153ac7f45613473069fcae28b2b8e41fb548400ac70a77aa89138"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "schema_after": {
+        "entries": 63,
+        "pragmas": {
+          "application_id": 0,
+          "encoding": "UTF-8",
+          "freelist_count": 0,
+          "journal_mode": "wal",
+          "page_count": 62,
+          "page_size": 4096,
+          "schema_version": 1,
+          "user_version": 0
+        },
+        "sha256": "190f7c93fe6f838f05f27aec46ce3ed25a898f8b9440da9c05e9fda3b69f271e"
+      },
+      "schema_first_cli": {
+        "entries": 63,
+        "pragmas": {
+          "application_id": 0,
+          "encoding": "UTF-8",
+          "freelist_count": 0,
+          "journal_mode": "wal",
+          "page_count": 62,
+          "page_size": 4096,
+          "schema_version": 1,
+          "user_version": 0
+        },
+        "sha256": "190f7c93fe6f838f05f27aec46ce3ed25a898f8b9440da9c05e9fda3b69f271e"
+      },
+      "shutdown_exit": 0
+    },
+    "old": {
+      "all_final_rows_and_schema_equal_snapshot": true,
+      "cli": {
+        "export": {
+          "exit": 0
+        },
+        "list": {
+          "exit": 0
+        },
+        "manifest_status": {
+          "exit": 0
+        },
+        "report": {
+          "exit": 0,
+          "lines": [
+            "Current corpus",
+            "Current effective English projections: 1",
+            "Accepted current English P1.6: 1",
+            "Current Capability chains: 1",
+            "English projection: english-projection-v2",
+            "Action queues",
+            "Translation missing (2): fa02, fa03",
+            "Accepted analyzed jobs: 1",
+            "fa01: detail=1, translation=1, p16=1, capability=1"
+          ]
+        },
+        "review_fa01": {
+          "exit": 0,
+          "lines": [
+            "Artifact: 1",
+            "Model: analysis-model",
+            "Contract: job-analysis-english-v28 / job-analysis-v5",
+            "Semantic review: accepted",
+            "Reviewed at: 2026-08-16T18:05:00+00:00"
+          ]
+        },
+        "review_fa02": {
+          "exit": 2,
+          "lines": [
+            "P1.6 semantic review failed: No configured current English projection exists"
+          ]
+        },
+        "review_fa03": {
+          "exit": 2,
+          "lines": [
+            "P1.6 semantic review failed: No configured current English projection exists"
+          ]
+        },
+        "show_fa01": {
+          "exit": 0,
+          "lines": [
+            "English projection: fa01",
+            "Source semantic version: 1",
+            "Provider: lm-studio-translation-v2",
+            "Model: translation-model",
+            "Schema: english-projection-v2",
+            "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+            "Job description:"
+          ]
+        },
+        "show_fa02": {
+          "exit": 0,
+          "lines": [
+            "English projection: fa02",
+            "Source semantic version: 2",
+            "Provider: lm-studio-translation-v2",
+            "Model: other-translation-model",
+            "Schema: english-projection-v2",
+            "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+            "Job description:"
+          ]
+        },
+        "show_fa03": {
+          "exit": 1,
+          "lines": [
+            "Job 'fa03' has no English artifact for its latest semantic version."
+          ]
+        },
+        "status": {
+          "exit": 0,
+          "lines": [
+            "English translation corpus status",
+            "Translation enabled: yes",
+            "Automatic after sync: no",
+            "Provider: lm-studio",
+            "Model: translation-model",
+            "External translation service: no",
+            "Latest parsed source versions: 3",
+            "Current English artifacts: 2",
+            "Source versions without current English artifact: 1"
+          ]
+        },
+        "verify": {
+          "exit": 0
+        }
+      },
+      "export_counts": {
+        "capabilities": 2,
+        "english_projections": 2,
+        "jobs": 3,
+        "p16_english": 2,
+        "p16_original": 2,
+        "sources": 3
+      },
+      "first_read_rows_and_schema_equal_snapshot": false,
+      "http": {
+        "capability": {
+          "fa01": "Current",
+          "fa02": "Stale dependency",
+          "fa03": "Not built"
+        },
+        "dashboard": {
+          "Current parsed": "3",
+          "Detail available": "3",
+          "Discovered jobs": "3",
+          "English analysis current": "2",
+          "English v2 current": "2"
+        },
+        "details": {
+          "fa01": [
+            "English v2 ready",
+            "English analysis accepted",
+            "Original analysis ready"
+          ],
+          "fa02": [
+            "English missing",
+            "English analysis missing",
+            "Original analysis ready"
+          ],
+          "fa03": [
+            "English missing",
+            "English analysis missing",
+            "Original analysis missing"
+          ]
+        },
+        "filters": {
+          "analysis=available": [
+            "fa01",
+            "fa02"
+          ],
+          "analysis=missing": [
+            "fa03"
+          ],
+          "translation=available": [
+            "fa01",
+            "fa02"
+          ],
+          "translation=missing": [
+            "fa03"
+          ]
+        },
+        "gets": {
+          "/": 200,
+          "/jobs": 200,
+          "/jobs/fa01": 200,
+          "/jobs/fa01/capability-intelligence": 200,
+          "/jobs/fa02": 200,
+          "/jobs/fa02/capability-intelligence": 200,
+          "/jobs/fa03": 200,
+          "/jobs/fa03/capability-intelligence": 200,
+          "/jobs?analysis=available": 200,
+          "/jobs?analysis=missing": 200,
+          "/jobs?translation=available": 200,
+          "/jobs?translation=missing": 200,
+          "/report": 200
+        },
+        "new_notice_fa02": false,
+        "report": {
+          "Accepted P1.6": "1",
+          "Capability chains": "1",
+          "Discovered": "3",
+          "English projections": "1",
+          "Parsed": "3",
+          "Pending P1.6": "0"
+        }
+      },
+      "runtime_files_after": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "explicit-export/jobs/fa01/capability.json": {
+          "bytes": 525,
+          "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+        },
+        "explicit-export/jobs/fa01/english-projection.json": {
+          "bytes": 887,
+          "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+        },
+        "explicit-export/jobs/fa01/p16-english.json": {
+          "bytes": 886,
+          "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+        },
+        "explicit-export/jobs/fa01/p16-original.json": {
+          "bytes": 844,
+          "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+        },
+        "explicit-export/jobs/fa01/source.json": {
+          "bytes": 1058,
+          "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+        },
+        "explicit-export/jobs/fa02/capability.json": {
+          "bytes": 525,
+          "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+        },
+        "explicit-export/jobs/fa02/english-projection.json": {
+          "bytes": 893,
+          "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+        },
+        "explicit-export/jobs/fa02/p16-english.json": {
+          "bytes": 886,
+          "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+        },
+        "explicit-export/jobs/fa02/p16-original.json": {
+          "bytes": 844,
+          "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+        },
+        "explicit-export/jobs/fa02/source.json": {
+          "bytes": 1058,
+          "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+        },
+        "explicit-export/jobs/fa03/source.json": {
+          "bytes": 1061,
+          "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+        },
+        "explicit-export/manifest.json": {
+          "bytes": 2712,
+          "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+        },
+        "local.toml": {
+          "bytes": 2564,
+          "sha256": "22588ca37d071c9277a1b1be6124a73664c85c06b7ce7b17302efb94b24f0cee"
+        },
+        "state.sqlite3": {
+          "bytes": 253952,
+          "sha256": "c94cda608b1f93e2ba40321fd31f46512052bf52667542d35d6d002421d3df3e"
+        },
+        "state.sqlite3-shm": {
+          "bytes": 32768,
+          "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+        },
+        "state.sqlite3-wal": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "runtime_files_after_first_cli": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "local.toml": {
+          "bytes": 2564,
+          "sha256": "22588ca37d071c9277a1b1be6124a73664c85c06b7ce7b17302efb94b24f0cee"
+        },
+        "state.sqlite3": {
+          "bytes": 143360,
+          "sha256": "3efa6b640a373f56fe6c32b290883948eba63235bc0c2a051ee407f51d8695ba"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "runtime_files_before": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "local.toml": {
+          "bytes": 2564,
+          "sha256": "22588ca37d071c9277a1b1be6124a73664c85c06b7ce7b17302efb94b24f0cee"
+        },
+        "state.sqlite3": {
+          "bytes": 143360,
+          "sha256": "3efa6b640a373f56fe6c32b290883948eba63235bc0c2a051ee407f51d8695ba"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "schema_after": {
+        "entries": 63,
+        "pragmas": {
+          "application_id": 0,
+          "encoding": "UTF-8",
+          "freelist_count": 0,
+          "journal_mode": "wal",
+          "page_count": 62,
+          "page_size": 4096,
+          "schema_version": 46,
+          "user_version": 0
+        },
+        "sha256": "190f7c93fe6f838f05f27aec46ce3ed25a898f8b9440da9c05e9fda3b69f271e"
+      },
+      "schema_first_cli": {
+        "entries": 30,
+        "pragmas": {
+          "application_id": 0,
+          "encoding": "UTF-8",
+          "freelist_count": 0,
+          "journal_mode": "wal",
+          "page_count": 35,
+          "page_size": 4096,
+          "schema_version": 21,
+          "user_version": 0
+        },
+        "sha256": "26a7fb4b2ccc2057eb419059eec6e4eedda2a453b4025e481dcae6811ff7409b"
+      },
+      "shutdown_exit": 0
+    },
+    "recovery": {
+      "all_final_rows_and_schema_equal_snapshot": true,
+      "cli": {
+        "export": {
+          "exit": 0
+        },
+        "list": {
+          "exit": 0
+        },
+        "manifest_status": {
+          "exit": 0
+        },
+        "report": {
+          "exit": 0,
+          "lines": [
+            "Current corpus",
+            "Current effective English projections: 1",
+            "Accepted current English P1.6: 1",
+            "Current Capability chains: 1",
+            "English projection: english-projection-v2",
+            "Action queues",
+            "Translation missing (2): fa02, fa03",
+            "Accepted analyzed jobs: 1",
+            "fa01: detail=1, translation=1, p16=1, capability=1"
+          ]
+        },
+        "review_fa01": {
+          "exit": 0,
+          "lines": [
+            "Artifact: 1",
+            "Model: analysis-model",
+            "Contract: job-analysis-english-v28 / job-analysis-v5",
+            "Semantic review: accepted",
+            "Reviewed at: 2026-08-16T18:05:00+00:00"
+          ]
+        },
+        "review_fa02": {
+          "exit": 2,
+          "lines": [
+            "P1.6 semantic review failed: No configured current English projection exists"
+          ]
+        },
+        "review_fa03": {
+          "exit": 2,
+          "lines": [
+            "P1.6 semantic review failed: No configured current English projection exists"
+          ]
+        },
+        "show_fa01": {
+          "exit": 0,
+          "lines": [
+            "English projection: fa01",
+            "Source semantic version: 1",
+            "Provider: lm-studio-translation-v2",
+            "Model: translation-model",
+            "Schema: english-projection-v2",
+            "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+            "Job description:"
+          ]
+        },
+        "show_fa02": {
+          "exit": 0,
+          "lines": [
+            "English projection: fa02",
+            "Source semantic version: 2",
+            "Provider: lm-studio-translation-v2",
+            "Model: other-translation-model",
+            "Schema: english-projection-v2",
+            "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+            "Job description:"
+          ]
+        },
+        "show_fa03": {
+          "exit": 1,
+          "lines": [
+            "Job 'fa03' has no English artifact for its latest semantic version."
+          ]
+        },
+        "status": {
+          "exit": 0,
+          "lines": [
+            "English translation corpus status",
+            "Translation enabled: yes",
+            "Automatic after sync: no",
+            "Provider: lm-studio",
+            "Model: translation-model",
+            "External translation service: no",
+            "Latest parsed source versions: 3",
+            "Current English artifacts: 2",
+            "Source versions without current English artifact: 1"
+          ]
+        },
+        "verify": {
+          "exit": 0
+        },
+        "verify_existing": {
+          "exit": 0
+        }
+      },
+      "export_counts": {
+        "capabilities": 2,
+        "english_projections": 2,
+        "jobs": 3,
+        "p16_english": 2,
+        "p16_original": 2,
+        "sources": 3
+      },
+      "first_read_rows_and_schema_equal_snapshot": true,
+      "http": {
+        "capability": {
+          "fa01": "Current",
+          "fa02": "Stale dependency",
+          "fa03": "Not built"
+        },
+        "dashboard": {
+          "Current parsed": "3",
+          "Detail available": "3",
+          "Discovered jobs": "3",
+          "English analysis current": "2",
+          "English v2 current": "2"
+        },
+        "details": {
+          "fa01": [
+            "English v2 ready",
+            "English analysis accepted",
+            "Original analysis ready"
+          ],
+          "fa02": [
+            "English missing",
+            "English analysis missing",
+            "Original analysis ready"
+          ],
+          "fa03": [
+            "English missing",
+            "English analysis missing",
+            "Original analysis missing"
+          ]
+        },
+        "filters": {
+          "analysis=available": [
+            "fa01",
+            "fa02"
+          ],
+          "analysis=missing": [
+            "fa03"
+          ],
+          "translation=available": [
+            "fa01",
+            "fa02"
+          ],
+          "translation=missing": [
+            "fa03"
+          ]
+        },
+        "gets": {
+          "/": 200,
+          "/jobs": 200,
+          "/jobs/fa01": 200,
+          "/jobs/fa01/capability-intelligence": 200,
+          "/jobs/fa02": 200,
+          "/jobs/fa02/capability-intelligence": 200,
+          "/jobs/fa03": 200,
+          "/jobs/fa03/capability-intelligence": 200,
+          "/jobs?analysis=available": 200,
+          "/jobs?analysis=missing": 200,
+          "/jobs?translation=available": 200,
+          "/jobs?translation=missing": 200,
+          "/report": 200
+        },
+        "new_notice_fa02": false,
+        "report": {
+          "Accepted P1.6": "1",
+          "Capability chains": "1",
+          "Discovered": "3",
+          "English projections": "1",
+          "Parsed": "3",
+          "Pending P1.6": "0"
+        }
+      },
+      "runtime_files_after": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "explicit-export/jobs/fa01/capability.json": {
+          "bytes": 525,
+          "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+        },
+        "explicit-export/jobs/fa01/english-projection.json": {
+          "bytes": 887,
+          "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+        },
+        "explicit-export/jobs/fa01/p16-english.json": {
+          "bytes": 886,
+          "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+        },
+        "explicit-export/jobs/fa01/p16-original.json": {
+          "bytes": 844,
+          "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+        },
+        "explicit-export/jobs/fa01/source.json": {
+          "bytes": 1058,
+          "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+        },
+        "explicit-export/jobs/fa02/capability.json": {
+          "bytes": 525,
+          "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+        },
+        "explicit-export/jobs/fa02/english-projection.json": {
+          "bytes": 893,
+          "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+        },
+        "explicit-export/jobs/fa02/p16-english.json": {
+          "bytes": 886,
+          "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+        },
+        "explicit-export/jobs/fa02/p16-original.json": {
+          "bytes": 844,
+          "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+        },
+        "explicit-export/jobs/fa02/source.json": {
+          "bytes": 1058,
+          "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+        },
+        "explicit-export/jobs/fa03/source.json": {
+          "bytes": 1061,
+          "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+        },
+        "explicit-export/manifest.json": {
+          "bytes": 2712,
+          "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+        },
+        "local.toml": {
+          "bytes": 2567,
+          "sha256": "777a9e117a1d1eebcd44fb45109bc22a23d89197b44a6e7c5824527634b48482"
+        },
+        "state.sqlite3": {
+          "bytes": 253952,
+          "sha256": "c164831fb9f153ac7f45613473069fcae28b2b8e41fb548400ac70a77aa89138"
+        },
+        "state.sqlite3-shm": {
+          "bytes": 32768,
+          "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+        },
+        "state.sqlite3-wal": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "runtime_files_after_first_cli": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "explicit-export/jobs/fa01/capability.json": {
+          "bytes": 525,
+          "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+        },
+        "explicit-export/jobs/fa01/english-projection.json": {
+          "bytes": 887,
+          "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+        },
+        "explicit-export/jobs/fa01/p16-english.json": {
+          "bytes": 886,
+          "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+        },
+        "explicit-export/jobs/fa01/p16-original.json": {
+          "bytes": 844,
+          "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+        },
+        "explicit-export/jobs/fa01/source.json": {
+          "bytes": 1058,
+          "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+        },
+        "explicit-export/jobs/fa02/capability.json": {
+          "bytes": 525,
+          "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+        },
+        "explicit-export/jobs/fa02/english-projection.json": {
+          "bytes": 893,
+          "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+        },
+        "explicit-export/jobs/fa02/p16-english.json": {
+          "bytes": 886,
+          "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+        },
+        "explicit-export/jobs/fa02/p16-original.json": {
+          "bytes": 844,
+          "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+        },
+        "explicit-export/jobs/fa02/source.json": {
+          "bytes": 1058,
+          "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+        },
+        "explicit-export/jobs/fa03/source.json": {
+          "bytes": 1061,
+          "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+        },
+        "explicit-export/manifest.json": {
+          "bytes": 2712,
+          "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+        },
+        "local.toml": {
+          "bytes": 2567,
+          "sha256": "777a9e117a1d1eebcd44fb45109bc22a23d89197b44a6e7c5824527634b48482"
+        },
+        "state.sqlite3": {
+          "bytes": 253952,
+          "sha256": "c164831fb9f153ac7f45613473069fcae28b2b8e41fb548400ac70a77aa89138"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "runtime_files_before": {
+        "evidence/canary.txt": {
+          "bytes": 58,
+          "sha256": "95aaec881aab74f27c79bbd3d00a8997822578bf81992772ccc2d037fa63abb4"
+        },
+        "explicit-export/jobs/fa01/capability.json": {
+          "bytes": 525,
+          "sha256": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a"
+        },
+        "explicit-export/jobs/fa01/english-projection.json": {
+          "bytes": 887,
+          "sha256": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044"
+        },
+        "explicit-export/jobs/fa01/p16-english.json": {
+          "bytes": 886,
+          "sha256": "f373f9fecc6b1767346f2463010d1a43dc2e79f28a32033ca05b042b011cc7a7"
+        },
+        "explicit-export/jobs/fa01/p16-original.json": {
+          "bytes": 844,
+          "sha256": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e"
+        },
+        "explicit-export/jobs/fa01/source.json": {
+          "bytes": 1058,
+          "sha256": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf"
+        },
+        "explicit-export/jobs/fa02/capability.json": {
+          "bytes": 525,
+          "sha256": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492"
+        },
+        "explicit-export/jobs/fa02/english-projection.json": {
+          "bytes": 893,
+          "sha256": "54b5fb531ca0272d8a01e8143a433a0b2132031e17ea80093b41346ceda12eb9"
+        },
+        "explicit-export/jobs/fa02/p16-english.json": {
+          "bytes": 886,
+          "sha256": "71b91ba156ac8f3cc3fe70c501caceac955e725394b23d038e381b29b5bb8cb2"
+        },
+        "explicit-export/jobs/fa02/p16-original.json": {
+          "bytes": 844,
+          "sha256": "3292d75d1111b43d1d891e04370157b664119e52d3909f26c414ecb003d4aa3c"
+        },
+        "explicit-export/jobs/fa02/source.json": {
+          "bytes": 1058,
+          "sha256": "8e325d08bfb614dc875f753f83fff7a00e5512da711196d6a8278e546bfac035"
+        },
+        "explicit-export/jobs/fa03/source.json": {
+          "bytes": 1061,
+          "sha256": "7233fd8911b6a71b3c0f3260fe0eb2020e4fd88b11ebcd3eca36083291c1e672"
+        },
+        "explicit-export/manifest.json": {
+          "bytes": 2712,
+          "sha256": "396d0ed4033a36e60852f92e7c4186174e1dfd30548ee0769ca91dd46077efb7"
+        },
+        "local.toml": {
+          "bytes": 2567,
+          "sha256": "777a9e117a1d1eebcd44fb45109bc22a23d89197b44a6e7c5824527634b48482"
+        },
+        "state.sqlite3": {
+          "bytes": 253952,
+          "sha256": "c164831fb9f153ac7f45613473069fcae28b2b8e41fb548400ac70a77aa89138"
+        },
+        "unrelated.txt": {
+          "bytes": 40,
+          "sha256": "8446be55ae12a662ede935d21c187b9dc56823333719a7de6ec9462d06d5ef80"
+        }
+      },
+      "schema_after": {
+        "entries": 63,
+        "pragmas": {
+          "application_id": 0,
+          "encoding": "UTF-8",
+          "freelist_count": 0,
+          "journal_mode": "wal",
+          "page_count": 62,
+          "page_size": 4096,
+          "schema_version": 1,
+          "user_version": 0
+        },
+        "sha256": "190f7c93fe6f838f05f27aec46ce3ed25a898f8b9440da9c05e9fda3b69f271e"
+      },
+      "schema_first_cli": {
+        "entries": 63,
+        "pragmas": {
+          "application_id": 0,
+          "encoding": "UTF-8",
+          "freelist_count": 0,
+          "journal_mode": "wal",
+          "page_count": 62,
+          "page_size": 4096,
+          "schema_version": 1,
+          "user_version": 0
+        },
+        "sha256": "190f7c93fe6f838f05f27aec46ce3ed25a898f8b9440da9c05e9fda3b69f271e"
+      },
+      "shutdown_exit": 0
+    }
+  },
+  "status": "pass_bounded_reporting_upgrade_and_snapshot_recovery"
+}
