@@ -123,7 +123,7 @@ Details missing: 0
 No matching jobs.
 ```
 
-This is the statically traced expected output, not a fresh application run from the onboarding audit. In an existing installation, counts depend on the selected database and list filters; do not assume zero. These commands do not call Jobinja or LM Studio. `doctor` is a model-aware preflight, not part of this baseline.
+The original onboarding audit statically traced this output. A later [disposable WSL qualification](working-memory/2026-12-04_WSL_FRESH_INSTALL_RUNTIME_ISOLATION.md) executed the installed CLI and loopback app at exact published source with scratch-only blank state and verified this output. In an existing installation, counts depend on the selected database and list filters; do not assume zero. These commands do not call Jobinja or LM Studio. `doctor` is a model-aware preflight, not part of this baseline.
 
 Separately, `jobhunter-corpus status` reads the repository manifest without loading runtime settings or querying SQLite; use its current counts instead of dated README counts. Corpus export/verify use SQLite and are not necessary for this path. The [fabricated walkthrough](demo/README.md) is the recommended first check when you have no application installation or local state.
 
@@ -145,7 +145,7 @@ http://127.0.0.1:8765/
 
 The launcher binds to loopback by default and refuses non-loopback binding unless `--allow-network` is explicitly supplied.
 
-A new local database may be empty (or initially absent until a local read/startup initializes it). That is valid. Browser startup selects the configured runtime; it does not seed it with the committed `corpus/` or the development fixtures. For an existing installation, use its own known config and data paths. No browser startup or screenshot was executed in the onboarding audit.
+A new local database may be empty (or initially absent until a local read/startup initializes it). That is valid. Browser startup selects the configured runtime; it does not seed it with the committed `corpus/` or the development fixtures. For an existing installation, use its own known config and data paths. No browser startup or screenshot was executed in the original onboarding audit. The later [WSL qualification](working-memory/2026-12-04_WSL_FRESH_INSTALL_RUNTIME_ISOLATION.md) verified actual loopback startup, GET empty-state pages and clean shutdown; it did not capture screenshots or use a populated runtime.
 
 Useful launcher options:
 

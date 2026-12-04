@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-12-04 fresh WSL installation and isolation:** [Qualification receipt](working-memory/2026-12-04_WSL_FRESH_INSTALL_RUNTIME_ISOLATION.md) — exact 09f0950 sparse clean source checkout, fresh Python 3.12 environment, init/plan/list and real loopback GET empty-state app passed; explicit config and field override isolation, integrity and clean shutdown/cleanup verified. Existing checkout untouched; no semantic/production or workflow changes, independent review open, live E3 HOLD; 28/45.
+
 **2026-12-04 public onboarding and offline reproducibility:** [Onboarding receipt](working-memory/2026-12-04_PUBLIC_ONBOARDING_OFFLINE_REPRODUCIBILITY.md) — current-status pointers, explicit fresh/existing/corpus/fixture routes, existing fabricated demo; exact unchanged archive and checkout-shaped Node entrypoint executed twice each, identical mechanical result. Full checkout/install/browser unavailable; no candidate, CI or production changes, independent review open, live E3 HOLD; 28/45.
 
 **2026-12-04 semantic-composition review readiness:** [Protocol and exposed dry-run package](working-memory/2026-12-04_P16_SEMANTIC_COMPOSITION_REVIEW_READINESS.md) — fixed source-first reviewer form, independent case seal/gate proposed; nine retained CI cases traced and archive/manifest/core verified. No new semantic cases, actual independent review or adoption; no candidate or CI changes, WSL offline, live E3 HOLD; 28/45.

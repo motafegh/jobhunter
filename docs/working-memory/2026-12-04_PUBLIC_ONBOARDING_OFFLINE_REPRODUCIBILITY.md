@@ -23,3 +23,5 @@ Static navigation verification: 55 relative Markdown link targets across README,
 ## Boundaries and publication
 
 Only onboarding/living documentation and this receipt; no tests, candidate code, workflows, source records, corpus, review archive, frozen evaluator, configuration or deployed behavior changed. No source acquisition, real/personal record reads, reviewers contacted, model/SDK/LM Studio, E3, comparisons, release or tag. No new semantic cases or promotion. Docs-only commit [skip ci] avoids launching the excluded normal full suite without modifying CI. Independent composition review and any adoption remain open; no new owner decision required for this documentation correction. [First-reader demo](../demo/README.md) is the single onboarding walkthrough.
+
+**Successor:** [Fresh WSL installation/runtime-isolation qualification](2026-12-04_WSL_FRESH_INSTALL_RUNTIME_ISOLATION.md) executed the installed CLI and actual loopback application in a separate disposable exact-base sparse checkout. This closes the earlier installed empty-state smoke limitation within that bounded scope; no private state or semantic/production change.
