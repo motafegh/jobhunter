@@ -200,6 +200,8 @@ A changed `corpus/` is not automatically an error. It means your durable reposit
 
 The runtime SQLite database remains the operational authority; `corpus/` remains a deterministic public projection.
 
+For fabricated populated developer checks, the public-corpus storage fixtures are export-focused, not a fully validated UI seed. At the [populated lifecycle qualification](working-memory/2026-12-04_WSL_FABRICATED_POPULATED_LIFECYCLE.md), the legacy fixture provider identifier did not match the current configured translation read path and its sparse analysis omitted the responsibilities array used by the job page. Scratch-only adaptations resolved these for lineage testing; do not treat fixture acceptance as model validation or silently use the fixtures as a production seed. Compare all isolated runtime files, including SQLite WAL/SHM, when claiming byte isolation.
+
 ---
 
 ## 7. Optional LM Studio setup

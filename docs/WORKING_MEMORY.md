@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-12-04 fabricated populated WSL lifecycle:** [Qualification receipt](working-memory/2026-12-04_WSL_FABRICATED_POPULATED_LIFECYCLE.md) — exact 6abc29e isolated install, seeded bilingual lineage, actual CLI/UI and supported source revision, stale export rejection/re-export, private marker exclusion and unrelated evidence preserved; repeat verifies all decoy files including WAL/SHM and old row hashes. Fixture provider/shape limitations documented, no production or CI changes; live E3 HOLD, independent review open, 28/45.
+
 **2026-12-04 fresh WSL installation and isolation:** [Qualification receipt](working-memory/2026-12-04_WSL_FRESH_INSTALL_RUNTIME_ISOLATION.md) — exact 09f0950 sparse clean source checkout, fresh Python 3.12 environment, init/plan/list and real loopback GET empty-state app passed; explicit config and field override isolation, integrity and clean shutdown/cleanup verified. Existing checkout untouched; no semantic/production or workflow changes, independent review open, live E3 HOLD; 28/45.
 
 **2026-12-04 public onboarding and offline reproducibility:** [Onboarding receipt](working-memory/2026-12-04_PUBLIC_ONBOARDING_OFFLINE_REPRODUCIBILITY.md) — current-status pointers, explicit fresh/existing/corpus/fixture routes, existing fabricated demo; exact unchanged archive and checkout-shaped Node entrypoint executed twice each, identical mechanical result. Full checkout/install/browser unavailable; no candidate, CI or production changes, independent review open, live E3 HOLD; 28/45.

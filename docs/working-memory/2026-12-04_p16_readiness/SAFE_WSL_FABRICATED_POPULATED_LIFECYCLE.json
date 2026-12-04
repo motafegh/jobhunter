@@ -1,0 +1,314 @@
+{
+  "contract": "fabricated-populated-lifecycle-qualification-v1",
+  "status": "pass_bounded_storage_currentness_and_isolation",
+  "base": "6abc29ed13e3b671b720502f75f0cff39e3f2812",
+  "fixture": {
+    "path": "tests/test_public_corpus.py",
+    "sha256": "ade9fe6e5a339db0b9998724bf3782cb3e1828f9401714925232b0a5d2a4b504",
+    "functions": [
+      "_seed_source",
+      "_seed_full_chain"
+    ],
+    "adaptations": [
+      "fa02 second identity in A",
+      "scratch-only evidence path strings",
+      "provider_name lm-studio -> lm-studio-translation-v2",
+      "empty responsibilities list in seeded analyses"
+    ],
+    "source_revision": "exact existing test_public_corpus_removes_stale_downstream_files_after_source_change fields; actual record_job_detail",
+    "authority": "seeded fixture acceptance and dependency identity, not schema/semantic validation or actual processing",
+    "placeholder_hash_labels": [
+      "content-1",
+      "content-2",
+      "semantic-1",
+      "semantic-2",
+      "translation-1"
+    ]
+  },
+  "environment": {
+    "os": "Ubuntu 24.04 WSL2",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "git": "2.43.0",
+    "python": "3.12.3",
+    "pip": "24.0",
+    "sqlite": "3.45.1",
+    "jobhunter": "0.1.0",
+    "dependency_inventory": "same pip list versions as prior fresh WSL receipt, observed on both installs; constraints not lock",
+    "installs": [
+      {
+        "exit": 0,
+        "seconds": 53.33
+      },
+      {
+        "exit": 0,
+        "seconds": 98.38,
+        "includes_clone_and_venv": true
+      }
+    ],
+    "pip_check": "pass both"
+  },
+  "attempts": [
+    {
+      "exit": 1,
+      "seconds": 4.22,
+      "reason": "qualification driver read-only SQL incorrect request_body_json column; actual request_json; no export/UI"
+    },
+    {
+      "exit": 1,
+      "seconds": 9.34,
+      "reason": "fixture legacy provider, export/current raw translation passed but configured review status exit 2; no UI"
+    },
+    {
+      "exit": 1,
+      "seconds": 10.1,
+      "reason": "HTTP 500 on /jobs/fa01: sparse analysis missing responsibilities, server graceful shutdown"
+    },
+    {
+      "exit": 0,
+      "seconds": 17.95,
+      "reason": "full lifecycle pass; decoy main DB/config/output hashes only, omitted sidecars"
+    },
+    {
+      "exit": 0,
+      "seconds": 17.31,
+      "reason": "fresh repeat full lifecycle pass including decoy all files and full-row fingerprints"
+    }
+  ],
+  "lineage": {
+    "fa01_before": {
+      "source": 1,
+      "projection": 1,
+      "english": 1,
+      "original": 2,
+      "capability": 1
+    },
+    "fa01_after": {
+      "source": 3,
+      "projection": null,
+      "english": null,
+      "original": null,
+      "capability": null
+    },
+    "fa02_unchanged": {
+      "source": 2,
+      "projection": 2,
+      "english": 3,
+      "original": 4,
+      "capability": 2
+    },
+    "contracts": [
+      "english-projection-v2",
+      "job-analysis-english-v30",
+      "job-analysis-v5",
+      "job-analysis-original-v9",
+      "job-analysis-v4",
+      "job-capability-intelligence-v9",
+      "job-capability-intelligence-v5"
+    ]
+  },
+  "counts_before": {
+    "jobs": 2,
+    "sources": 2,
+    "english_projections": 2,
+    "p16_english": 2,
+    "p16_original": 2,
+    "capabilities": 2
+  },
+  "counts_after": {
+    "jobs": 2,
+    "sources": 2,
+    "english_projections": 1,
+    "p16_english": 1,
+    "p16_original": 1,
+    "capabilities": 1
+  },
+  "cli": {
+    "list_before": 2,
+    "source_before": "مهندس پایتون",
+    "source_after": "مهندس ارشد پایتون",
+    "translation_before_exit": 0,
+    "translation_after_exit": 1,
+    "review_before_exit": 0,
+    "review_after_exit": 2,
+    "unrelated_review_exit": 0
+  },
+  "ui": {
+    "owned_loopback": true,
+    "gets_before": 6,
+    "gets_after": 5,
+    "status": 200,
+    "capability_before": "Current",
+    "capability_after": "Not built",
+    "unrelated": "Current",
+    "dashboard_before": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "dashboard_after": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "server_shutdown_exit": 0
+  },
+  "public_export": {
+    "before_sha256": {
+      "jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+      "jobs/fa01/english-projection.json": "42412d75d3f30e6d3b58bc4d9aad2741dc15baa5655ead29aaf3113c7b9f0ccf",
+      "jobs/fa01/p16-english.json": "af1f369a9eca6adf77b91d1ca851ea705d3595959ca1ce75312e415567f2f349",
+      "jobs/fa01/p16-original.json": "08a775a506b89b4e36b8eafaff45947099319fbf09ba4eff40c00cb9017f7fec",
+      "jobs/fa01/source.json": "2f1b07a0441ae64a55bc7150d0c2a2e49b2a31efee96577ced880199e865909e",
+      "jobs/fa02/capability.json": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492",
+      "jobs/fa02/english-projection.json": "2617d57849984315cf2df20e22bdec5967d32fd920c3acd4c37ff883efec9b91",
+      "jobs/fa02/p16-english.json": "0f54e4a83eee61cf65581ba2e5a68e0f67990a1518a1f18b4a8d70a10b9742e1",
+      "jobs/fa02/p16-original.json": "016b1be9bcd8ffaa4d3f8f61000e82c670275ac42585f174d34228a353e0d39d",
+      "jobs/fa02/source.json": "e36b91fbb72881f0b86faf00a89a87dd51113f72c5a6c02bf7e12054dd9a6809",
+      "manifest.json": "ce4bcdbab499990937d8dd635136f0f696b826d8d9d88a207900185a4ff68519"
+    },
+    "after_sha256": {
+      "jobs/fa01/source.json": "b32ae0763cbc8820edac299ceaa6755d832cb0bf862d9bb06bcfce7bdd71cb20",
+      "jobs/fa02/capability.json": "ce983e36561dabdfc8ef954f27d4a3acf6aa1a0ba3bc24f0ee3a1f3845af0492",
+      "jobs/fa02/english-projection.json": "2617d57849984315cf2df20e22bdec5967d32fd920c3acd4c37ff883efec9b91",
+      "jobs/fa02/p16-english.json": "0f54e4a83eee61cf65581ba2e5a68e0f67990a1518a1f18b4a8d70a10b9742e1",
+      "jobs/fa02/p16-original.json": "016b1be9bcd8ffaa4d3f8f61000e82c670275ac42585f174d34228a353e0d39d",
+      "jobs/fa02/source.json": "e36b91fbb72881f0b86faf00a89a87dd51113f72c5a6c02bf7e12054dd9a6809",
+      "manifest.json": "3fc5bcbc790e63e772c856556ca72b26db874c18d995c78d5fce4c621c5ad641"
+    },
+    "identical_across_two_successful_runs": true,
+    "verify_before_exit": 0,
+    "verify_stale_exit": 1,
+    "verify_stale_errors": [
+      "manifest.json does not match current SQLite state",
+      "fa01/source.json differs from SQLite state",
+      "fa01/english-projection.json is stale",
+      "fa01/p16-english.json is stale",
+      "fa01/p16-original.json is stale",
+      "fa01/capability.json is stale"
+    ],
+    "stale_verify_no_output_mutation": true,
+    "verify_after_exit": 0,
+    "private_marker_present_in_4_analysis_rows_a_and_2_b": true,
+    "private_markers_absent_from_all_tested_exports": true
+  },
+  "decoy_repeat": {
+    "all_file_sha256_before": {
+      "explicit-export/jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+      "explicit-export/jobs/fa01/english-projection.json": "42412d75d3f30e6d3b58bc4d9aad2741dc15baa5655ead29aaf3113c7b9f0ccf",
+      "explicit-export/jobs/fa01/p16-english.json": "af1f369a9eca6adf77b91d1ca851ea705d3595959ca1ce75312e415567f2f349",
+      "explicit-export/jobs/fa01/p16-original.json": "08a775a506b89b4e36b8eafaff45947099319fbf09ba4eff40c00cb9017f7fec",
+      "explicit-export/jobs/fa01/source.json": "2f1b07a0441ae64a55bc7150d0c2a2e49b2a31efee96577ced880199e865909e",
+      "explicit-export/manifest.json": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3",
+      "local.toml": "e785c58300edcfcddd0525e70996e017e2b4f95fc65eee2a98e8ba7a675cf775",
+      "state.sqlite3": "e3ba06536f7dbba337dee3c1c5f01b43660ce276abb54c5cee2d5defc5b970aa",
+      "state.sqlite3-shm": "eea59dcae92d50eb0ac4c25c29782ab5b243af805053ff80a3a052498a799704",
+      "state.sqlite3-wal": "f8f605839efb8034e8a555bf062faf374f65846839a44de082d23ba6c88a5383"
+    },
+    "all_file_sha256_after": {
+      "explicit-export/jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+      "explicit-export/jobs/fa01/english-projection.json": "42412d75d3f30e6d3b58bc4d9aad2741dc15baa5655ead29aaf3113c7b9f0ccf",
+      "explicit-export/jobs/fa01/p16-english.json": "af1f369a9eca6adf77b91d1ca851ea705d3595959ca1ce75312e415567f2f349",
+      "explicit-export/jobs/fa01/p16-original.json": "08a775a506b89b4e36b8eafaff45947099319fbf09ba4eff40c00cb9017f7fec",
+      "explicit-export/jobs/fa01/source.json": "2f1b07a0441ae64a55bc7150d0c2a2e49b2a31efee96577ced880199e865909e",
+      "explicit-export/manifest.json": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3",
+      "local.toml": "e785c58300edcfcddd0525e70996e017e2b4f95fc65eee2a98e8ba7a675cf775",
+      "state.sqlite3": "e3ba06536f7dbba337dee3c1c5f01b43660ce276abb54c5cee2d5defc5b970aa",
+      "state.sqlite3-shm": "eea59dcae92d50eb0ac4c25c29782ab5b243af805053ff80a3a052498a799704",
+      "state.sqlite3-wal": "f8f605839efb8034e8a555bf062faf374f65846839a44de082d23ba6c88a5383"
+    },
+    "inventory_unchanged": true,
+    "file_count": 10,
+    "includes_wal_shm": true
+  },
+  "row_fingerprints_repeat": {
+    "method": "SHA256 UTF8 json.dumps(tuple(row),ensure_ascii=False,separators=(',',':')) for SELECT * ORDER BY id, read-only scratch SQLite",
+    "before": {
+      "job_analysis_artifacts": [
+        "6ee93e48bb8287191b985d7e04aefdc6943aef76ef5857fd313905f16332eb58",
+        "e77aa1e67cfd90cf7db22fcb094417a517fb7318dfd448abbbf9327b4f05c156",
+        "8e37c043dcb63a5945eeee53717282b426d686ef56258b2849036cbb61d32000",
+        "3040ce1f87c83c69fe6717a24dfa75ec4d01ecba502332ca9fba275f7e276ce8"
+      ],
+      "job_capability_intelligence_artifacts": [
+        "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+        "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+      ],
+      "job_detail_versions": [
+        "960d22467170d3fffa33b639c15ba921daa405046de0edffde6d35e83560fd95",
+        "4d776aa5d6acd199951dcc2f5424c847fd42a9fe0b3a47d5378f8e6193f2f976"
+      ],
+      "job_translation_artifacts": [
+        "2d52f6341b2b6136e5d7c3f719aedf16fcafc38f4acce65604d794096f020632",
+        "a0ac5c259aebef0364a5308311c42fb18a9f6e843d559ed1464e01836a387431"
+      ]
+    },
+    "after": {
+      "job_analysis_artifacts": [
+        "6ee93e48bb8287191b985d7e04aefdc6943aef76ef5857fd313905f16332eb58",
+        "e77aa1e67cfd90cf7db22fcb094417a517fb7318dfd448abbbf9327b4f05c156",
+        "8e37c043dcb63a5945eeee53717282b426d686ef56258b2849036cbb61d32000",
+        "3040ce1f87c83c69fe6717a24dfa75ec4d01ecba502332ca9fba275f7e276ce8"
+      ],
+      "job_capability_intelligence_artifacts": [
+        "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+        "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+      ],
+      "job_detail_versions": [
+        "960d22467170d3fffa33b639c15ba921daa405046de0edffde6d35e83560fd95",
+        "4d776aa5d6acd199951dcc2f5424c847fd42a9fe0b3a47d5378f8e6193f2f976",
+        "3d25a59d20470758e7a35a552799c154bbcef2b99b8c8a00b1aacfaf8cd0bb53"
+      ],
+      "job_translation_artifacts": [
+        "2d52f6341b2b6136e5d7c3f719aedf16fcafc38f4acce65604d794096f020632",
+        "a0ac5c259aebef0364a5308311c42fb18a9f6e843d559ed1464e01836a387431"
+      ]
+    },
+    "integrity_and_foreign_key_checks": "pass"
+  },
+  "network": {
+    "scope": "Python audit guard in installed child entrypoints, socket.connect/getaddrinfo permitted only owned UI endpoint (getaddrinfo also None), driver explicitly GET loopback; not OS sandbox",
+    "first_success_log": [
+      "ALLOW socket.getaddrinfo",
+      "ALLOW socket.connect",
+      "ALLOW socket.getaddrinfo",
+      "ALLOW socket.connect"
+    ],
+    "repeat_log": [
+      "ALLOW socket.getaddrinfo",
+      "ALLOW socket.connect"
+    ],
+    "denied": 0,
+    "model_calls": 0,
+    "actual_source_acquisitions": 0
+  },
+  "cleanup": {
+    "both_scratch_roots_removed": true,
+    "listener_absent": true,
+    "existing_checkout_accessed": false,
+    "temporary_evidence_hashes": {
+      "first_driver": "4aa32221e0a50010ec4f7f30ef473ca496109dd3841889f0d2eb1875cca222c1",
+      "first_guard": "83c3d2a988945fc4550420d72145682ddcd75b03f87e285b8db44699cacc6109",
+      "first_success_log": "60f64f0a14ed28c4937d6626edc04445290f89dd6ef88c6e2c41dd9963aacf4b",
+      "repeat_driver": "67c284fb133f8b08b1ebaab71f64be8236617a6c5ab831a98f269e6be4c8bb5b",
+      "repeat_guard": "61300664008d730af8499384c4be1916203a126d7606551ddf793920fdfd652b",
+      "repeat_log": "1269ba2df646ed6221fc79cef2b15ed7390fc5dc4ccf7e3ba0972f35006b4630"
+    },
+    "raw_files_retained": false
+  },
+  "limitations": [
+    "Sparse fixture shape and placeholder digests, no schema/semantic or provider generation qualification",
+    "GET HTML verified, no browser JS or screenshots",
+    "Only this two-job revision and three fixture instances; no populated private runtime generalization",
+    "No OS-level traffic capture or egress enforcement",
+    "No full suite or CI executed; docs only"
+  ],
+  "master_completed": 28,
+  "master_total": 45,
+  "live_E3_hold": true,
+  "frozen_cells_executed": 0,
+  "production_changes": 0
+}
