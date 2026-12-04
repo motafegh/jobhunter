@@ -175,3 +175,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .review-task-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 14px; margin-top: 12px; }
 .review-task summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--accent); }
 .review-task .button, .review-checklist .button { min-height: 44px; }
+
+.preparation-cell { min-width: 165px; }
+.preparation-cell > * { margin-block: 4px; }
+.preparation-cell .badge { white-space: normal; }
+.preparation-filter { min-width: 0; }

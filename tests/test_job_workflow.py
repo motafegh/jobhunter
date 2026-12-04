@@ -106,3 +106,59 @@ def test_review_tasks_preserve_triage_notes_and_discovery_context(tmp_path: Path
     with pytest.raises(LookupError):
         workflow.update_review_task("a1", task + 1, 1, action="remove", confirm_remove=True)
     assert workflow.list_review_tasks("a1") == (reminder,)
+
+
+def test_review_task_summaries_are_batched_and_distinguish_unknown(tmp_path, monkeypatch):
+    import pytest
+
+    from jobhunter.job_workflow import REVIEW_TASK_SUMMARY_BATCH_SIZE, ReviewTaskSummary
+
+    db = tmp_path / "state.sqlite3"
+    store = JobHunterStore(db)
+    store.initialize()
+    for job in ("a1", "b1"):
+        store.upsert_job(job=_job(job, job), observed_at=datetime(2026, 8, 1, tzinfo=UTC))
+    workflow = JobWorkflowStore(db)
+    task = workflow.add_review_task("a1", "Private discovery reminder")
+    workflow.update_review_task("a1", task, 1, action="done")
+    original_connect = workflow._connect
+    statements = []
+
+    def traced_connect():
+        conn = original_connect()
+        conn.set_trace_callback(statements.append)
+        return conn
+
+    monkeypatch.setattr(workflow, "_connect", traced_connect)
+    assert workflow.review_task_summaries(()) == {}
+    summaries = workflow.review_task_summaries(("a1", "b1", "missing", "a1"))
+    assert summaries == {
+        "a1": ReviewTaskSummary(0, 1, 0, None),
+        "b1": ReviewTaskSummary(0, 0, 0, None),
+    }
+    reads = [s for s in statements if s.lstrip().upper().startswith("SELECT")]
+    assert len(reads) == 1
+    assert "task_text" not in reads[0]
+    with pytest.raises(ValueError):
+        workflow.review_task_summaries(
+            tuple(str(i) for i in range(REVIEW_TASK_SUMMARY_BATCH_SIZE + 1))
+        )
+    # An initial source arrives after the task was created, using the supported writer.
+    posting = store.get_job("a1")
+    store.record_job_detail(
+        job_posting_id=posting.id,
+        fetched_at=datetime(2026, 8, 2, tzinfo=UTC),
+        requested_url=posting.canonical_url,
+        final_url=posting.canonical_url,
+        status_code=200,
+        content_sha256="fabricated-a1",
+        semantic_sha256="fabricated-semantic",
+        evidence_path=tmp_path / "a1.html",
+        metadata_path=tmp_path / "a1.json",
+        parser_version="jobinja-detail-v2",
+        parse_status="parsed",
+        fields={"language": "en", "title": "Synthetic role"},
+    )
+    summary = workflow.review_task_summaries(("a1",))["a1"]
+    assert summary == ReviewTaskSummary(0, 1, 1, 1)
+    assert workflow.list_review_tasks("a1")[0].source_changed

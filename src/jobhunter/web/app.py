@@ -448,8 +448,11 @@ def create_app(
         lifecycle: str = "all",
         triage: str = "all",
         analysis: str = "all",
+        preparation: Literal["all", "open", "changed", "open_changed"] = "all",
     ):
         repository: WebRepository = request.app.state.web_repository
+        if triage != "review_later":
+            preparation = "all"
         rows = repository.list_jobs(
             query=q,
             detail=detail,
@@ -457,6 +460,7 @@ def create_app(
             lifecycle=lifecycle,
             triage=triage,
             analysis=analysis,
+            preparation=preparation,
         )
         return _TEMPLATES.TemplateResponse(
             request=request,
@@ -471,6 +475,7 @@ def create_app(
                 lifecycle=lifecycle,
                 triage=triage,
                 analysis=analysis,
+                preparation=preparation,
                 translation_enabled=settings.translation_enabled,
             ),
         )

@@ -483,7 +483,7 @@ A person may have general evidence for a broad technology while still lacking a 
 
 ### FR-17: Application preparation
 
-Manual private posting review tasks/questions are available on the existing detail page (including from Shortlist). Add/edit/complete/reopen/remove remain human workflow state; source-revision context is retained and flagged, never promoted to employer or personal capability evidence. Tasks are excluded from public exports, independent of triage and notes.
+Manual private posting review tasks/questions are available on the existing detail page (including from Shortlist). Add/edit/complete/reopen/remove remain human workflow state; source-revision context is retained and flagged, never promoted to employer or personal capability evidence. Tasks are excluded from public exports, independent of triage and notes. Shortlist summarizes open/done counts and changed source context, filters private preparation independently of existing source/analysis filters, and links to the checklist without displaying task text or inferring readiness.
 
 Future resume/interview/application assistance must derive material user claims only from reviewed personal evidence. The user remains final approver.
 

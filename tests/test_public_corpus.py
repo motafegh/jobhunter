@@ -1210,3 +1210,177 @@ def test_private_review_checklist_lifecycle_and_isolation(tmp_path: Path):
     gc.collect()
     assert files(decoy.parent) == decoy_before
     assert all(b"Private SQL question" not in data for data in public.values())
+
+
+def _seed_preparation_overview(database: Path) -> None:
+    _seed_shortlist_comparison(database)
+    JobHunterStore(database).upsert_job(
+        job=DiscoveredJobLink(
+            source_job_id="other04",
+            company_slug="example-company",
+            canonical_url="https://jobinja.ir/companies/example-company/jobs/other04",
+            observed_text="Unlisted discovery",
+        ),
+        observed_at=datetime(2026, 8, 16, 18, 15, tzinfo=UTC),
+    )
+    workflow = JobWorkflowStore(database)
+    workflow.add_review_task("fa01", "بررسی نیازمندی خصوصی")
+    done = workflow.add_review_task("fa01", "Private Persian posting reminder")
+    workflow.update_review_task("fa01", done, 1, action="done")
+    done = workflow.add_review_task("en02", "Private English question")
+    workflow.update_review_task("en02", done, 1, action="done")
+    workflow.add_review_task("other04", "Private unlisted reminder")
+
+
+def test_private_preparation_overview_filters_and_preservation(tmp_path: Path, monkeypatch):
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "a" / "state.sqlite3"
+    decoy = tmp_path / "b" / "state.sqlite3"
+    _seed_preparation_overview(db)
+    _seed_full_chain(decoy)
+    JobWorkflowStore(decoy).add_review_task("fa01", "Separate runtime reminder")
+    workflow = JobWorkflowStore(db)
+    settings = _settings(db)
+
+    def project(path):
+        dest = path.parent / "explicit-export"
+        export_public_corpus(
+            path,
+            output_dir=dest,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        )
+        return dest
+
+    def files(parent):
+        return {p.relative_to(parent): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+
+    def rows():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            assert conn.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+            assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+            return {
+                name: conn.execute(f'SELECT * FROM "{name}" ORDER BY id').fetchall()
+                for name in (
+                    "job_postings",
+                    "job_detail_versions",
+                    "job_translation_artifacts",
+                    "job_analysis_artifacts",
+                    "job_capability_intelligence_artifacts",
+                    "job_user_review_tasks",
+                )
+            } | {
+                "workflow": conn.execute(
+                    "SELECT * FROM job_user_workflow ORDER BY job_posting_id"
+                ).fetchall()
+            }
+
+    output = project(db)
+    project(decoy)
+    gc.collect()
+    public = files(output)
+    decoy_before = files(decoy.parent)
+    priority = workflow.prioritized_missing_job_ids(limit=5)
+    app = build_runtime_app(settings)
+
+    # Exercise multiple actual bounded aggregate calls without creating 501 fixtures.
+    import jobhunter.web.queries as queries
+
+    monkeypatch.setattr(queries, "REVIEW_TASK_SUMMARY_BATCH_SIZE", 2)
+    original = JobWorkflowStore.review_task_summaries
+    batches = []
+
+    def counted(self, ids):
+        batches.append(ids)
+        return original(self, ids)
+
+    monkeypatch.setattr(JobWorkflowStore, "review_task_summaries", counted)
+
+    def visible(response):
+        import re
+
+        assert response.status_code == 200
+        return re.findall(r'form="shortlist-compare" name="job" value="([^"]+)"', response.text)
+
+    with TestClient(app) as client:
+        before = rows()
+        all_jobs = client.get("/jobs?triage=review_later")
+        assert visible(all_jobs) == ["new03", "en02", "fa01"]
+        assert batches == [("new03", "en02"), ("fa01",)]
+        assert "1 open · 1 done" in all_jobs.text
+        assert "0 open · 1 done" in all_jobs.text
+        assert "0 open · 0 done" in all_jobs.text
+        assert "No stored source context" in all_jobs.text
+        assert "No tasks recorded" in all_jobs.text
+        assert 'href="/jobs/fa01#review-checklist"' in all_jobs.text
+        assert 'href="/jobs?triage=review_later">Reset filters' in all_jobs.text
+        assert "Private English question" not in all_jobs.text
+        assert "بررسی نیازمندی خصوصی" not in all_jobs.text
+        assert "other04" not in all_jobs.text
+        assert visible(client.get("/jobs?triage=review_later&preparation=open")) == ["fa01"]
+        assert visible(client.get("/jobs?triage=review_later&preparation=changed")) == []
+        assert (
+            "No matching preparation tasks"
+            in client.get("/jobs?triage=review_later&preparation=changed").text
+        )
+        assert visible(
+            client.get("/jobs?triage=review_later&preparation=open&q=fa01&analysis=available")
+        ) == ["fa01"]
+        assert (
+            visible(client.get("/jobs?triage=review_later&preparation=open&detail=missing")) == []
+        )
+        assert client.get("/jobs?triage=review_later&preparation=invalid").status_code == 422
+        batches.clear()
+        catalog = client.get("/jobs?preparation=open")
+        assert catalog.status_code == 200 and "other04" in catalog.text
+        assert 'class="preparation-cell"' not in catalog.text and not batches
+        limited = app.state.web_repository.list_jobs(
+            triage="review_later", preparation="open", limit=1
+        )
+        assert [row.source_job_id for row in limited] == ["fa01"]
+        assert batches == [("new03", "en02"), ("fa01",)]
+        assert rows() == before and app.state.operations.recent() == ()
+        assert workflow.prioritized_missing_job_ids(limit=5) == priority
+        assert verify_public_corpus(
+            db,
+            output_dir=output,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        ).ok
+        assert files(output) == public
+        _revise_source(db)
+        revised_rows = rows()
+
+    restarted = build_runtime_app(settings)
+    with TestClient(restarted) as client:
+        changed = client.get("/jobs?triage=review_later&preparation=changed")
+        assert visible(changed) == ["fa01"]
+        assert "1 open · 1 done" in changed.text
+        assert "2 task(s) with changed source context" in changed.text
+        assert visible(
+            client.get("/jobs?triage=review_later&preparation=open_changed&analysis=missing")
+        ) == ["fa01"]
+        assert (
+            visible(client.get("/jobs?triage=review_later&preparation=changed&analysis=available"))
+            == []
+        )
+        detail = client.get("/jobs/fa01")
+        assert "Source changed since this task was created" in detail.text
+        assert "English analysis missing for configured dependency" in detail.text
+        assert "نسخه جدید آگهی" in detail.text
+        reset = client.get("/jobs?triage=review_later")
+        assert visible(reset) == ["new03", "en02", "fa01"]
+        compare = client.get("/compare?from_shortlist=1&job=en02&job=fa01")
+        assert compare.status_code == 200
+        assert compare.text.count('class="comparison-fact"') == 3
+        assert "Claims from older versions are not admitted as current" in compare.text
+        assert rows() == revised_rows and restarted.state.operations.recent() == ()
+        assert files(output) == public
+    assert revised_rows["workflow"] == before["workflow"]
+    assert revised_rows["job_user_review_tasks"] == before["job_user_review_tasks"]
+    assert workflow.prioritized_missing_job_ids(limit=5) == priority
+    gc.collect()
+    assert files(decoy.parent) == decoy_before
+    assert all(b"Private English question" not in data for data in public.values())

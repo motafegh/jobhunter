@@ -68,6 +68,19 @@ class ReviewTask:
         return self.created_source_version_id != self.current_source_version_id
 
 
+@dataclass(frozen=True, slots=True)
+class ReviewTaskSummary:
+    """Private counts and stored context only; no task text or readiness judgment."""
+
+    open_count: int
+    done_count: int
+    changed_context_count: int
+    current_source_version_id: int | None
+
+
+REVIEW_TASK_SUMMARY_BATCH_SIZE = 500
+
+
 class ReviewTaskConflict(ValueError):
     """The submitted form refers to an earlier version of this private task."""
 
@@ -282,6 +295,47 @@ class JobWorkflowStore:
                 )
                 for row in rows
             )
+
+    def review_task_summaries(
+        self, source_job_ids: tuple[str, ...]
+    ) -> dict[str, ReviewTaskSummary]:
+        """Aggregate one bounded batch; absent IDs are unknown, not zero tasks."""
+        ids = tuple(dict.fromkeys(source_job_ids))
+        if not ids:
+            return {}
+        if len(ids) > REVIEW_TASK_SUMMARY_BATCH_SIZE:
+            raise ValueError("Too many postings for one review task summary batch")
+        self.initialize()
+        placeholders = ",".join("?" for _ in ids)
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                f"""
+                SELECT p.source_job_id, v.id AS current_source_version_id,
+                       COUNT(CASE WHEN t.done = 0 THEN 1 END) AS open_count,
+                       COUNT(CASE WHEN t.done = 1 THEN 1 END) AS done_count,
+                       COUNT(CASE WHEN t.id IS NOT NULL AND
+                            t.created_source_version_id IS NOT v.id THEN 1 END)
+                           AS changed_context_count
+                FROM job_postings AS p
+                LEFT JOIN job_detail_versions AS v ON v.id = (
+                    SELECT MAX(v2.id) FROM job_detail_versions AS v2
+                    WHERE v2.job_posting_id = p.id
+                )
+                LEFT JOIN job_user_review_tasks AS t ON t.job_posting_id = p.id
+                WHERE p.source = 'jobinja' AND p.source_job_id IN ({placeholders})
+                GROUP BY p.id, p.source_job_id, v.id
+                """,
+                ids,
+            ).fetchall()
+        return {
+            row["source_job_id"]: ReviewTaskSummary(
+                open_count=row["open_count"],
+                done_count=row["done_count"],
+                changed_context_count=row["changed_context_count"],
+                current_source_version_id=row["current_source_version_id"],
+            )
+            for row in rows
+        }
 
     def add_review_task(self, source_job_id: str, text: str) -> int:
         value = self._task_text(text)

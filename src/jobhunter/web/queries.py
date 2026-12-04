@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from jobhunter.analysis_current import ENGLISH_ANALYSIS_SCHEMA_VERSION, ENGLISH_PROMPT_VERSION
 from jobhunter.analysis_store import AnalysisStore
 from jobhunter.job_detail_observations import JobDetailObservationStore
-from jobhunter.job_workflow import JobWorkflowStore
+from jobhunter.job_workflow import (
+    REVIEW_TASK_SUMMARY_BATCH_SIZE,
+    JobWorkflowStore,
+    ReviewTaskSummary,
+)
 from jobhunter.storage import JobHunterStore
 from jobhunter.translation.projection import TRANSLATION_SCHEMA_VERSION
 from jobhunter.translation_store import TranslationStore
@@ -50,6 +54,7 @@ class WebJobRow:
     last_seen_at: str
     latest_detail_at: str | None
     latest_check_at: str | None
+    preparation: ReviewTaskSummary | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,6 +213,7 @@ class WebRepository:
         lifecycle: str = "all",
         triage: str = "all",
         analysis: str = "all",
+        preparation: str = "all",
         limit: int = 500,
     ) -> tuple[WebJobRow, ...]:
         if detail not in {"all", "available", "missing"}:
@@ -226,6 +232,11 @@ class WebRepository:
         }
         if triage not in triage_states:
             raise ValueError("unsupported triage filter")
+        if preparation not in {"all", "open", "changed", "open_changed"}:
+            raise ValueError("unsupported preparation filter")
+        # Preparation is scoped to the shortlist, not all catalog triage views.
+        if triage != "review_later":
+            preparation = "all"
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
 
@@ -370,15 +381,38 @@ class WebRepository:
                         else None
                     ),
                     latest_check_at=(
-                        str(row["latest_check_at"])
-                        if row["latest_check_at"] is not None
-                        else None
+                        str(row["latest_check_at"]) if row["latest_check_at"] is not None else None
                     ),
                 )
             )
-            if len(result) >= limit:
+            if preparation == "all" and len(result) >= limit:
                 break
-        return tuple(result)
+        if triage != "review_later":
+            return tuple(result)
+
+        workflow = JobWorkflowStore(self._database_path)
+        prepared: list[WebJobRow] = []
+        # Apply preparation predicates before the result cap, retaining catalog order.
+        # The catalog's existing scan is unchanged; each task read is bounded.
+        for offset in range(0, len(result), REVIEW_TASK_SUMMARY_BATCH_SIZE):
+            batch = result[offset : offset + REVIEW_TASK_SUMMARY_BATCH_SIZE]
+            summaries = workflow.review_task_summaries(tuple(row.source_job_id for row in batch))
+            for row in batch:
+                summary = summaries.get(row.source_job_id)
+                if preparation != "all":
+                    if summary is None:
+                        continue
+                    if preparation in {"open", "open_changed"} and not summary.open_count:
+                        continue
+                    if (
+                        preparation in {"changed", "open_changed"}
+                        and not summary.changed_context_count
+                    ):
+                        continue
+                prepared.append(replace(row, preparation=summary))
+                if len(prepared) >= limit:
+                    return tuple(prepared)
+        return tuple(prepared)
 
     def recent_runs(self, *, limit: int = 8) -> tuple[RecentRun, ...]:
         if not 1 <= limit <= 50:
