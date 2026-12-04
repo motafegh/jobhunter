@@ -33,6 +33,7 @@
       <a class="button ghost" href="/jobs?triage=review_later">Open shortlist</a>
       <small class="field-help">Local Review later triage only; saving changes triage and removal resets it to Unreviewed. No application or employer contact.</small>
     </form>
+    <a class="button ghost" href="#review-checklist">Review checklist</a>
     <a class="button ghost" href="/compare?job={{ source_job_id|urlencode }}{% if origin %}&amp;origin_job={{ source_job_id|urlencode }}&amp;{{ origin.query }}{% endif %}">Compare requirements</a>
     <form method="post" action="/jobs/{{ source_job_id }}/triage"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><select name="triage_state" aria-label="Triage state"><option value="unreviewed" {% if workflow.triage_state == 'unreviewed' %}selected{% endif %}>Unreviewed</option><option value="interested" {% if workflow.triage_state == 'interested' %}selected{% endif %}>Interested</option><option value="review_later" {% if workflow.triage_state == 'review_later' %}selected{% endif %}>Review later</option><option value="reviewed" {% if workflow.triage_state == 'reviewed' %}selected{% endif %}>Reviewed</option><option value="not_relevant" {% if workflow.triage_state == 'not_relevant' %}selected{% endif %}>Not relevant</option></select><button class="button ghost" type="submit">Save triage</button></form>
     {% if english_analysis_artifact and english_analysis_artifact.semantic_review_status == 'accepted' %}<a class="button primary" href="/jobs/{{ source_job_id }}/work-intelligence{% if origin %}?{{ origin.query }}{% endif %}">Explore work interpretation</a><a class="button ghost" href="/jobs/{{ source_job_id }}/capability-intelligence{% if origin %}?{{ origin.query }}{% endif %}">Explore capabilities</a>{% elif english_analysis_artifact %}<a class="button primary" href="#english-analysis">Review the analysis</a>{% else %}<a class="button primary" href="#job-tools">Prepare this job</a>{% endif %}
@@ -45,9 +46,11 @@
 <div class="notice warn-notice"><strong>Human semantic review required.</strong> This candidate is visible for complete inspection, but it is excluded from Capability, accepted-semantic Market statistics, and the public corpus until accepted.</div>
 {% endif %}
 
+{% include "job_review_checklist.html" %}
+
 {% if detail %}
 
-<nav class="section-nav" aria-label="On this job page"><a href="#job-understanding">At a glance</a><a href="#english-analysis">Full analysis</a><a href="#job-documents">Source documents</a><a href="#job-tools">Processing &amp; checks</a></nav>
+<nav class="section-nav" aria-label="On this job page"><a href="#job-understanding">At a glance</a><a href="#english-analysis">Full analysis</a><a href="#job-documents">Source documents</a><a href="#review-checklist">Review checklist</a><a href="#job-tools">Processing &amp; checks</a></nav>
 <section class="panel job-understanding" id="job-understanding">
   <div class="panel-header"><div><p class="eyebrow">At a glance</p><h2>The work and requirements</h2></div><span class="badge">Source-backed preview</span></div>
   {% if english_analysis_artifact and english_analysis_artifact.semantic_review_status == 'accepted' %}

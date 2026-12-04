@@ -1,4 +1,4 @@
-"""Local-only user triage and deterministic acquisition priority for discovered jobs."""
+"""Local-only human workflow and deterministic acquisition priority for discovered jobs."""
 
 from __future__ import annotations
 
@@ -53,6 +53,26 @@ class JobWorkflowState:
 
 
 @dataclass(frozen=True, slots=True)
+class ReviewTask:
+    id: int
+    text: str
+    done: bool
+    created_at: str
+    updated_at: str
+    created_source_version_id: int | None
+    current_source_version_id: int | None
+    revision: int
+
+    @property
+    def source_changed(self) -> bool:
+        return self.created_source_version_id != self.current_source_version_id
+
+
+class ReviewTaskConflict(ValueError):
+    """The submitted form refers to an earlier version of this private task."""
+
+
+@dataclass(frozen=True, slots=True)
 class JobPriority:
     source_job_id: str
     score: int
@@ -62,7 +82,7 @@ class JobPriority:
 
 
 class JobWorkflowStore:
-    """Persist human triage without mutating authoritative employer/source records."""
+    """Persist human workflow without mutating authoritative employer/source records."""
 
     def __init__(self, database_path: Path) -> None:
         self._database_path = database_path
@@ -77,7 +97,7 @@ class JobWorkflowStore:
 
     def initialize(self) -> None:
         JobHunterStore(self._database_path).initialize()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS job_user_workflow (
@@ -94,6 +114,19 @@ class JobWorkflowStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_job_user_workflow_state
                 ON job_user_workflow(triage_state, updated_at DESC);
+
+                CREATE TABLE IF NOT EXISTS job_user_review_tasks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    job_posting_id INTEGER NOT NULL REFERENCES job_postings(id),
+                    task_text TEXT NOT NULL CHECK(length(trim(task_text)) BETWEEN 1 AND 500),
+                    done INTEGER NOT NULL DEFAULT 0 CHECK(done IN (0, 1)),
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    created_source_version_id INTEGER REFERENCES job_detail_versions(id),
+                    revision INTEGER NOT NULL DEFAULT 1 CHECK(revision >= 1)
+                );
+                CREATE INDEX IF NOT EXISTS idx_job_user_review_tasks_posting
+                ON job_user_review_tasks(job_posting_id, id);
                 """
             )
 
@@ -108,9 +141,7 @@ class JobWorkflowStore:
         if triage_state not in _TRIAGE_STATES:
             raise ValueError(f"Unsupported triage state: {triage_state}")
         unique_ids = tuple(
-            dict.fromkeys(
-                job_id.strip() for job_id in source_job_ids if job_id.strip()
-            )
+            dict.fromkeys(job_id.strip() for job_id in source_job_ids if job_id.strip())
         )
         if not unique_ids:
             raise ValueError("At least one job is required")
@@ -204,10 +235,128 @@ class JobWorkflowStore:
             source_job_id=str(row["source_job_id"]),
             triage_state=str(row["triage_state"] or "unreviewed"),
             note=str(row["note"]) if row["note"] is not None else None,
-            updated_at=(
-                str(row["updated_at"]) if row["updated_at"] is not None else None
-            ),
+            updated_at=(str(row["updated_at"]) if row["updated_at"] is not None else None),
         )
+
+    @staticmethod
+    def _review_posting(connection: sqlite3.Connection, source_job_id: str) -> sqlite3.Row:
+        posting = connection.execute(
+            """
+            SELECT p.id, (SELECT MAX(v.id) FROM job_detail_versions AS v
+                          WHERE v.job_posting_id = p.id) AS current_source_version_id
+            FROM job_postings AS p
+            WHERE p.source = 'jobinja' AND p.source_job_id = ?
+            """,
+            (source_job_id,),
+        ).fetchone()
+        if posting is None:
+            raise LookupError("Job not found in the local catalog")
+        return posting
+
+    @staticmethod
+    def _task_text(text: str) -> str:
+        value = text.strip()
+        if not 1 <= len(value) <= 500 or "\x00" in value:
+            raise ValueError("Enter a task or question of 1–500 characters.")
+        return value
+
+    def list_review_tasks(self, source_job_id: str) -> tuple[ReviewTask, ...]:
+        """Private user-authored reminders, in creation order, never source claims."""
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            posting = self._review_posting(connection, source_job_id)
+            rows = connection.execute(
+                "SELECT * FROM job_user_review_tasks WHERE job_posting_id = ? ORDER BY id",
+                (posting["id"],),
+            ).fetchall()
+            return tuple(
+                ReviewTask(
+                    id=row["id"],
+                    text=row["task_text"],
+                    done=bool(row["done"]),
+                    created_at=row["created_at"],
+                    updated_at=row["updated_at"],
+                    created_source_version_id=row["created_source_version_id"],
+                    current_source_version_id=posting["current_source_version_id"],
+                    revision=row["revision"],
+                )
+                for row in rows
+            )
+
+    def add_review_task(self, source_job_id: str, text: str) -> int:
+        value = self._task_text(text)
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            posting = self._review_posting(connection, source_job_id)
+            count = connection.execute(
+                "SELECT COUNT(*) FROM job_user_review_tasks WHERE job_posting_id = ?",
+                (posting["id"],),
+            ).fetchone()[0]
+            if count >= 100:
+                raise ValueError("At most 100 review tasks may be kept per posting.")
+            now = datetime.now(UTC).isoformat()
+            cursor = connection.execute(
+                """
+                INSERT INTO job_user_review_tasks(
+                    job_posting_id, task_text, created_at, updated_at, created_source_version_id
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                (posting["id"], value, now, now, posting["current_source_version_id"]),
+            )
+            return int(cursor.lastrowid)
+
+    def update_review_task(
+        self,
+        source_job_id: str,
+        task_id: int,
+        revision: int,
+        *,
+        action: str,
+        text: str = "",
+        confirm_remove: bool = False,
+    ) -> bool:
+        """Scope mutations to posting and task revision; never rebind source context."""
+        if action not in {"edit", "done", "reopen", "remove"}:
+            raise ValueError("Unsupported review task action.")
+        if task_id < 1 or revision < 1:
+            raise ValueError("Invalid task identity or revision.")
+        if action == "remove" and not confirm_remove:
+            raise ValueError("Confirm removal of this task first.")
+        value = self._task_text(text) if action == "edit" else None
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            posting = self._review_posting(connection, source_job_id)
+            row = connection.execute(
+                "SELECT * FROM job_user_review_tasks WHERE id = ? AND job_posting_id = ?",
+                (task_id, posting["id"]),
+            ).fetchone()
+            if row is None:
+                raise LookupError("Review task not found for this posting.")
+            if row["revision"] != revision:
+                raise ReviewTaskConflict(
+                    "Task changed since this page was opened. Reload and retry."
+                )
+            if action == "remove":
+                connection.execute(
+                    "DELETE FROM job_user_review_tasks WHERE id = ? AND job_posting_id = ?",
+                    (task_id, posting["id"]),
+                )
+                return True
+            new_text = value if action == "edit" else row["task_text"]
+            new_done = row["done"] if action == "edit" else int(action == "done")
+            if new_text == row["task_text"] and new_done == row["done"]:
+                return False
+            connection.execute(
+                """
+                UPDATE job_user_review_tasks
+                SET task_text = ?, done = ?, updated_at = ?, revision = revision + 1
+                WHERE id = ? AND job_posting_id = ?
+                """,
+                (new_text, new_done, datetime.now(UTC).isoformat(), task_id, posting["id"]),
+            )
+            return True
 
     def prioritized_missing_job_ids(self, *, limit: int) -> tuple[JobPriority, ...]:
         """Rank missing-detail postings from existing discovery evidence only."""

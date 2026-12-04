@@ -167,3 +167,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .comparison-conditions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
 .comparison-conditions dt { color: var(--muted); }
 .comparison-conditions dd { margin: 0; overflow-wrap: anywhere; }
+
+.review-task-list { list-style: none; padding: 0; margin: 0; }
+.review-task { border-top: 1px solid var(--border-soft); padding-block: 16px; overflow-wrap: anywhere; }
+.review-task-form { display: grid; gap: 8px; margin-block: 12px; }
+.review-task-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); color: var(--text); padding: 10px; font: inherit; resize: vertical; }
+.review-task-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 14px; margin-top: 12px; }
+.review-task summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--accent); }
+.review-task .button, .review-checklist .button { min-height: 44px; }

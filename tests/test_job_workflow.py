@@ -79,3 +79,30 @@ def test_priority_prefers_cross_pack_relevant_discovery_and_skips_not_relevant(
     assert [item.source_job_id for item in priorities] == ["a1", "b1"]
     assert priorities[0].distinct_packs == 2
     assert priorities[0].score > priorities[1].score
+
+
+def test_review_tasks_preserve_triage_notes_and_discovery_context(tmp_path: Path) -> None:
+    import pytest
+
+    db = tmp_path / "state.sqlite3"
+    store = JobHunterStore(db)
+    store.initialize()
+    store.upsert_job(
+        job=_job("a1", "AI Security Engineer"), observed_at=datetime(2026, 8, 1, tzinfo=UTC)
+    )
+    workflow = JobWorkflowStore(db)
+    workflow.set_state(("a1",), triage_state="review_later", note="Keep this note")
+    initial = workflow.get_state("a1")
+    task = workflow.add_review_task("a1", "  Review API requirements  ")
+    (reminder,) = workflow.list_review_tasks("a1")
+    assert reminder.id == task and reminder.text == "Review API requirements"
+    assert reminder.created_source_version_id is None and not reminder.source_changed
+    assert workflow.get_state("a1") == initial
+    assert workflow.set_shortlisted("a1", shortlisted=False)
+    assert workflow.list_review_tasks("a1") == (reminder,)
+    assert workflow.get_state("a1").note == initial.note
+    with pytest.raises(ValueError):
+        workflow.add_review_task("a1", "\x00")
+    with pytest.raises(LookupError):
+        workflow.update_review_task("a1", task + 1, 1, action="remove", confirm_remove=True)
+    assert workflow.list_review_tasks("a1") == (reminder,)

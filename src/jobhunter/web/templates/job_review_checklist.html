@@ -1,0 +1,52 @@
+<section class="panel review-checklist" id="review-checklist" aria-labelledby="review-checklist-heading">
+  <div class="panel-header"><div><p class="eyebrow">Private local preparation</p><h2 id="review-checklist-heading">Review checklist</h2></div>
+    <a class="button ghost" href="/jobs?triage=review_later">Back to shortlist</a>
+  </div>
+  <p class="muted">Your own tasks and questions, not employer statements or semantic evidence. Completion means you marked a reminder done, not that a requirement is satisfied. Tasks belong to this posting and remain if its source or triage changes. Nothing is sent or publicly exported.</p>
+  <p class="field-help">{{ review_tasks|rejectattr('done')|list|length }} open · {{ review_tasks|selectattr('done')|list|length }} done</p>
+  <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks" class="review-task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="new-review-task">New task or question</label>
+    <textarea id="new-review-task" name="task_text" dir="auto" rows="2" required maxlength="500" placeholder="What do I want to clarify or prepare?"></textarea>
+    <div><button class="button primary" type="submit">Add task</button></div>
+  </form>
+  {% if not review_tasks %}<div class="empty-state">No review tasks yet. Add a private reminder above.</div>{% endif %}
+  <ul class="review-task-list">
+    {% for task in review_tasks %}
+    <li class="review-task" id="review-task-{{ task.id }}">
+      <div class="panel-header"><h3>Task {{ loop.index }}</h3><span class="badge {{ 'good' if task.done else '' }}">{{ 'Done' if task.done else 'Open' }}</span></div>
+      <p class="long-copy" dir="auto">{{ task.text }}</p>
+      {% if task.source_changed %}
+      <p class="notice warn-notice">Source changed since this task was created. Recheck the latest posting before relying on your reminder. Its original context has not been updated.</p>
+      {% endif %}
+      <p class="field-help">Created with {% if task.created_source_version_id is not none %}stored source version #{{ task.created_source_version_id }}{% else %}no stored source version{% endif %}. {% if task.current_source_version_id is not none %}Current stored source version #{{ task.current_source_version_id }}.{% endif %} These are context markers only.</p>
+      <details>
+        <summary>Edit task {{ loop.index }}</summary>
+        <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}" class="review-task-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="revision" value="{{ task.revision }}">
+          <label for="edit-task-{{ task.id }}">Task {{ loop.index }} text</label>
+          <textarea id="edit-task-{{ task.id }}" name="task_text" dir="auto" rows="2" required maxlength="500">{{ task.text }}</textarea>
+          <div><button class="button ghost" type="submit" name="task_action" value="edit" aria-label="Save changes to task {{ loop.index }}">Save changes</button></div>
+        </form>
+      </details>
+      <div class="review-task-actions">
+        <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="revision" value="{{ task.revision }}">
+          <button class="button ghost" type="submit" name="task_action" value="{{ 'reopen' if task.done else 'done' }}" aria-label="{{ 'Reopen' if task.done else 'Mark done' }} task {{ loop.index }}">{{ 'Reopen' if task.done else 'Mark done' }}</button>
+        </form>
+        <details>
+          <summary>Remove task {{ loop.index }}</summary>
+          <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}" class="review-task-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="revision" value="{{ task.revision }}">
+            <label for="remove-task-{{ task.id }}"><input id="remove-task-{{ task.id }}" type="checkbox" name="confirm_remove" value="true" required> Confirm permanent removal of this task</label>
+            <div><button class="button ghost" type="submit" name="task_action" value="remove" aria-label="Remove task {{ loop.index }} permanently">Remove permanently</button></div>
+          </form>
+        </details>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

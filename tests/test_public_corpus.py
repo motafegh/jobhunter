@@ -1036,3 +1036,177 @@ def test_offline_shortlist_comparison_does_not_discover_model(tmp_path: Path):
     assert "No configured-current English projection is available" in response.text
     assert "Build Python services" in response.text
     assert _FA_DESCRIPTION in response.text
+
+
+def test_private_review_checklist_lifecycle_and_isolation(tmp_path: Path):
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "a" / "state.sqlite3"
+    decoy = tmp_path / "b" / "state.sqlite3"
+    _seed_shortlist_comparison(db)
+    _seed_full_chain(decoy)
+    settings = _settings(db)
+    workflow = JobWorkflowStore(db)
+    other = JobWorkflowStore(decoy)
+    other.add_review_task("fa01", "Separate runtime reminder")
+    priority = workflow.prioritized_missing_job_ids(limit=5)
+
+    def project(path):
+        dest = path.parent / "explicit-export"
+        export_public_corpus(
+            path,
+            output_dir=dest,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        )
+        return dest
+
+    def files(parent):
+        return {p.relative_to(parent): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+
+    def evidence():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            assert conn.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+            assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+            return {
+                name: conn.execute(f'SELECT * FROM "{name}" ORDER BY id').fetchall()
+                for name in (
+                    "job_postings",
+                    "job_detail_versions",
+                    "job_translation_artifacts",
+                    "job_analysis_artifacts",
+                    "job_capability_intelligence_artifacts",
+                )
+            } | {
+                "workflow": conn.execute(
+                    "SELECT * FROM job_user_workflow ORDER BY job_posting_id"
+                ).fetchall()
+            }
+
+    output = project(db)
+    project(decoy)
+    gc.collect()
+    public = files(output)
+    decoy_before = files(decoy.parent)
+    app = build_runtime_app(settings)
+
+    def post(client, application, job, *, task=None, token=None, **data):
+        path = f"/jobs/{job}/review-tasks"
+        if task is not None:
+            path += f"/{task}"
+        return client.post(
+            path,
+            data={"csrf_token": application.state.csrf_token if token is None else token, **data},
+            follow_redirects=False,
+        )
+
+    with TestClient(app) as client:
+        page = client.get("/jobs/fa01")
+        assert "No review tasks yet" in page.text
+        assert 'for="new-review-task"' in page.text and 'dir="auto"' in page.text
+        before = evidence()
+        assert post(client, app, "fa01", task_text=" ", token="invalid").status_code == 403
+        assert post(client, app, "fa01", task_text=" ").status_code == 422
+        assert post(client, app, "fa01", task_text="x" * 501).status_code == 422
+        assert post(client, app, "absent", task_text="Missing posting").status_code == 404
+        added = post(client, app, "fa01", task_text="بررسی نیازمندی <script>alert(1)</script>")
+        assert added.status_code == 303
+        assert added.headers["location"] == "/jobs/fa01#review-checklist"
+        (task,) = workflow.list_review_tasks("fa01")
+        assert task.created_source_version_id == 1 and not task.done
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in client.get("/jobs/fa01").text
+        assert "<script>alert(1)</script>" not in client.get("/jobs/fa01").text
+        assert (
+            post(client, app, "en02", task=task.id, revision=1, task_action="done").status_code
+            == 404
+        )
+        assert post(client, app, "en02", task_text="Private SQL question").status_code == 303
+        assert "Private SQL question" not in client.get("/jobs/fa01").text
+        assert "بررسی نیازمندی" not in client.get("/jobs/en02").text
+        assert (
+            post(
+                client,
+                app,
+                "fa01",
+                task=task.id,
+                revision=1,
+                task_action="edit",
+                task_text="بررسی نسخه جدید",
+            ).status_code
+            == 303
+        )
+        assert (
+            post(client, app, "fa01", task=task.id, revision=1, task_action="done").status_code
+            == 409
+        )
+        (edited,) = workflow.list_review_tasks("fa01")
+        assert edited.revision == 2 and edited.text == "بررسی نسخه جدید"
+        assert (
+            post(client, app, "fa01", task=task.id, revision=2, task_action="done").status_code
+            == 303
+        )
+        (done,) = workflow.list_review_tasks("fa01")
+        assert done.done and done.revision == 3
+        assert (
+            post(client, app, "fa01", task=task.id, revision=3, task_action="done").status_code
+            == 303
+        )
+        assert workflow.list_review_tasks("fa01") == (done,)
+        assert "Reopen task 1" in client.get("/jobs/fa01").text
+        assert (
+            post(client, app, "fa01", task=task.id, revision=3, task_action="remove").status_code
+            == 422
+        )
+        assert workflow.list_review_tasks("fa01") == (done,)
+        assert evidence() == before and app.state.operations.recent() == ()
+        assert workflow.prioritized_missing_job_ids(limit=5) == priority
+        assert verify_public_corpus(
+            db,
+            output_dir=output,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        ).ok
+        assert files(output) == public
+
+    restarted = build_runtime_app(settings)
+    with TestClient(restarted) as client:
+        assert "Reopen task 1" in client.get("/jobs/fa01").text
+        assert workflow.list_review_tasks("fa01") == (done,)
+        _revise_source(db)
+        revised = evidence()
+        page = client.get("/jobs/fa01")
+        assert "Source changed since this task was created" in page.text
+        assert "نسخه جدید آگهی" in page.text
+        assert "English analysis missing for configured dependency" in page.text
+        (contextual,) = workflow.list_review_tasks("fa01")
+        assert contextual.source_changed and contextual.done
+        assert contextual.created_source_version_id == task.created_source_version_id
+        assert contextual.current_source_version_id != task.created_source_version_id
+        assert (
+            post(
+                client, restarted, "fa01", task=task.id, revision=3, task_action="reopen"
+            ).status_code
+            == 303
+        )
+        (reopened,) = workflow.list_review_tasks("fa01")
+        assert not reopened.done and reopened.source_changed
+        assert (
+            post(
+                client,
+                restarted,
+                "fa01",
+                task=task.id,
+                revision=4,
+                task_action="remove",
+                confirm_remove="true",
+            ).status_code
+            == 303
+        )
+        assert "No review tasks yet" in client.get("/jobs/fa01").text
+        assert len(workflow.list_review_tasks("en02")) == 1
+        assert evidence() == revised and restarted.state.operations.recent() == ()
+        assert files(output) == public
+    gc.collect()
+    assert files(decoy.parent) == decoy_before
+    assert all(b"Private SQL question" not in data for data in public.values())

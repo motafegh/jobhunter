@@ -28,7 +28,7 @@ from jobhunter.evidence import EvidenceStore
 from jobhunter.job_audit import JobDetailAuditor, format_job_audit
 from jobhunter.job_catalog import JobCatalog
 from jobhunter.job_detail_observations import JobDetailObservationStore
-from jobhunter.job_workflow import JobWorkflowStore
+from jobhunter.job_workflow import JobWorkflowStore, ReviewTaskConflict
 from jobhunter.jobinja_batch import JobinjaBatchFetchService, format_batch_fetch_summary
 from jobhunter.jobinja_detail_service import JobinjaDetailService
 from jobhunter.jobinja_discovery import (
@@ -553,6 +553,7 @@ def create_app(
                 english_analysis_artifact=english_analysis_artifact,
                 original_analysis_artifact=original_analysis_artifact,
                 workflow=JobWorkflowStore(settings.database_path).get_state(source_job_id),
+                review_tasks=JobWorkflowStore(settings.database_path).list_review_tasks(source_job_id),
                 observations=_observation_store(settings).list_for_job(source_job_id, limit=20),
                 lifecycle_events=LifecycleStore(settings.database_path).list_for_job(
                     source_job_id, limit=20
@@ -1077,6 +1078,51 @@ def create_app(
             f"Bulk {bulk_action.replace('_', ' ')}: {len(job_ids)} jobs",
             action,
             return_to="/jobs",
+        )
+
+    @app.post("/jobs/{source_job_id}/review-tasks")
+    def add_review_task(
+        request: Request,
+        source_job_id: str,
+        csrf_token: Annotated[str, Form()],
+        task_text: Annotated[str, Form(max_length=500)],
+    ):
+        _csrf(request, csrf_token)
+        try:
+            JobWorkflowStore(settings.database_path).add_review_task(source_job_id, task_text)
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return RedirectResponse(
+            url=f"/jobs/{quote(source_job_id, safe='')}#review-checklist", status_code=303
+        )
+
+    @app.post("/jobs/{source_job_id}/review-tasks/{task_id}")
+    def update_review_task(
+        request: Request,
+        source_job_id: str,
+        task_id: int,
+        csrf_token: Annotated[str, Form()],
+        revision: Annotated[int, Form(ge=1)],
+        task_action: Annotated[Literal["edit", "done", "reopen", "remove"], Form()],
+        task_text: Annotated[str, Form(max_length=500)] = "",
+        confirm_remove: Annotated[bool, Form()] = False,
+    ):
+        _csrf(request, csrf_token)
+        try:
+            JobWorkflowStore(settings.database_path).update_review_task(
+                source_job_id, task_id, revision, action=task_action, text=task_text,
+                confirm_remove=confirm_remove,
+            )
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return RedirectResponse(
+            url=f"/jobs/{quote(source_job_id, safe='')}#review-checklist", status_code=303
         )
 
     @app.post("/jobs/{source_job_id}/shortlist")
