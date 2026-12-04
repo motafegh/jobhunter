@@ -1,10 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Jobs · JobHunter{% endblock %}
-{% block heading %}Jobs{% endblock %}
+{% block title %}{{ 'Shortlist' if triage == 'review_later' else 'Jobs' }} · JobHunter{% endblock %}
+{% block heading %}{{ 'Shortlist' if triage == 'review_later' else 'Jobs' }}{% endblock %}
 {% block eyebrow %}Discovered, acquired, triaged and analyzed opportunities{% endblock %}
 {% block topbar_actions %}<a class="button primary" href="/compare">Compare requirements</a><a class="button ghost" href="/searches">Search coverage</a>{% endblock %}
 
 {% block content %}
+<section class="panel compact-panel">
+  <div class="panel-header"><div><p class="eyebrow">Local only</p><h2>Save jobs for later</h2></div>
+    {% if triage == 'review_later' %}<a class="button ghost" href="/jobs">Browse all jobs</a>{% else %}<a class="button ghost" href="/jobs?triage=review_later">Open shortlist</a>{% endif %}
+  </div>
+  <p class="muted">The shortlist is your existing Review later triage state. Saving selects that state; removing resets it to Unreviewed. Notes stay intact. These marks stay in this local runtime and do not apply, contact employers, or change job evidence.</p>
+</section>
+{% if triage != 'review_later' %}
 <section class="panel quick-add-panel">
   <div class="panel-header">
     <div><p class="eyebrow">Direct intake</p><h2>Quick Add</h2></div>
@@ -27,6 +34,7 @@
     <div class="form-action"><button class="button primary" type="submit">Add / search</button></div>
   </form>
 </section>
+{% endif %}
 
 <section class="panel compact-panel">
   <form class="filter-bar extended-filter" method="get" action="/jobs">
@@ -34,17 +42,17 @@
     <label><span class="sr-only">Detail status</span><select name="detail"><option value="all" {% if detail == 'all' %}selected{% endif %}>All source details</option><option value="available" {% if detail == 'available' %}selected{% endif %}>Source complete</option><option value="missing" {% if detail == 'missing' %}selected{% endif %}>Source not fetched</option></select></label>
     <label><span class="sr-only">English status</span><select name="translation"><option value="all" {% if translation == 'all' %}selected{% endif %}>All English states</option><option value="available" {% if translation == 'available' %}selected{% endif %}>Stored English v2 present</option><option value="missing" {% if translation == 'missing' %}selected{% endif %}>No stored English v2</option></select></label>
     <label><span class="sr-only">English analysis status</span><select name="analysis"><option value="all" {% if analysis == 'all' %}selected{% endif %}>All English analysis states</option><option value="available" {% if analysis == 'available' %}selected{% endif %}>Stored accepted English present</option><option value="missing" {% if analysis == 'missing' %}selected{% endif %}>No stored accepted English</option></select></label>
-    <label><span class="sr-only">Triage</span><select name="triage"><option value="all" {% if triage == 'all' %}selected{% endif %}>All triage states</option><option value="unreviewed" {% if triage == 'unreviewed' %}selected{% endif %}>Unreviewed</option><option value="interested" {% if triage == 'interested' %}selected{% endif %}>Interested</option><option value="review_later" {% if triage == 'review_later' %}selected{% endif %}>Review later</option><option value="reviewed" {% if triage == 'reviewed' %}selected{% endif %}>Reviewed</option><option value="not_relevant" {% if triage == 'not_relevant' %}selected{% endif %}>Not relevant</option></select></label>
+    <label><span class="sr-only">Triage</span><select name="triage"><option value="all" {% if triage == 'all' %}selected{% endif %}>All triage states</option><option value="unreviewed" {% if triage == 'unreviewed' %}selected{% endif %}>Unreviewed</option><option value="interested" {% if triage == 'interested' %}selected{% endif %}>Interested</option><option value="review_later" {% if triage == 'review_later' %}selected{% endif %}>Shortlist (Review later)</option><option value="reviewed" {% if triage == 'reviewed' %}selected{% endif %}>Reviewed</option><option value="not_relevant" {% if triage == 'not_relevant' %}selected{% endif %}>Not relevant</option></select></label>
     <label><span class="sr-only">Lifecycle</span><select name="lifecycle"><option value="all" {% if lifecycle == 'all' %}selected{% endif %}>All lifecycle states</option><option value="active" {% if lifecycle == 'active' %}selected{% endif %}>Active</option><option value="possibly_unavailable" {% if lifecycle == 'possibly_unavailable' %}selected{% endif %}>Possibly unavailable</option><option value="expired" {% if lifecycle == 'expired' %}selected{% endif %}>Expired</option><option value="removed" {% if lifecycle == 'removed' %}selected{% endif %}>Removed</option></select></label>
     <button class="button primary" type="submit">Filter</button><a class="button ghost" href="/jobs">Reset</a>
   </form>
 </section>
 
 <section class="panel">
-  <div class="panel-header"><div><p class="eyebrow">Local catalog</p><h2>{{ jobs|length }} matching jobs</h2></div></div>
+  <div class="panel-header"><div><p class="eyebrow">Local catalog</p><h2>{{ jobs|length }} matching jobs{% if triage == "review_later" %} in shortlist{% endif %}</h2></div></div>
   <p class="muted">English filters and badges show stored artifacts for the latest source, not configured readiness. Accepted analysis is counted independently of its projection match. Check a job detail or the <a href="/report">Phase-1 report</a> before selecting processing actions.</p>
   {% if jobs %}
-  <form method="post" action="/actions/jobs-bulk" data-operation-form>
+  <form id="jobs-bulk" method="post" action="/actions/jobs-bulk" data-operation-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="bulk-toolbar">
       <span class="field-help">Select up to 50 visible jobs, then:</span>
@@ -62,16 +70,23 @@
       </select>
       <button class="button ghost" type="submit">Apply</button>
     </div>
+  </form>
     <div class="table-wrap job-table-wrap">
       <table class="job-table">
-        <thead><tr><th></th><th>Role / company</th><th>Location</th><th>Workflow</th><th>Source</th><th>Stored English v2</th><th>Stored accepted English</th><th>Search matches</th><th>Last found</th></tr></thead>
+        <thead><tr><th></th><th>Role / company</th><th>Location</th><th>Workflow / shortlist</th><th>Source</th><th>Stored English v2</th><th>Stored accepted English</th><th>Search matches</th><th>Last found</th></tr></thead>
         <tbody>
         {% for job in jobs %}
           <tr>
-            <td><input type="checkbox" name="source_job_ids" value="{{ job.source_job_id }}" aria-label="Select {{ job.title }}"></td>
+            <td><input type="checkbox" form="jobs-bulk" name="source_job_ids" value="{{ job.source_job_id }}" aria-label="Select {{ job.title }}"></td>
             <td><a class="job-title" href="/jobs/{{ job.source_job_id }}">{{ job.title }}</a><div class="job-meta">Company: {{ job.company }}</div><div class="technical-ref">Jobinja reference: {{ job.source_job_id }}</div></td>
             <td><div>{{ job.location }}</div><div class="job-meta">{{ job.employment_type }}</div></td>
-            <td><span class="badge {% if job.triage_state == 'interested' %}good{% elif job.triage_state == 'not_relevant' %}bad{% elif job.triage_state == 'review_later' %}warn{% endif %}">{{ job.triage_state.replace('_', ' ') }}</span></td>
+            <td><span class="badge {% if job.triage_state == 'interested' %}good{% elif job.triage_state == 'not_relevant' %}bad{% elif job.triage_state == 'review_later' %}warn{% endif %}">{{ job.triage_state.replace('_', ' ') }}</span>
+              <form class="shortlist-row" method="post" action="/jobs/{{ job.source_job_id|urlencode }}/shortlist">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="return_view" value="{{ 'shortlist' if triage == 'review_later' else 'catalog' }}">
+                <button class="button ghost" type="submit" name="shortlist_action" value="{{ 'remove' if job.triage_state == 'review_later' else 'save' }}" aria-label="{{ 'Remove from shortlist' if job.triage_state == 'review_later' else 'Save for later' }}: {{ job.title }}">{{ 'Remove from shortlist' if job.triage_state == 'review_later' else 'Save for later' }}</button>
+              </form>
+            </td>
             <td>{% if job.detail_status == 'parsed' %}<span class="badge good">Complete</span>{% elif job.detail_status == 'missing' %}<span class="badge warn">Not fetched</span>{% else %}<span class="badge bad">Needs review</span>{% endif %}</td>
             <td>{% if job.translated %}<span class="badge">Stored</span>{% else %}<span class="badge">Not stored</span>{% endif %}</td>
             <td>{% if job.analyzed %}<span class="badge">Stored</span>{% else %}<span class="badge">Not stored</span>{% endif %}</td>
@@ -82,7 +97,9 @@
         </tbody>
       </table>
     </div>
-  </form>
-  {% else %}<div class="empty-state">No jobs match the current filters.</div>{% endif %}
+  {% else %}
+    {% if triage == 'review_later' %}<div class="empty-state">No saved jobs match these filters. <a href="/jobs?triage=review_later">Clear shortlist filters</a> or <a href="/jobs">browse local jobs</a> to save one for later.</div>
+    {% else %}<div class="empty-state">No jobs match the current filters.</div>{% endif %}
+  {% endif %}
 </section>
 {% endblock %}

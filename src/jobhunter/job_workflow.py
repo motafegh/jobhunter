@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -144,6 +145,46 @@ class JobWorkflowStore:
                 )
                 changed += 1
         return changed
+
+    def set_shortlisted(self, source_job_id: str, *, shortlisted: bool) -> bool:
+        """Set the existing review-later triage mark, without touching source evidence.
+
+        A save explicitly selects review_later; removal resets only that state.
+        Other triage states and notes survive a stale removal request. Repeating
+        either action does not rewrite the workflow row or its timestamp.
+        """
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                """
+                SELECT p.id, COALESCE(w.triage_state, 'unreviewed') AS triage_state
+                FROM job_postings AS p
+                LEFT JOIN job_user_workflow AS w ON w.job_posting_id = p.id
+                WHERE p.source = 'jobinja' AND p.source_job_id = ?
+                """,
+                (source_job_id,),
+            ).fetchone()
+            if row is None:
+                raise LookupError(f"Unknown Jobinja job {source_job_id!r}")
+            marked = row["triage_state"] == "review_later"
+            if marked == shortlisted:
+                return False
+            connection.execute(
+                """
+                INSERT INTO job_user_workflow(job_posting_id, triage_state, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(job_posting_id) DO UPDATE SET
+                    triage_state = excluded.triage_state,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    int(row["id"]),
+                    "review_later" if shortlisted else "unreviewed",
+                    datetime.now(UTC).isoformat(),
+                ),
+            )
+            return True
 
     def get_state(self, source_job_id: str) -> JobWorkflowState:
         self.initialize()

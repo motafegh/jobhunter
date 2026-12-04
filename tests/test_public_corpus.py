@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import gc
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -38,6 +40,7 @@ from jobhunter.inference.instructor_lm_studio_v21 import JobAnalysisResponseV21
 from jobhunter.inference.instructor_lm_studio_v23 import JobAnalysisResponseV23
 from jobhunter.inference.instructor_lm_studio_v27 import JobAnalysisResponseV27
 from jobhunter.inference.instructor_lm_studio_v30 import JobAnalysisResponseV30
+from jobhunter.job_workflow import JobWorkflowStore
 from jobhunter.phase1_report import build_phase1_report_service
 from jobhunter.public_corpus import export_public_corpus, verify_public_corpus
 from jobhunter.sources import DiscoveredJobLink
@@ -729,3 +732,118 @@ def test_translation_status_counts_same_bounded_source_sample(tmp_path: Path, mo
     assert "Latest parsed source versions (up to 5000): 1" in status
     assert "Sampled source versions with a stored English artifact: 0" in status
     assert "Sampled source versions without a stored English artifact: 1" in status
+
+
+def test_local_shortlist_uses_existing_triage_and_survives_revision(tmp_path: Path):
+    database = tmp_path / "a" / "state.sqlite3"
+    decoy = tmp_path / "b" / "state.sqlite3"
+    _seed_full_chain(database)
+    _seed_full_chain(database, native=True)
+    _seed_full_chain(decoy)
+    settings = _settings(database)
+    workflow = JobWorkflowStore(database)
+    workflow.set_state(("fa01",), triage_state="interested", note="private shortlist note")
+    output = database.parent / "explicit-export"
+    decoy_output = decoy.parent / "explicit-export"
+
+    def project(db, dest):
+        return export_public_corpus(
+            db,
+            output_dir=dest,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        )
+
+    def files(parent):
+        return {p.relative_to(parent): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+
+    project(database, output)
+    project(decoy, decoy_output)
+    baseline = files(output)
+    # Close unreachable fixture/export SQLite connections before byte sealing.
+    gc.collect()
+    decoy_baseline = files(decoy.parent)
+    initial_report = build_phase1_report_service(settings).build()
+    app = create_app(settings)
+
+    def mark(client, app, job, action, view="detail", token=None):
+        return client.post(
+            f"/jobs/{job}/shortlist",
+            data={
+                "csrf_token": app.state.csrf_token if token is None else token,
+                "shortlist_action": action,
+                "return_view": view,
+            },
+            follow_redirects=False,
+        )
+
+    with TestClient(app) as client:
+        empty = client.get("/jobs?triage=review_later")
+        assert "No saved jobs match these filters" in empty.text
+        assert 'aria-current="page">Shortlist' in empty.text
+        catalog = client.get("/jobs")
+        assert 'action="/jobs/fa01/shortlist"' in catalog.text
+        assert 'form="jobs-bulk" name="source_job_ids"' in catalog.text
+        assert mark(client, app, "fa01", "save", token="bad").status_code == 403
+        assert mark(client, app, "unknown", "save").status_code == 404
+        assert mark(client, app, "fa01", "send").status_code == 422
+        assert mark(client, app, "fa01", "save", "//example.invalid").status_code == 422
+        assert workflow.get_state("fa01").triage_state == "interested"
+        saved = mark(client, app, "fa01", "save", "catalog")
+        assert saved.status_code == 303 and saved.headers["location"] == "/jobs"
+        marked = workflow.get_state("fa01")
+        assert marked.triage_state == "review_later"
+        assert marked.note == "private shortlist note"
+        assert mark(client, app, "fa01", "save").status_code == 303
+        assert workflow.get_state("fa01") == marked
+        shortlist = client.get("/jobs?triage=review_later")
+        assert 'value="fa01"' in shortlist.text and 'value="en02"' not in shortlist.text
+        assert "Remove from shortlist" in client.get("/jobs/fa01").text
+        assert app.state.operations.recent() == ()
+    after_mark = build_phase1_report_service(settings).build()
+    assert (
+        tuple(
+            replace(row, triage_state=old.triage_state)
+            for row, old in zip(after_mark.rows, initial_report.rows, strict=True)
+        )
+        == initial_report.rows
+    )
+    assert verify_public_corpus(
+        database,
+        output_dir=output,
+        analysis_model="analysis-model",
+        capability_model="capability-model",
+    ).ok
+    project(database, output)
+    assert files(output) == baseline
+    assert all(b"private shortlist note" not in data for data in baseline.values())
+
+    # Restart creates a new local app and token, but the posting-level mark is durable.
+    restarted = create_app(settings)
+    with TestClient(restarted) as client:
+        assert 'value="fa01"' in client.get("/jobs?triage=review_later").text
+        _revise_source(database)
+        assert workflow.get_state("fa01") == marked
+        detail = client.get("/jobs/fa01")
+        assert "نسخه جدید آگهی" in detail.text and "Remove from shortlist" in detail.text
+        assert "English analysis missing for configured dependency" in detail.text
+        removed = mark(client, restarted, "fa01", "remove", "shortlist")
+        assert removed.status_code == 303
+        assert removed.headers["location"] == "/jobs?triage=review_later"
+        reset = workflow.get_state("fa01")
+        assert reset.triage_state == "unreviewed" and reset.note == marked.note
+        assert mark(client, restarted, "fa01", "remove").status_code == 303
+        assert workflow.get_state("fa01") == reset
+        workflow.set_state(("fa01",), triage_state="interested")
+        interested = workflow.get_state("fa01")
+        assert mark(client, restarted, "fa01", "remove").status_code == 303
+        assert workflow.get_state("fa01") == interested
+        assert "No saved jobs match these filters" in client.get("/jobs?triage=review_later").text
+        assert restarted.state.operations.recent() == ()
+    project(database, output)
+    assert set(p.name for p in (output / "jobs/fa01").iterdir()) == {"source.json"}
+    assert all(
+        files(output)[p] == v for p, v in baseline.items() if str(p).startswith("jobs/en02/")
+    )
+    gc.collect()
+    assert files(decoy.parent) == decoy_baseline

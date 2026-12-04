@@ -204,7 +204,7 @@ def test_web_app_explains_sync_controls_quick_add_and_pipeline(tmp_path: Path) -
     assert "strength columns are non-exclusive" in market.text
     assert "does not certify that this bounded sample represents the wider market" in market.text
     assert "Deterministic action queues" in report.text
-    assert "Exact current corpus state" in report.text
+    assert "Configured readiness and exact dependency queues" in report.text
 
 
 def test_full_workflow_rejects_invalid_model_stage_bounds_before_network(tmp_path: Path) -> None:
@@ -275,6 +275,15 @@ def test_web_app_renders_discovered_job_and_allows_triage(tmp_path: Path) -> Non
             follow_redirects=False,
         )
         interested = client.get("/jobs", params={"triage": "interested"})
+        saved = client.post(
+            "/jobs/tmW5/shortlist",
+            data={"csrf_token": token, "shortlist_action": "save", "return_view": "shortlist"},
+            follow_redirects=False,
+        )
+        assert saved.status_code == 303
+        assert saved.headers["location"] == "/jobs?triage=review_later"
+        assert "Example discovered job" in client.get(saved.headers["location"]).text
+        assert "Remove from shortlist" in client.get("/jobs/tmW5").text
 
     assert "Example discovered job" in overview.text
     assert "Jobinja reference: tmW5" in overview.text

@@ -69,7 +69,7 @@ The browser application and CLI currently support a substantial Jobinja-centered
 1. inspect current local corpus and pipeline coverage;
 2. inspect the configured bilingual search catalog and generated bounded plan;
 3. start bounded Jobinja discovery/sync operations;
-4. browse/filter local jobs using human-readable source/workflow states;
+4. browse/filter local jobs using human-readable source/workflow states; save/remove jobs for later from catalog/detail and reopen the local Shortlist (existing Review later triage, not an application action or employer evidence);
 5. use Quick Add for an approved Jobinja job URL, Jobinja search URL or Persian/English keyword phrase;
 6. inspect original employer data and derived English representation separately;
 7. inspect source evidence identity, semantic versions and source-check history;

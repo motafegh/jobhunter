@@ -5,8 +5,8 @@ from __future__ import annotations
 import secrets
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated
-from urllib.parse import urlencode
+from typing import Annotated, Literal
+from urllib.parse import quote, urlencode
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -463,7 +463,7 @@ def create_app(
             name="jobs.html",
             context=_template_context(
                 request,
-                page="jobs",
+                page="shortlist" if triage == "review_later" else "jobs",
                 jobs=rows,
                 q=q,
                 detail=detail,
@@ -1078,6 +1078,31 @@ def create_app(
             action,
             return_to="/jobs",
         )
+
+    @app.post("/jobs/{source_job_id}/shortlist")
+    def set_job_shortlist(
+        request: Request,
+        source_job_id: str,
+        csrf_token: Annotated[str, Form()],
+        shortlist_action: Annotated[Literal["save", "remove"], Form()],
+        return_view: Annotated[Literal["catalog", "shortlist", "detail"], Form()] = "detail",
+    ):
+        _csrf(request, csrf_token)
+        try:
+            JobWorkflowStore(settings.database_path).set_shortlisted(
+                source_job_id, shortlisted=shortlist_action == "save"
+            )
+        except LookupError as exc:
+            raise HTTPException(
+                status_code=404, detail="Job not found in the local catalog"
+            ) from exc
+        # Fixed local targets: no operation manager, export hook, or arbitrary redirect.
+        target = {
+            "catalog": "/jobs",
+            "shortlist": "/jobs?triage=review_later",
+            "detail": f"/jobs/{quote(source_job_id, safe='')}",
+        }[return_view]
+        return RedirectResponse(url=target, status_code=303)
 
     @app.post("/jobs/{source_job_id}/triage")
     def set_job_triage(
