@@ -1,5 +1,7 @@
 # P1.6 Semantic Architecture Evolution and Reliability — execution checklist
 
+**2026-12-04 semantic-evidence composition integration:** [Development closure](working-memory/2026-12-04_P16_OFFLINE_SEMANTIC_COMPOSITION_INTEGRATION.md) — actual fabricated A2 original/projection packet, reconciliation and verified view; 26 focused/169 broader selected synthetic tests, exact CI 47232282137 green, three identical replay hashes. WSL offline; original CI workflow restored. No deployed changes or frozen evaluator execution, live E3 HOLD; 28/45.
+
 **Adopted:** 2026-11-24, following owner agreement to the strategic review and staged investigation.
 **Status:** ACTIVE — E2 design frozen; isolated E3 implementation authorized within selected scope, real dispatch gated; architectural outcome undecided.
 **Baseline:** main at `c1770ff688eb3e28309cdcf843f51d8d8c0bdeff`.

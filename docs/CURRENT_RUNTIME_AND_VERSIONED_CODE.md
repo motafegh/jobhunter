@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-04 semantic-evidence composition integration:** [Development closure](working-memory/2026-12-04_P16_OFFLINE_SEMANTIC_COMPOSITION_INTEGRATION.md) — actual fabricated A2 original/projection packet, reconciliation and verified view; 26 focused/169 broader selected synthetic tests, exact CI 47232282137 green, three identical replay hashes. WSL offline; original CI workflow restored. No deployed changes or frozen evaluator execution, live E3 HOLD; 28/45.
+
 **2026-12-03 offline evidence scope and mocked reconciliation:** [Development milestone](working-memory/2026-12-03_P16_OFFLINE_EVIDENCE_SCOPE_MOCK_RECONCILIATION.md) — narrow v3 transition candidate selected after rejecting v2 regression; two separately sealed sets, exact anchors/graphs preserved; 12 bilingual mock-response cases through actual A2 seam and authored evidence-review holds, no employer confirmation. 25 focused/264 broader tests. No deployed changes or frozen evaluator execution; live E3 HOLD, 28/45.
 
 **2026-12-03 offline bilingual segmentation qualification:** [Development milestone](working-memory/2026-12-03_P16_OFFLINE_BILINGUAL_SEGMENTATION_QUALIFICATION.md) — sealed pre-tuning holdout and isolated v1 candidate; exposed exact roles 34→36/38, holdout 13→16/18 role-comparable, genuine duties preserved/recovered, graph preserved, residual context/qualification/negation failures recorded. 33 focused/239 broader tests. No deployed changes, frozen evaluator execution or live E3; 28/45.

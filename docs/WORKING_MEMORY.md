@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-12-04 semantic-evidence composition integration:** [Development closure](working-memory/2026-12-04_P16_OFFLINE_SEMANTIC_COMPOSITION_INTEGRATION.md) — actual fabricated A2 original/projection packet, reconciliation and verified view; 26 focused/169 broader selected synthetic tests, exact CI 47232282137 green, three identical replay hashes. WSL offline; original CI workflow restored. No deployed changes or frozen evaluator execution, live E3 HOLD; 28/45.
+
 **2026-12-03 semantic-evidence composition (PARTIAL):** [Reduced proof and integration blocker](working-memory/2026-12-03_P16_OFFLINE_SEMANTIC_COMPOSITION_REDUCED_PROOF.md) — sealed nine fictional scenarios, exact incumbent report-body comparison with substituted upstream verification, 18 focused isolated tests and three identical replays. WSL offline; actual A2 integration and broader regressions not run. Archived test-only source, no selected repair, no deployed changes; live E3 HOLD, 28/45.
 
 **2026-12-03 offline evidence scope and mocked reconciliation:** [Development milestone](working-memory/2026-12-03_P16_OFFLINE_EVIDENCE_SCOPE_MOCK_RECONCILIATION.md) — narrow v3 transition candidate selected after rejecting v2 regression; two separately sealed sets, exact anchors/graphs preserved; 12 bilingual mock-response cases through actual A2 seam and authored evidence-review holds, no employer confirmation. 25 focused/264 broader tests. No deployed changes or frozen evaluator execution; live E3 HOLD, 28/45.
