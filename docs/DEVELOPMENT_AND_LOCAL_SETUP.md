@@ -5,48 +5,19 @@
 
 This guide is for developers or technical reviewers who want to go beyond the repository-only demo and run JobHunter locally.
 
-JobHunter is intentionally local-first. A useful fresh-clone experience does **not** require LM Studio or live Jobinja access. Those are optional capabilities layered on top of the deterministic local application and committed public corpus.
+JobHunter is intentionally local-first. A useful fresh-clone evidence walkthrough does **not** require installing JobHunter, a database, LM Studio or live Jobinja access. Application installation and local runtime inspection are separate. See the [offline demo](demo/README.md); the existing fabricated evidence verifier needs Node.js 18+ only.
 
 ## 1. Choose the setup depth you need
 
-### A. Repository review only
+| Path | Requirements | State and authority |
+| --- | --- | --- |
+| Fabricated [evidence walkthrough](demo/README.md) | Repository files, optional Node.js 18+ for verifier | No application installation, database, network acquisition or model; exposed candidate evidence only. |
+| Repository public inspection | Repository files; installed CLI only if using corpus status | Committed real public projection; not SQLite, not automatically imported, not every job accepted. |
+| New local developer runtime | Git, Python 3.12+, isolated environment | Own config/data paths; expected empty SQLite catalog when initialized. |
+| Existing installation | Known config and database paths | Preserve existing history and review/currentness; no bootstrap or demo import. |
+| Optional live intelligence workflow | Local LM Studio and/or authorized Jobinja access | Explicit separate operations; not required for setup or offline demo. |
 
-Use this when you only want to inspect real accepted project output.
-
-Requirements:
-
-- GitHub access, or a cloned repository;
-- no SQLite database from the maintainer;
-- no LM Studio;
-- no Jobinja network access.
-
-Start with:
-
-- [`../README.md`](../README.md)
-- [`demo/README.md`](demo/README.md)
-- [`../corpus/README.md`](../corpus/README.md)
-
-The committed corpus is a repository-safe projection, not the operational SQLite database.
-
-### B. Developer baseline
-
-Use this to run tests, CLI read/planning commands, and the browser against your own local state.
-
-Requirements:
-
-- Git;
-- Python 3.12+.
-
-LM Studio and Jobinja access are not required for this baseline.
-
-### C. Full local intelligence workflow
-
-Add these only when you need them:
-
-- LM Studio for translation and local semantic/reasoning workflows;
-- live Jobinja access for bounded public-source acquisition.
-
-Keep these optional components separate from basic installation so failures in an external/model service do not look like Python/package setup failures.
+Clone and install can require internet access to GitHub/package indexes unless checkout and dependencies are already available locally. Do not conflate an install/network failure with an inference or source failure. Do not execute live/model commands solely for onboarding.
 
 ---
 
@@ -80,7 +51,7 @@ python -m pip install -e ".[dev]"
 
 `.venv/` is ignored by Git.
 
-The repository CI performs the same editable development install on Python 3.12 before running dependency consistency, entrypoint smoke, linting, and test gates.
+The repository's normal CI uses the same editable development install on Python 3.12 and version constraints (not a fully locked dependency set), then dependency consistency, entrypoint smoke, linting and tests. The onboarding audit did not reinstall or rerun that workflow. See [verification record](working-memory/2026-12-04_PUBLIC_ONBOARDING_OFFLINE_REPRODUCIBILITY.md).
 
 ---
 
@@ -88,19 +59,19 @@ The repository CI performs the same editable development install on Python 3.12 
 
 Do not depend on another machine's LM Studio model identifiers or runtime choices.
 
-Create an ignored developer configuration:
+In a fresh checkout, from the repository root, create an ignored developer configuration (do not use this as a reset command for an existing runtime):
 
 ```bash
 jobhunter init --path config/local.toml
 ```
 
-`config/local.*` is intentionally ignored by Git. The generated configuration starts with conservative defaults, including translation disabled.
+`config/local.*` is intentionally ignored by Git. The generated configuration starts with conservative defaults, including translation disabled; it writes the config and creates data/evidence directories, not populated SQLite. If the file exists, init refuses replacement unless explicitly forced: do not use `--force` in normal onboarding. Relative paths such as `data/jobhunter.sqlite3` are interpreted from the process working directory, not the config file's directory. Keep the repository root as the working directory. Check `JOBHUNTER_*` environment overrides first: they can override TOML data/model settings even when you pass an explicit config. For an existing installation, use the actual known config/data paths and skip initialization.
 
 Use it explicitly:
 
 ```bash
 jobhunter --config config/local.toml jobinja plan
-jobhunter-app --config config/local.toml
+jobhunter-app --config config/local.toml --no-browser
 ```
 
 Or set the configuration path in your shell for the current session.
@@ -134,27 +105,29 @@ After that, commands that load normal settings may omit `--config`.
 
 ## 4. Verify the deterministic baseline
 
-These commands require no live Jobinja request and no model call:
+After installation, run from the repository root against **your own new or explicitly selected local state**:
 
 ```bash
 jobhunter --version
-jobhunter --config config/local.toml jobinja plan
-jobhunter-corpus status
 python -m pip check
-ruff check .
-pytest
-pytest -W error
+jobhunter --config config/local.toml jobinja plan
+jobhunter --config config/local.toml jobs list
 ```
 
-`jobhunter-corpus status` reads the committed repository manifest and does not query your SQLite database.
+The plan prints "Effective Jobinja search plan" and bounded request counts; it does not acquire sources. `jobs list` initializes local SQLite schema if necessary and reads local jobs. For an empty newly initialized database, the expected shape is:
 
-`python -m pip check` verifies that the installed dependency graph has no known package requirement conflicts. CI runs it immediately after installation.
+```text
+Local jobs shown: 0
+Details available: 0
+Details missing: 0
+No matching jobs.
+```
 
-The expected current public-corpus shape is documented in [`demo/README.md`](demo/README.md). Corpus counts will naturally change as accepted public project state evolves.
+This is the statically traced expected output, not a fresh application run from the onboarding audit. In an existing installation, counts depend on the selected database and list filters; do not assume zero. These commands do not call Jobinja or LM Studio. `doctor` is a model-aware preflight, not part of this baseline.
 
-### Why both `pytest` and `pytest -W error`?
+Separately, `jobhunter-corpus status` reads the repository manifest without loading runtime settings or querying SQLite; use its current counts instead of dated README counts. Corpus export/verify use SQLite and are not necessary for this path. The [fabricated walkthrough](demo/README.md) is the recommended first check when you have no application installation or local state.
 
-The normal test run protects behavior. The strict run also treats Python warnings as failures so dependency/API deprecations cannot silently accumulate. CI executes both.
+For an already installed checkout, the ordinary developer quality gates are `python -m pip check`, `ruff check .`, `pytest` and `pytest -W error`. The latter treats warnings as failures. Full-suite runs cover more than the fabricated onboarding example; do not run them just to inspect the package or on a task with narrower evidence permissions. See section 12 for development changes.
 
 ---
 
@@ -172,7 +145,7 @@ http://127.0.0.1:8765/
 
 The launcher binds to loopback by default and refuses non-loopback binding unless `--allow-network` is explicitly supplied.
 
-A new local database may be empty. That is valid: the browser can render its primary local pages against newly initialized local SQLite state. The committed `corpus/` is **not** silently imported into runtime SQLite.
+A new local database may be empty (or initially absent until a local read/startup initializes it). That is valid. Browser startup selects the configured runtime; it does not seed it with the committed `corpus/` or the development fixtures. For an existing installation, use its own known config and data paths. No browser startup or screenshot was executed in the onboarding audit.
 
 Useful launcher options:
 
@@ -215,7 +188,7 @@ Do not commit private/personal runtime data, credentials, raw model protocol his
 
 ### Important: public-corpus synchronization
 
-The installed `jobhunter` command intentionally refreshes the tracked `corpus/` projection after supported durable mutations. Browser mutations use the same post-success projection idea.
+The installed `jobhunter` command refreshes a public projection after supported durable mutations. Browser mutations use the same post-success projection boundary. When the resolved database path is the canonical `data/jobhunter.sqlite3` relative to the working directory, the automatic destination is tracked `corpus/`. Alternate databases export to their resolved database parent's `public-corpus/`; databases sharing a parent share that destination. Use distinct parents for isolated state if you later authorize mutations. An explicit `jobhunter-corpus export --output-dir ...` selects its own destination; it is not read-only and can prune or replace output. Never export to tracked `corpus/` from an empty or unrelated database just to try the application.
 
 Therefore, after live/local mutating work, check:
 
@@ -223,7 +196,7 @@ Therefore, after live/local mutating work, check:
 git status --short
 ```
 
-A changed `corpus/` is not automatically an error. It means your durable public-domain JobHunter state produced a different repository-safe projection. Commit those changes only when publishing that public project state is intentional.
+A changed `corpus/` is not automatically an error. It means your durable repository-safe public JobHunter state produced a different repository-safe projection. Commit those changes only when publishing that public project state is intentional.
 
 The runtime SQLite database remains the operational authority; `corpus/` remains a deterministic public projection.
 
@@ -304,11 +277,11 @@ See [`ACQUISITION_OPERATIONS.md`](ACQUISITION_OPERATIONS.md) for the full bounde
 
 ## 9. Useful command map
 
-Repository/public inspection:
+Repository/public inspection (separate commands: corpus manifest and fabricated evidence; the second does not require JobHunter installation):
 
 ```bash
 jobhunter-corpus status
-python -m json.tool corpus/jobs/t4qV/p16-english.json
+node docs/review/2026-12-04-semantic-composition/dry-run/verify.mjs
 ```
 
 Local source/job inspection:
@@ -377,7 +350,7 @@ python -m pip install -e ".[dev]"
 python -m pip check
 ```
 
-JobHunter requires Python 3.12+.
+JobHunter requires Python 3.12+. A clone/install needs available dependencies; the separate fabricated Node verifier does not.
 
 ### Configuration failure
 
@@ -391,7 +364,7 @@ Do not diagnose model/network services until settings load cleanly.
 
 ### Empty browser/catalog
 
-A fresh local SQLite database is expected to be empty until you acquire jobs. Use the committed [`demo/`](demo/README.md) / [`corpus/`](../corpus/README.md) for repository-backed examples.
+A fresh local SQLite database is expected to be empty until deliberately populated. Verify the selected config and data path if an existing installation unexpectedly appears empty. Use the [fabricated demo](demo/README.md) for the safe first-reader walkthrough or the [public corpus](../corpus/README.md) for separate read-only inspection; neither is an import.
 
 ### LM Studio failure
 
