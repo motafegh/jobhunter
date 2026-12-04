@@ -1,0 +1,360 @@
+{
+  "base": "811b3f6a5516a09b54a7d8f4ae9b3747de593ee0",
+  "before_evidence": {
+    "job_analysis_artifacts": [
+      "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+      "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+      "20b2b16aedb3bf9f6ba7ea3cb1cb98e0f9eed88a820babd03f3a7576232b6c0c",
+      "05e6451ab0109f650c37233fa65cdce69ee76af6b118fbb9bad7bd34e9b606a2"
+    ],
+    "job_capability_intelligence_artifacts": [
+      "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+      "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+    ],
+    "job_detail_versions": [
+      "fd5006d0c49e027d4176007bb3a3fb2a62cc3c66db3900ce97e7ddab86dd1cb9",
+      "9eb0968054fc8f9709bec4b114628da3b0d2840e221d4a4cf46e614ff16aa586"
+    ],
+    "job_discoveries": [],
+    "job_postings": [
+      "93fbf942402107d59949dc51ebc105a75bbeb1ff7051a9213330d6b2376c12ae",
+      "e588e49cc26b1c4ca0790281b2390169fd72b7773187cb483fa0abe84ea94adc",
+      "b8c7078405a6a8d6261b14e5b8af4d34ecdbad62cfd850505b2f2339d2556c2c",
+      "4f245dc7d6ceffb2ee37ef8abf14f1cfd684924cdb094e15f5c631b81255d1ab"
+    ],
+    "job_translation_artifacts": [
+      "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+      "df277659bdf7f00cdb29c34e6b43396c5c3688bba572153aaa93bf4d3f14178b"
+    ],
+    "job_user_review_tasks": [
+      "423eafe1d4149569f0952b5bc8ff3531743c5f236890102d5deaf524a4dd0ce5",
+      "1db1b57b8f89a7d05e171d6147970d4b621669ce2d66f4ef41ab58778fd91314",
+      "8d85aaf9fa7b29db013b540a1215f028c556d6e17338f4294b4e5c22a4118806",
+      "5bddfc6dc6d2825f06faaf5883e82cb458aab49cabcf01cfe3b24c2ac511cd27"
+    ],
+    "job_user_workflow": [
+      "53a4b6ed6145f261e30f4691da354232956f26fd9cca89a1e226e3ea2a804d78",
+      "fe7ea2ddaf688e965b2a0ca7e5859d7e231d85b959cdce6c5205dbc9232fab7b",
+      "9aeeab8e639cf546614283f18e0200024a638dab5649b4fb2c1e47be386b9d9f"
+    ]
+  },
+  "changed_git_blobs": {
+    "src/jobhunter/personal_evidence.py": "12f23d97bf9ce55f953ff7786422e0d77792b51a",
+    "src/jobhunter/web/launcher.py": "13ba4e61b13757822c8c937a036f68a6adec47ec",
+    "src/jobhunter/web/personal_evidence.py": "1e0e7af31bc61a50f8298ab8f063ab745f7682d8",
+    "src/jobhunter/web/templates/base.html": "b89c11a553bec7e052b3ec2f72ce20960b650805",
+    "src/jobhunter/web/templates/personal_evidence.html": "64ffc9d003830a8e0ea4f6a7fbd752f31fc15402",
+    "tests/test_personal_evidence.py": "dea8d98c1e75c6d2ba69afb06209f840041e3e3c",
+    "tests/test_public_corpus.py": "2797373bb15eb59d309d21b76c522ce52a2bdc6f"
+  },
+  "dashboard_panel_sha256": "534bf8a8f6167a62167e4c09913f1155e60f7c8e3197d42a155da58e9b117e26",
+  "dashboard_unchanged": true,
+  "decoy": {
+    "canary.txt": "1b9951b417117323fb93b058bccf49af7f305e2a26d220f0906f31799b080474",
+    "explicit-export/jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+    "explicit-export/jobs/fa01/english-projection.json": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044",
+    "explicit-export/jobs/fa01/p16-english.json": "29873874fbbaf30968163abb8c50cca04ef22c3a976ebccd402401a85c2fc3d1",
+    "explicit-export/jobs/fa01/p16-original.json": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e",
+    "explicit-export/jobs/fa01/source.json": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf",
+    "explicit-export/manifest.json": "e00598b6128308455c44eca9c00f8b0cd18fef133e65be4c28ef88fb904533d3",
+    "local.toml": "318a6394fa2566a057c7375c36162f8708b8c3026ba04753e69f71d0fa92bf8a",
+    "state.sqlite3": "8f7e024c6b6042278e488747c09653f75e1f7df67323e753a579eed01d84006c"
+  },
+  "decoy_unchanged": true,
+  "environment": {
+    "dependency_adjustment": "scratch-only opentelemetry-api==1.45.3 (previously qualified)",
+    "git": "2.43.0",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "os": "Ubuntu 24.04 WSL2",
+    "packages": {
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "Pygments": "2.21.0",
+      "aiohappyeyeballs": "2.7.1",
+      "aiohttp": "3.14.5",
+      "aiosignal": "1.4.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.14.2",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "distro": "1.9.0",
+      "docstring_parser": "0.18.0",
+      "fastapi": "0.165.1",
+      "frozenlist": "1.8.0",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpcore2": "2.18.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.0",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "instructor": "1.18.0",
+      "jiter": "0.18.0",
+      "jobhunter-local": "0.1.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "multidict": "7.2.1",
+      "openai": "2.54.0",
+      "opentelemetry-api": "1.45.3",
+      "packaging": "26.4",
+      "pip": "24.0",
+      "pluggy": "1.7.0",
+      "propcache": "0.5.4",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pytest": "8.4.2",
+      "python-multipart": "0.0.34",
+      "referencing": "0.37.0",
+      "regex": "2026.12.2",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "rpds-py": "2026.9.1",
+      "ruff": "0.17.6",
+      "shellingham": "1.5.4",
+      "sniffio": "1.3.1",
+      "starlette": "1.10.0",
+      "tenacity": "9.2.1",
+      "tqdm": "4.70.1",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "urllib3": "2.8.0",
+      "uvicorn": "0.55.0",
+      "yarl": "1.25.1"
+    },
+    "python": "3.12.3",
+    "sqlite": "3.45.1"
+  },
+  "events": [
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 403
+    },
+    {
+      "location": null,
+      "method": "POST",
+      "path": "/personal-evidence/create",
+      "status": 403
+    },
+    {
+      "location": null,
+      "method": "POST",
+      "path": "/personal-evidence/create",
+      "status": 422
+    },
+    {
+      "location": "/personal-evidence",
+      "method": "POST",
+      "path": "/personal-evidence/create",
+      "status": 303
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 422
+    },
+    {
+      "location": "/personal-evidence",
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 303
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 200
+    },
+    {
+      "location": "/personal-evidence",
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 303
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 409
+    },
+    {
+      "location": "/personal-evidence",
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 303
+    },
+    {
+      "location": null,
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 422
+    },
+    {
+      "location": "/personal-evidence",
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 303
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "POST",
+      "path": "/personal-evidence/change",
+      "status": 409
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/jobs",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/report",
+      "status": 200
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/personal-evidence",
+      "status": 404
+    },
+    {
+      "location": null,
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    }
+  ],
+  "export_verify_with_claims": 0,
+  "history": [
+    {
+      "evidence_sha256": "93a901e129ddff941fbb9f6e4eb3a498ca67eceb4b963f420fe2c088410b9d81",
+      "revision": 1,
+      "status": "self_reported"
+    },
+    {
+      "evidence_sha256": "93a901e129ddff941fbb9f6e4eb3a498ca67eceb4b963f420fe2c088410b9d81",
+      "revision": 2,
+      "status": "user_reviewed"
+    },
+    {
+      "evidence_sha256": "51c638f91d5a3e509c678ae6b5649e8ecebc3aa50b2f6176372c35fdfecded25",
+      "revision": 3,
+      "status": "self_reported"
+    },
+    {
+      "evidence_sha256": "51c638f91d5a3e509c678ae6b5649e8ecebc3aa50b2f6176372c35fdfecded25",
+      "revision": 4,
+      "status": "user_reviewed"
+    },
+    {
+      "evidence_sha256": "51c638f91d5a3e509c678ae6b5649e8ecebc3aa50b2f6176372c35fdfecded25",
+      "revision": 5,
+      "status": "withdrawn"
+    }
+  ],
+  "network": [
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect",
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect",
+    "ALLOW socket.getaddrinfo",
+    "ALLOW socket.connect"
+  ],
+  "nonpersonal_rows_unchanged": true,
+  "port": 35109,
+  "priority_unchanged": true,
+  "public_baseline": {
+    "jobs/en02/capability.json": "532d1f6f6a6d25b604a00136d535bfffeb90c4e12fd656dcb64c0cf3dace3e6a",
+    "jobs/en02/english-projection.json": "e10d977b98e65315baba971844274e584afa63176465f1d3bbdd1d0f8c991092",
+    "jobs/en02/p16-english.json": "85dc326c5cf93f59c008ad7e2b3b009a1f1ac212d4e781e7318cf7519cb975c8",
+    "jobs/en02/p16-original.json": "c4ff7e45c330b4ebf792ab23668fcc794ca1a59581e7ff4fdcc5b208d1b53c40",
+    "jobs/en02/source.json": "dd3fa9434c7f879c39c3a4ca010561e30c746d11db677f3f15034d3fd31e271a",
+    "jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+    "jobs/fa01/english-projection.json": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044",
+    "jobs/fa01/p16-english.json": "29873874fbbaf30968163abb8c50cca04ef22c3a976ebccd402401a85c2fc3d1",
+    "jobs/fa01/p16-original.json": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e",
+    "jobs/fa01/source.json": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf",
+    "jobs/new03/source.json": "b9a3603698529e76191d8a0b374ceead467a2fd36758d52073ee9b91172d384a",
+    "jobs/other04/source.json": "38fed8af491def99f4785c353ca8f2f0b24c76b30e772cab18f05650ab906e85",
+    "manifest.json": "f74c01d0034581cc66e743c14c2f15e87720338922594212f2ebd788ec81780d"
+  },
+  "public_unchanged": true,
+  "regressions": {
+    "CI": "not executed; scoped skip-ci publication",
+    "format_selected": "pass",
+    "git_diff_check": "pass",
+    "lint": "pass",
+    "network_events": 0,
+    "passed": 72,
+    "seconds": 14.3,
+    "warnings_as_errors": true
+  },
+  "scope": "existing fabricated validated job fixtures and fabricated manual personal descriptions; installed loopback HTTP forms; no JS/screenshots, no independently verified claim, no real CV, no new export feature; scratch public baseline only; no personal content in receipt",
+  "scratch_sha256": {
+    "demo.log": "44b09a382515497d1ea6ebd60ef89971d2b2c102ec1d4e22567932feb29cf292",
+    "demonstrate.py": "72e9554461a5b32e861d56168828ce13de18bae34d8bc529b9568ecb4e5235b0",
+    "guard/sitecustomize.py": "e27815e58a9dea1f9892e4625160693ecaade5133afbddc5f9e6a7aaa4368beb",
+    "tests-final.log": "aacc6fc7c38b959dff627ed1d6da456d5a6ddb0fa0749120dd7108a16704419a",
+    "tests-first.log": "264f43fced336a8ac88cba1a08232b1375057a8a40dbe3da5377819f6a4af438"
+  },
+  "shutdowns": 3
+}

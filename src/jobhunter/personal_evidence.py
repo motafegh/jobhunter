@@ -1,0 +1,235 @@
+"""Private manual evidence descriptions; never an assessed capability or market input."""
+
+from __future__ import annotations
+
+import sqlite3
+from contextlib import closing
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from pathlib import Path
+from uuid import uuid4
+
+EVIDENCE_TYPES = ("self_report", "project", "work", "practice", "assessment", "other")
+MAX_CLAIMS = 100
+MAX_REVISIONS = 100
+
+
+class PersonalEvidenceConflict(ValueError):
+    """The form no longer addresses the current private revision."""
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceDescription:
+    claim: str
+    evidence: str
+    evidence_type: str
+    reference: str
+    evidence_date: str
+    limitations: str
+    assistance: str
+
+    def validated(self) -> EvidenceDescription:
+        def clean(value: str, limit: int, required: bool = True) -> str:
+            value = value.strip()
+            if "\x00" in value or len(value) > limit or (required and not value):
+                raise ValueError("Check required text and field length limits.")
+            return value
+
+        if self.evidence_type not in EVIDENCE_TYPES:
+            raise ValueError("Choose a supported evidence type.")
+        observed_date = clean(self.evidence_date, 10, False)
+        if observed_date:
+            try:
+                if date.fromisoformat(observed_date).isoformat() != observed_date:
+                    raise ValueError
+            except ValueError as exc:
+                raise ValueError(
+                    "Use a valid YYYY-MM-DD evidence date or leave it unknown."
+                ) from exc
+        return EvidenceDescription(
+            clean(self.claim, 300),
+            clean(self.evidence, 1500),
+            self.evidence_type,
+            clean(self.reference, 300, False),
+            observed_date,
+            clean(self.limitations, 500),
+            clean(self.assistance, 500),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class PersonalEvidenceRevision:
+    claim_id: str
+    revision: int
+    status: str
+    description: EvidenceDescription
+    recorded_at: str
+
+
+class PersonalEvidenceStore:
+    """Append-only manual descriptions and local review events in the configured SQLite DB."""
+
+    def __init__(self, database_path: Path) -> None:
+        self._database_path = database_path
+
+    def _connect(self) -> sqlite3.Connection:
+        self._database_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self._database_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _initialize(self, conn: sqlite3.Connection) -> None:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS personal_evidence_revisions (
+                claim_id TEXT NOT NULL,
+                revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 100),
+                status TEXT NOT NULL CHECK(status IN ('self_reported','user_reviewed','withdrawn')),
+                claim TEXT NOT NULL,
+                evidence TEXT NOT NULL,
+                evidence_type TEXT NOT NULL,
+                reference TEXT NOT NULL,
+                evidence_date TEXT NOT NULL,
+                limitations TEXT NOT NULL,
+                assistance TEXT NOT NULL,
+                recorded_at TEXT NOT NULL,
+                PRIMARY KEY(claim_id, revision)
+            )
+            """
+        )
+
+    @staticmethod
+    def _decode(row: sqlite3.Row) -> PersonalEvidenceRevision:
+        return PersonalEvidenceRevision(
+            claim_id=row["claim_id"],
+            revision=row["revision"],
+            status=row["status"],
+            description=EvidenceDescription(
+                row["claim"],
+                row["evidence"],
+                row["evidence_type"],
+                row["reference"],
+                row["evidence_date"],
+                row["limitations"],
+                row["assistance"],
+            ),
+            recorded_at=row["recorded_at"],
+        )
+
+    def list_current(self) -> tuple[PersonalEvidenceRevision, ...]:
+        """Only the current revision, including withdrawn; older revisions stay historical."""
+        with closing(self._connect()) as conn, conn:
+            self._initialize(conn)
+            rows = conn.execute(
+                """
+                SELECT r.* FROM personal_evidence_revisions AS r
+                JOIN (SELECT claim_id, MAX(revision) AS revision
+                      FROM personal_evidence_revisions GROUP BY claim_id) AS latest
+                USING (claim_id, revision)
+                ORDER BY r.recorded_at DESC, r.claim_id
+                LIMIT ?
+                """,
+                (MAX_CLAIMS,),
+            ).fetchall()
+            return tuple(self._decode(row) for row in rows)
+
+    @staticmethod
+    def _append(
+        conn: sqlite3.Connection,
+        claim_id: str,
+        revision: int,
+        status: str,
+        description: EvidenceDescription,
+    ) -> None:
+        conn.execute(
+            """
+            INSERT INTO personal_evidence_revisions (
+                claim_id, revision, status, claim, evidence, evidence_type,
+                reference, evidence_date, limitations, assistance, recorded_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                claim_id,
+                revision,
+                status,
+                description.claim,
+                description.evidence,
+                description.evidence_type,
+                description.reference,
+                description.evidence_date,
+                description.limitations,
+                description.assistance,
+                datetime.now(UTC).isoformat(),
+            ),
+        )
+
+    def create(self, description: EvidenceDescription) -> str:
+        description = description.validated()
+        with closing(self._connect()) as conn, conn:
+            self._initialize(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            count = conn.execute(
+                "SELECT COUNT(DISTINCT claim_id) FROM personal_evidence_revisions"
+            ).fetchone()[0]
+            if count >= MAX_CLAIMS:
+                raise ValueError("The bounded manual ledger holds at most 100 records.")
+            claim_id = uuid4().hex
+            self._append(conn, claim_id, 1, "self_reported", description)
+            return claim_id
+
+    def change(
+        self,
+        claim_id: str,
+        revision: int,
+        *,
+        action: str,
+        description: EvidenceDescription | None = None,
+        confirmed: bool = False,
+    ) -> bool:
+        if action not in {"correct", "review", "withdraw"}:
+            raise ValueError("Unsupported personal evidence action.")
+        if action in {"review", "withdraw"} and not confirmed:
+            raise ValueError("Explicit confirmation is required.")
+        if action == "correct":
+            if description is None:
+                raise ValueError("Correction requires the complete description.")
+            description = description.validated()
+        elif description is not None:
+            raise ValueError("Review and withdrawal do not edit the description.")
+        with closing(self._connect()) as conn, conn:
+            self._initialize(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                """
+                SELECT * FROM personal_evidence_revisions WHERE claim_id = ?
+                ORDER BY revision DESC LIMIT 1
+                """,
+                (claim_id,),
+            ).fetchone()
+            if row is None:
+                raise LookupError("Personal evidence record not found.")
+            current = self._decode(row)
+            if revision != current.revision:
+                raise PersonalEvidenceConflict(
+                    "Record changed. Reload before reviewing or editing."
+                )
+            if current.status == "withdrawn":
+                if action == "withdraw":
+                    return False
+                raise PersonalEvidenceConflict("Withdrawn records cannot be reviewed or corrected.")
+            if action == "correct":
+                if description == current.description:
+                    return False
+                status = "self_reported"
+            else:
+                status = "user_reviewed" if action == "review" else "withdrawn"
+                description = current.description
+                if current.status == status:
+                    return False
+            # Reserve the final revision for withdrawal.
+            limit = MAX_REVISIONS if action == "withdraw" else MAX_REVISIONS - 1
+            if current.revision >= limit:
+                raise ValueError("Revision limit reached; withdrawal remains available.")
+            assert description is not None
+            self._append(conn, claim_id, revision + 1, status, description)
+            return True

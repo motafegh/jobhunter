@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Personal evidence · JobHunter{% endblock %}
+{% block heading %}Personal capability evidence{% endblock %}
+{% block eyebrow %}Private · manual · local only{% endblock %}
+{% macro fields(prefix, value=none) %}
+  <label for="{{ prefix }}-claim">One bounded claim</label>
+  <textarea id="{{ prefix }}-claim" name="claim" dir="auto" maxlength="300" rows="2" required>{{ value.claim if value else '' }}</textarea>
+  <label for="{{ prefix }}-evidence">What did you actually do or demonstrate?</label>
+  <textarea id="{{ prefix }}-evidence" name="evidence" dir="auto" maxlength="1500" rows="4" required>{{ value.evidence if value else '' }}</textarea>
+  <label for="{{ prefix }}-type">Evidence type (self-described)</label>
+  <select id="{{ prefix }}-type" name="evidence_type">
+    {% for kind in evidence_types %}<option value="{{ kind }}" {% if value and value.evidence_type == kind %}selected{% endif %}>{{ kind.replace('_', ' ') }}</option>{% endfor %}
+  </select>
+  <label for="{{ prefix }}-reference">Optional reference description (plain text; not opened)</label>
+  <input id="{{ prefix }}-reference" name="reference" dir="auto" maxlength="300" value="{{ value.reference if value else '' }}">
+  <label for="{{ prefix }}-date">Evidence date (optional; blank is unknown)</label>
+  <input id="{{ prefix }}-date" name="evidence_date" type="date" value="{{ value.evidence_date if value else '' }}">
+  <label for="{{ prefix }}-limits">Limitations or what this does not establish</label>
+  <textarea id="{{ prefix }}-limits" name="limitations" dir="auto" maxlength="500" rows="2" required>{{ value.limitations if value else '' }}</textarea>
+  <label for="{{ prefix }}-assistance">Your contribution, AI assistance or independence context (say unknown if unknown)</label>
+  <textarea id="{{ prefix }}-assistance" name="assistance" dir="auto" maxlength="500" rows="2" required>{{ value.assistance if value else '' }}</textarea>
+{% endmacro %}
+{% block content %}
+<section class="panel">
+  <h2>Record what you can describe</h2>
+  <p class="muted">These are your statements, not independently verified evidence. User-reviewed means you deliberately reviewed that exact description; it does not establish mastery, eligibility, or readiness. Capability depth and confidence remain unassessed.</p>
+  <p class="notice warn-notice">Use replaceable, non-sensitive descriptions only. This is a bounded local ledger, not a backup or secure-erasure system. Do not rely on it as the sole copy of irreplaceable evidence. No file uploads, fetching, sharing or public export.</p>
+  {% if error %}<p role="alert" class="notice warn-notice">{{ error }} Reload or retry below.</p>{% endif %}
+  <details {% if not records %}open{% endif %}>
+    <summary>Add a self-reported claim</summary>
+    <form method="post" action="/personal-evidence/create" class="review-task-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {{ fields('new') }}
+      <div><button class="button primary" type="submit">Record claim</button></div>
+    </form>
+  </details>
+</section>
+<section class="panel">
+  <h2>Your private records</h2>
+  <p class="field-help">Up to 100 records, including withdrawn. Earlier revisions remain stored privately as history; correction creates a new self-reported revision. Withdrawal is terminal, not deletion.</p>
+  {% if not records %}<div class="empty-state">No personal evidence recorded yet. Start with one bounded claim above.</div>{% endif %}
+  {% for record in records %}
+  <article class="review-task">
+    <div class="panel-header"><h3 dir="auto">{{ record.description.claim }}</h3>
+      <span class="badge">{{ {'self_reported':'Self-reported','user_reviewed':'User-reviewed','withdrawn':'Withdrawn'}[record.status] }}</span></div>
+    <p class="field-help">Revision {{ record.revision }} · {{ record.recorded_at }} · Not independently verified</p>
+    <dl class="comparison-conditions">
+      <dt>Supporting description</dt><dd class="long-copy" dir="auto">{{ record.description.evidence }}</dd>
+      <dt>Type</dt><dd>{{ record.description.evidence_type.replace('_', ' ') }}</dd>
+      <dt>Reference (not inspected)</dt><dd dir="auto">{{ record.description.reference or 'Not recorded' }}</dd>
+      <dt>Evidence date</dt><dd>{{ record.description.evidence_date or 'Unknown' }}</dd>
+      <dt>Limitations</dt><dd dir="auto">{{ record.description.limitations }}</dd>
+      <dt>Contribution / assistance</dt><dd dir="auto">{{ record.description.assistance }}</dd>
+    </dl>
+    {% if record.status != 'withdrawn' %}
+      {% if record.status == 'self_reported' %}
+      <form method="post" action="/personal-evidence/change" class="review-task-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="claim_id" value="{{ record.claim_id }}"><input type="hidden" name="revision" value="{{ record.revision }}">
+        <label><input type="checkbox" name="confirmed" value="true" required> I reviewed this exact description and its limitations. This is my own review, not independent verification.</label>
+        <div><button class="button ghost" type="submit" name="action" value="review">Mark user-reviewed</button></div>
+      </form>
+      {% endif %}
+      <details>
+        <summary>Correct claim or evidence</summary>
+        <p class="field-help">Any changed field invalidates the previous user review. The previous revision remains historical.</p>
+        <form method="post" action="/personal-evidence/change" class="review-task-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="claim_id" value="{{ record.claim_id }}"><input type="hidden" name="revision" value="{{ record.revision }}">
+          {{ fields('edit-' ~ loop.index, record.description) }}
+          <div><button class="button ghost" type="submit" name="action" value="correct">Save correction</button></div>
+        </form>
+      </details>
+      <details>
+        <summary>Withdraw record</summary>
+        <form method="post" action="/personal-evidence/change" class="review-task-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="claim_id" value="{{ record.claim_id }}"><input type="hidden" name="revision" value="{{ record.revision }}">
+          <label><input type="checkbox" name="confirmed" value="true" required> Confirm withdrawal. This retains historical private text but ends active review.</label>
+          <div><button class="button ghost" type="submit" name="action" value="withdraw">Withdraw</button></div>
+        </form>
+      </details>
+    {% else %}<p class="muted">Withdrawn; not active. No further review or correction is available.</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

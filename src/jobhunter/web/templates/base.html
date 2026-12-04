@@ -26,6 +26,12 @@
           <a class="nav-item {% if page == key %}active{% endif %}" href="{{ href }}" {% if page == key %}aria-current="page"{% endif %}>{{ label }}</a>
           {% endfor %}
         </div>
+        {% if request.app.state.personal_evidence_enabled %}
+        <div class="nav-group">
+          <span class="nav-label">Private profile</span>
+          <a class="nav-item {% if page == 'personal_evidence' %}active{% endif %}" href="/personal-evidence" {% if page == 'personal_evidence' %}aria-current="page"{% endif %}>Personal evidence</a>
+        </div>
+        {% endif %}
         <div class="nav-group secondary-navigation">
           <span class="nav-label">Manage &amp; inspect</span>
           {% for key, href, label in [('report', '/report', 'Corpus health'), ('operations', '/operations', 'Activity'), ('registry', '/registry', 'Reviewed concepts'), ('searches', '/searches', 'Search plan'), ('system', '/system', 'System')] %}

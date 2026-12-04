@@ -1,0 +1,46 @@
+# Private manual personal evidence — 2026-12-04
+
+**Delivered; bounded offline validation passed.** Base `811b3f6a5516a09b54a7d8f4ae9b3747de593ee0`. [Machine-readable installed demonstration](2026-12-04_p16_readiness/SAFE_MANUAL_PERSONAL_EVIDENCE.json). Owner-directed manual Phase-3 foundation, not capability assessment, gap intelligence, matching or application assistance.
+
+## Reconciled boundary
+
+The existing P2.3A0 profile experiment composes **employer** claims and Capability artifacts, not a personal profile. The personal-evidence proposal 07 and provenance proposal 03 are explicitly non-controlling future designs. There was no existing personal evidence writer to reuse. Existing private job workflow state is posting-specific preparation and not personal capability evidence. AGENTS.md, Product FR-15/19, Domain §9, Architecture, Roadmap R3 §8.1–8.4 and Implementation Plan §16 require explicit provenance, reviewed evidence and recovery boundaries before personal assessment becomes central. SOURCE_POLICY excludes personal records from public data. The owner authorized this bounded manual description workflow only. No change to those downstream gates.
+
+New PersonalEvidenceStore uses the same configured local SQLite database, with a separate additive personal_evidence_revisions table, not a parallel job tracker, Canonical Registry entry, or employer artifact. Manual statement and supporting description, type, optional inert reference/date, limitations and contribution/AI-assistance context are stored together as one exact revision. Depth/confidence remain explicitly unassessed; blank date/reference is unknown/not recorded. No inferred mastery, confidence, independence, canonical mapping or identity from conversation or repository content. Each record has stable opaque identity and a bounded revision chain. Current version is selected by maximum revision; the application appends versions in BEGIN IMMEDIATE transactions and never edits old rows. This is application-level history, not tamper-proof signing or independent evidence verification. Previous content is retained privately; the UI presents the current version and its revision identity, not a historical browser or a backup interface.
+
+Privacy/ownership: canonical storage is the configured local DB; no content in URL, public corpus, model context or remote processing by this feature; no upload or link fetch. The existing public projection is an explicit employer-artifact selector and was not changed. Withdrawal is terminal logical withdrawal, not deletion or secure erasure; historical content remains in SQLite. Maximum 100 records including withdrawn, at most 100 revisions per record with last revision reserved for withdrawal. This is replaceable/non-sensitive draft use only until tested supported backup/restore exists. UI explicitly warns not to keep sole copies of irreplaceable evidence. No new export, backup or deletion workflow authorized. The page uses existing local CSRF, escaping, no-store/CSP and fixed redirect. Network-enabled launcher mode disables the routes and hides navigation, even if bound to loopback; enabled routes require loopback peer and loopback/localhost Host. Not a multiuser authentication system or a guarantee against local privileged access, malicious proxies, disk disclosure or browser-local persistence.
+
+## Use the feature
+
+In the existing local browser app, open **Private profile → Personal evidence**. Enter one bounded claim and describe what you actually did; choose evidence type, optional evidence date/reference description, limitations and your contribution or assistance. Save creates Self-reported. Deliberately confirm review of that exact description; this creates User-reviewed, never Independently verified. Reopen after restart. Correct any changed field: new Self-reported revision, old review historical. An unchanged correction is a no-op. Review again explicitly if desired. Confirm withdrawal; Withdrawn remains visible but inactive, no further review or correction. Stale revision mutation rejected with 409; no hidden authority upgrades. Unknown record 404, invalid input/confirmation 422, CSRF/host/peer rejection 403. All successful redirects fixed /personal-evidence, form body holds content and identity. No operation queue, exporter, matching, or application calls.
+
+## Installed demonstration
+
+Exact base in disposable sparse WSL checkout, source/selected safe tests/docs; no corpus materialized. Separate sanitized HOME/env and venv, normal editable dev install plus scratch-only previously qualified opentelemetry-api==1.45.3, pip check passed. Python 3.12.3, SQLite 3.45.1, Ubuntu 24.04 WSL2 / Linux 6.18.58.1-microsoft-standard-WSL2, Git 2.43.0; 60 resolved package versions recorded. First clone command rejected by remote command checker before execution; simpler separated commands succeeded. Initial test lint line lengths corrected and final exact formatted bytes retested. No repository dependency changes.
+
+Existing conformant fabricated preparation fixtures in A: Persian/native English/discovery/unlisted jobs; B separate fabricated job, config/DB/canary/output. Authored seeded accepted semantic artifacts are not generated or independently reviewed; Capability fixture is an opaque downstream sentinel. Installed jobhunter init per runtime and existing explicit scratch export/verify solely to establish prior bytes before personal entry, no new export or refresh. Separate absolute scratch paths/parents, fictional model identities and bound non-listening model endpoint; Python child audit hook permits only owned UI endpoint (not OS-level egress isolation).
+
+Actual installed `jobhunter-app --config <A scratch config> --host 127.0.0.1 --port 35109 --no-browser` three times, third with --allow-network while still bound only to loopback. Owned PID/listener checked, graceful SIGINT exit 0. 25 HTTP interactions: 12 GET 200, five successful POST 303, eight rejected requests (three 422, two 403, one 404, two 409). Actual create/review/restart/correct/review/withdraw lifecycle:
+
+| Revision | Status | Meaning |
+| --- | --- | --- |
+| 1 | self_reported | Manually described fabricated mixed-language claim/evidence |
+| 2 | user_reviewed | Explicit review of exact revision 1 description |
+| 3 | self_reported | Evidence text corrected after restart; previous review no longer current |
+| 4 | user_reviewed | Explicit review of corrected description |
+| 5 | withdrawn | Confirmed withdrawal, review/correction unavailable |
+
+Actual HTML labels, direction auto, escaped markup, inert reference, empty state, private nav and no-store header checked. Invalid host/CSRF, empty limitations, unconfirmed review/withdrawal, stale review and review after withdrawal rejected. Third server confirms network mode hides nav and route returns 404; no external bind. Receipt stores status and description hashes, not personal content or identity. All five historical rows retained with exact before/after evidence associations. Daily dashboard panel byte-identical across private actions (new global navigation entry intentional); no claim text on dashboard, jobs or report. Eight nonpersonal row sets, notes/triage/tasks and priority unchanged; integrity/FK checks pass. Existing scratch public verification succeeds while reviewed and after withdrawal, 13 files byte-identical, private markers absent. Separate runtime B nine files byte-identical. No auto export, model, acquisition or employer/application operation.
+
+## Validation
+
+Final 72 selected tests pass in 14.30s, warnings-as-errors; no regression socket events. Changed-Python Ruff, selected format and git diff --check pass. Earlier 72 passed before test formatting. Focused store tests cover revision transitions, idempotency, invalid fields/date/type, stale revisions, terminal withdrawal. Integrated regression tests actual application forms, mixed language escaping, missing inputs, confirmation, restart, network-disabled mode and non-loopback peer guard (TestClient), immutable history, dashboard/market/public/second-runtime preservation. No independent review, backup/restore, arbitrary concurrent writes, large ledger performance, visual browser/JS or screen-reader compliance qualified.
+
+```bash
+python -m pytest -q -W error --basetemp ../pytest-final \
+  tests/test_personal_evidence.py tests/test_public_corpus.py tests/test_job_workflow.py \
+  tests/test_job_comparison.py tests/test_web_app.py tests/test_web_corpus_health.py \
+  tests/test_phase1_report.py tests/test_public_corpus_cli.py tests/test_storage.py
+```
+
+All three shutdowns and owned port absence verified. Disposable root, checkout/venv/cache, DBs/sidecars, scratch public files, guards/logs/tests removed; root absence verified. Raw temporary driver/log hashes retained, no raw files published. AI-assisted implementation and validation. Full suite and GitHub CI not executed; scoped publication uses [skip ci] without modifying CI controls. No real CVs/records, actual runtime/checkout, source acquisition, new exports, employer contact/application, live E3/models, frozen evaluator, gate changes, release or review packet work. Master 28/45 and live E3 HOLD, independent review/adoption open. Prior wheel issue out of scope.

@@ -459,6 +459,8 @@ Future capability-depth aggregates must distinguish employer-explicit signals fr
 
 Future personal capability claims require explicit reviewed evidence with depth, confidence, recency, evidence type/reference, limitations and AI-assistance/independence context where relevant.
 
+The bounded manual Personal evidence page records a user-described claim and supporting description, type, optional date/reference, limitations and assistance context. Self-reported, user-reviewed and withdrawn are local revision states, not independent verification. Correction invalidates prior review. Depth/confidence remain unassessed; no readiness, matching or gap inference. Loopback-only, no public projection or remote processing; replaceable descriptions only until supported backup/recovery exists.
+
 Binary `known/unknown` is insufficient.
 
 Chat memory, repository keywords, dependency files and project completion do not automatically prove mastery.

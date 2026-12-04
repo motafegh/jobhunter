@@ -24,6 +24,7 @@ from jobhunter.web.comparison import register_comparison_routes
 from jobhunter.web.item_review import register_item_review_routes
 from jobhunter.web.market_workspace import register_market_workspace_routes
 from jobhunter.web.operations import WebOperationManager
+from jobhunter.web.personal_evidence import register_personal_evidence_routes
 from jobhunter.web.registry import register_registry_routes
 from jobhunter.web.work_intelligence import register_work_intelligence_routes
 
@@ -186,7 +187,7 @@ def _synchronize_public_corpus(settings: Settings) -> None:
     )
 
 
-def build_runtime_app(settings: Settings):
+def build_runtime_app(settings: Settings, *, personal_evidence_enabled: bool = True):
     """Build the local browser app plus reviewed expert and Market routes."""
 
     operations = WebOperationManager(after_success=lambda: _synchronize_public_corpus(settings))
@@ -198,6 +199,7 @@ def build_runtime_app(settings: Settings):
     register_work_intelligence_routes(app, settings)
     register_market_workspace_routes(app, settings)
     register_item_review_routes(app, settings)
+    register_personal_evidence_routes(app, settings, enabled=personal_evidence_enabled)
     return app
 
 
@@ -238,7 +240,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"JobHunter app: {url}")
     print("Press Ctrl+C to stop the local app server.")
     uvicorn.run(
-        build_runtime_app(settings),
+        build_runtime_app(
+            settings,
+            personal_evidence_enabled=_is_loopback(arguments.host) and not arguments.allow_network,
+        ),
         host=arguments.host,
         port=arguments.port,
         log_level=settings.log_level.casefold(),

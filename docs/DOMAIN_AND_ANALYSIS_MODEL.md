@@ -389,6 +389,8 @@ levels and contexts recur with them.
 
 ## 9. Personal capability entities
 
+The initial manual ledger stores revisioned user descriptions (claim, evidence, type, reference/date, limitations, assistance). Its self_reported/user_reviewed/withdrawn states express the user's local review of that exact description, not an assessed PersonalCapability or verified CapabilityEvidence. Changed content starts a new self-reported revision. The following assessed capability model remains a future contract; depth/confidence are unassessed in the manual ledger.
+
 ### 9.1 PersonalCapability
 
 Represents current capability for a concept or integrated activity with depth,

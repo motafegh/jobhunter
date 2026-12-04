@@ -1556,3 +1556,191 @@ def test_daily_review_links_counts_and_private_preservation(tmp_path: Path, monk
     gc.collect()
     assert files(decoy.parent) == decoy_before
     assert files(output) == public
+
+
+def test_private_personal_evidence_browser_and_market_isolation(tmp_path: Path):
+    import sqlite3
+    from contextlib import closing
+
+    from jobhunter.personal_evidence import PersonalEvidenceStore
+
+    db = tmp_path / "a" / "state.sqlite3"
+    decoy = tmp_path / "b" / "state.sqlite3"
+    _seed_preparation_overview(db)
+    _seed_full_chain(decoy)
+    settings = _settings(db)
+
+    def project(path):
+        dest = path.parent / "explicit-export"
+        export_public_corpus(
+            path,
+            output_dir=dest,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        )
+        return dest
+
+    def files(parent):
+        return {p.relative_to(parent): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+
+    def rows():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            assert conn.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+            assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+            return {
+                name: conn.execute(f'SELECT * FROM "{name}" ORDER BY id').fetchall()
+                for name in (
+                    "job_postings",
+                    "job_detail_versions",
+                    "job_translation_artifacts",
+                    "job_analysis_artifacts",
+                    "job_capability_intelligence_artifacts",
+                    "job_user_review_tasks",
+                    "job_discoveries",
+                )
+            } | {
+                "workflow": conn.execute(
+                    "SELECT * FROM job_user_workflow ORDER BY job_posting_id"
+                ).fetchall()
+            }
+
+    output = project(db)
+    project(decoy)
+    gc.collect()
+    public = files(output)
+    decoy_before = files(decoy.parent)
+    store = PersonalEvidenceStore(db)
+    workflow = JobWorkflowStore(db)
+    priority = workflow.prioritized_missing_job_ids(limit=5)
+    app = build_runtime_app(settings)
+    client_options = {"base_url": "http://127.0.0.1", "client": ("127.0.0.1", 50000)}
+    fields = {
+        "claim": "I checked a synthetic Python exercise",
+        "evidence": "نشانه خصوصی آزمایشی <script>test</script>",
+        "evidence_type": "practice",
+        "reference": "https://example.invalid/private-reference",
+        "evidence_date": "2026-08-16",
+        "limitations": "No production evidence",
+        "assistance": "AI assisted; I checked the synthetic result",
+    }
+
+    def post(client, application, route, **data):
+        return client.post(
+            "/personal-evidence/" + route,
+            data={"csrf_token": application.state.csrf_token, **data},
+            follow_redirects=False,
+        )
+
+    def panel(client):
+        return (
+            client.get("/")
+            .text.split('<section class="panel daily-review"', 1)[1]
+            .split("</section>", 1)[0]
+        )
+
+    with TestClient(app, **client_options) as client:
+        before = rows()
+        daily = panel(client)
+        page = client.get("/personal-evidence")
+        assert page.status_code == 200 and "No personal evidence recorded yet" in page.text
+        assert 'for="new-assistance"' in page.text and 'dir="auto"' in page.text
+        assert (
+            client.get("/personal-evidence", headers={"host": "not-local.invalid"}).status_code
+            == 403
+        )
+        assert post(client, app, "create", **fields | {"csrf_token": "bad"}).status_code == 403
+        assert post(client, app, "create", **fields | {"limitations": ""}).status_code == 422
+        created = post(client, app, "create", **fields)
+        assert created.status_code == 303 and created.headers["location"] == "/personal-evidence"
+        (first,) = store.list_current()
+        identity = {"claim_id": first.claim_id, "revision": 1}
+        page = client.get("/personal-evidence")
+        assert "Self-reported" in page.text and "Not independently verified" in page.text
+        assert "&lt;script&gt;test&lt;/script&gt;" in page.text
+        assert '<a href="https://example.invalid/private-reference"' not in page.text
+        assert post(client, app, "change", **identity, action="review").status_code == 422
+        assert (
+            post(client, app, "change", **identity, action="review", confirmed="true").status_code
+            == 303
+        )
+        assert store.list_current()[0].status == "user_reviewed"
+        assert panel(client) == daily
+        assert rows() == before and app.state.operations.recent() == ()
+        assert files(output) == public
+        assert verify_public_corpus(
+            db,
+            output_dir=output,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        ).ok
+
+    restarted = build_runtime_app(settings)
+    with TestClient(restarted, **client_options) as client:
+        assert "User-reviewed" in client.get("/personal-evidence").text
+        corrected = fields | {"evidence": "توضیح اصلاح‌شده آزمایشی"}
+        identity["revision"] = 2
+        response = post(client, restarted, "change", **identity, action="correct", **corrected)
+        assert response.status_code == 303
+        (latest,) = store.list_current()
+        assert latest.revision == 3 and latest.status == "self_reported"
+        assert (
+            post(
+                client, restarted, "change", **identity, action="review", confirmed="true"
+            ).status_code
+            == 409
+        )
+        identity["revision"] = 3
+        assert (
+            post(
+                client, restarted, "change", **identity, action="review", confirmed="true"
+            ).status_code
+            == 303
+        )
+        identity["revision"] = 4
+        assert (
+            post(
+                client, restarted, "change", **identity, action="withdraw", confirmed="true"
+            ).status_code
+            == 303
+        )
+        assert "Withdrawn; not active" in client.get("/personal-evidence").text
+        assert store.list_current()[0].status == "withdrawn"
+        assert panel(client) == daily
+        assert rows() == before and restarted.state.operations.recent() == ()
+        assert verify_public_corpus(
+            db,
+            output_dir=output,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        ).ok
+        assert files(output) == public
+        assert all(fields["claim"] not in client.get(url).text for url in ("/", "/jobs", "/report"))
+
+    with TestClient(
+        build_runtime_app(settings, personal_evidence_enabled=False), **client_options
+    ) as client:
+        assert client.get("/personal-evidence").status_code == 404
+        assert 'href="/personal-evidence"' not in client.get("/").text
+        assert post(client, client.app, "create", **fields).status_code == 404
+    with TestClient(
+        build_runtime_app(settings), base_url="http://127.0.0.1", client=("192.0.2.1", 50000)
+    ) as client:
+        assert client.get("/personal-evidence").status_code == 403
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+        versions = conn.execute(
+            "SELECT revision, status, evidence FROM personal_evidence_revisions ORDER BY revision"
+        ).fetchall()
+        assert [(r[0], r[1]) for r in versions] == [
+            (1, "self_reported"),
+            (2, "user_reviewed"),
+            (3, "self_reported"),
+            (4, "user_reviewed"),
+            (5, "withdrawn"),
+        ]
+        assert versions[0][2] == versions[1][2] == fields["evidence"]
+        assert versions[2][2] == versions[3][2] == versions[4][2] == corrected["evidence"]
+    assert rows() == before
+    assert workflow.prioritized_missing_job_ids(limit=5) == priority
+    gc.collect()
+    assert files(decoy.parent) == decoy_before
+    assert files(output) == public
