@@ -549,6 +549,7 @@ def create_app(
                 detail=detail,
                 translation=translation,
                 legacy_translation=legacy_translation,
+                stored_translation=latest_any_translation,
                 english_analysis_artifact=english_analysis_artifact,
                 original_analysis_artifact=original_analysis_artifact,
                 workflow=JobWorkflowStore(settings.database_path).get_state(source_job_id),

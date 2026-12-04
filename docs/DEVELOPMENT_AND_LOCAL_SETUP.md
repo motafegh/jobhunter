@@ -204,6 +204,8 @@ For fabricated populated developer checks, the public-corpus storage fixtures ar
 
 The successor [artifact compatibility qualification](working-memory/2026-12-04_WSL_OFFLINE_ARTIFACT_COMPATIBILITY.md) aligns the existing export fixture with deterministic v2 projection integrity and validated qualification-only P1.6 root arrays. Bare provider and sparse analysis remain explicit negative controls, not supported producer output. A stored source-current v2 artifact can differ from configured-current readiness after a model selection change; dashboard and corpus counts are not proof that the configured review path is ready. Preserve the exact provider/model/dependency gate.
 
+The [read-surface currentness qualification](working-memory/2026-12-04_WSL_READ_SURFACE_CURRENTNESS.md) makes these separate scopes explicit: dashboard/catalog inventory and `translations status/show` describe stored latest-source artifacts; `jobhunter report` and `/report` expose configured dependency readiness and action queues. A stored v2 artifact can become unavailable under a model-only change and recover under restoration without a rewrite; public export selection stays source/schema/dependency-based. A source revision instead makes the old derivatives non-current and requires an explicit refreshed public export. Neither aggregate inventory nor manifest verification certifies configured processing readiness.
+
 ---
 
 ## 7. Optional LM Studio setup

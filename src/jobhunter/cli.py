@@ -460,7 +460,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     translation_subparsers.add_parser(
         "status",
-        help="Show translation configuration and current corpus coverage",
+        help="Show translation configuration and latest-source stored artifact coverage",
     )
     translation_subparsers.add_parser(
         "models",
@@ -484,7 +484,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     translation_show = translation_subparsers.add_parser(
         "show",
-        help="Show the current English projection for one job",
+        help="Inspect the latest-source stored English projection (any identity)",
     )
     translation_show.add_argument("job_id", help="Stable Jobinja job ID")
     translation_export = translation_subparsers.add_parser(
@@ -950,7 +950,7 @@ def _translation_status(settings: Settings) -> int:
     store = _translation_store(settings)
     sources = store.latest_source_versions(limit=5000)
     artifacts = store.list_latest_artifacts(target_language="en", limit=5000)
-    print("English translation corpus status")
+    print("English translation corpus status (stored inventory)")
     print(f"Translation enabled: {'yes' if settings.translation_enabled else 'no'}")
     print(f"Automatic after sync: {'yes' if settings.translation_auto_after_sync else 'no'}")
     print(f"Provider: {settings.translation_provider}")
@@ -973,9 +973,18 @@ def _translation_status(settings: Settings) -> int:
             f"{'yes' if settings.google_translation_api_key else 'no'}"
         )
         print("External translation service: yes")
-    print(f"Latest parsed source versions: {len(sources)}")
-    print(f"Current English artifacts: {len(artifacts)}")
-    print(f"Source versions without current English artifact: {len(sources) - len(artifacts)}")
+    source_ids = {source.job_detail_version_id for source in sources}
+    covered_ids = {artifact.job_detail_version_id for artifact in artifacts} & source_ids
+    print(f"Latest parsed source versions (up to 5000): {len(sources)}")
+    print(f"Sampled source versions with a stored English artifact: {len(covered_ids)}")
+    print(
+        "Sampled source versions without a stored English artifact: "
+        f"{len(source_ids - covered_ids)}"
+    )
+    print(
+        "Any stored provider/model/schema; not configured processing readiness. "
+        "Use jobhunter report for configured dependency queues."
+    )
     return 0
 
 
@@ -1038,6 +1047,7 @@ def _show_translation(settings: Settings, job_id: str) -> int:
             file=sys.stderr,
         )
         return 1
+    print("Stored latest-source projection; not a configured-currentness check.")
     print(format_translation_artifact(artifact))
     return 0
 

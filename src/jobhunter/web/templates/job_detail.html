@@ -14,8 +14,8 @@
       <div class="badge-row">
         <span class="badge {{ 'good' if detail.parse_status == 'parsed' else 'warn' }}">{{ 'Source complete' if detail.parse_status == 'parsed' else detail.parse_status }}</span>
         <span class="badge">{{ detail.fields.language or 'unknown' }}</span>
-        {% if translation %}<span class="badge good">English v2 ready</span>{% elif legacy_translation %}<span class="badge warn">English v1 needs repair</span>{% else %}<span class="badge">English missing</span>{% endif %}
-        {% if english_analysis_artifact and english_analysis_artifact.semantic_review_status == 'accepted' %}<span class="badge good">English analysis accepted</span>{% elif english_analysis_artifact %}<span class="badge warn">English analysis pending review</span>{% else %}<span class="badge">English analysis missing</span>{% endif %}
+        {% if translation %}<span class="badge good">English v2 ready</span>{% elif legacy_translation %}<span class="badge warn">English v1 needs repair</span>{% else %}<span class="badge">English missing for configuration</span>{% endif %}
+        {% if english_analysis_artifact and english_analysis_artifact.semantic_review_status == 'accepted' %}<span class="badge good">English analysis accepted</span>{% elif english_analysis_artifact %}<span class="badge warn">English analysis pending review</span>{% else %}<span class="badge">English analysis missing for configured dependency</span>{% endif %}
         {% if original_analysis_artifact %}<span class="badge good">Original analysis ready</span>{% else %}<span class="badge">Original analysis missing</span>{% endif %}
         <span class="badge {% if workflow.triage_state == 'interested' %}good{% elif workflow.triage_state == 'not_relevant' %}bad{% elif workflow.triage_state == 'review_later' %}warn{% endif %}">{{ workflow.triage_state.replace('_', ' ') }}</span>
       </div>
@@ -33,6 +33,7 @@
 </section>
 
 {% if legacy_translation and not translation %}<div class="notice warn-notice"><strong>English repair required.</strong> A historical {{ legacy_translation.translation_schema_version }} artifact exists, but JobHunter now requires the hardened current schema before English analysis or export. Original-language analysis remains independent and can use the current source directly.</div>{% endif %}
+{% if not translation and stored_translation and not legacy_translation %}<div class="notice warn-notice"><strong>A stored v2 projection exists, but no configured-current projection is available.</strong> Stored identity: {{ stored_translation.provider_name }} / {{ stored_translation.provider_model }}. Inspect it with <code>jobhunter translations show {{ source_job_id }}</code>, check the selected provider/model, restore a matching configuration, or deliberately build the configured projection. This does not revoke historical acceptance. Original-language analysis remains independent.</div>{% endif %}
 {% if english_analysis_artifact and english_analysis_artifact.semantic_review_status == 'pending' %}
 <div class="notice warn-notice"><strong>Human semantic review required.</strong> This candidate is visible for complete inspection, but it is excluded from Capability, accepted-semantic Market statistics, and the public corpus until accepted.</div>
 {% endif %}
@@ -98,7 +99,7 @@
       <div class="document-section"><h3>Job description</h3><p class="long-copy">{{ e.description or '—' }}</p></div>
       {% if e.company_description %}<div class="document-section"><h3>Company description</h3><p class="long-copy">{{ e.company_description }}</p></div>{% endif %}
       <div class="artifact-meta"><span>{{ translation.provider_name }}</span><span>{{ translation.translation_schema_version }}</span><span>{{ translation.translated_segment_count }} translated / {{ translation.native_segment_count }} native</span></div>
-    {% else %}<div class="empty-state tall">No current hardened English projection exists. Translate/repair this job before running English analysis.</div>{% endif %}
+    {% else %}<div class="empty-state tall">No configured-current hardened English projection is available. Check the selected provider/model and source before translating or repairing; see the Phase-1 report for configured queues.</div>{% endif %}
   </section>
 </div>
 

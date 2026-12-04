@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Phase-1 report · JobHunter{% endblock %}
 {% block heading %}Phase-1 report{% endblock %}
-{% block eyebrow %}Exact current corpus state and dependency queues{% endblock %}
+{% block eyebrow %}Configured readiness and exact dependency queues{% endblock %}
 
 {% block content %}
+<p class="muted">Configured readiness, not stored-artifact inventory. This report covers up to 5,000 current parsed jobs. Translation missing means no matching configured projection; an older provider/model artifact may still be stored. <a href="/jobs">Browse stored artifacts</a>.</p>
 <section class="metric-grid three">
   <article class="metric-card"><span class="metric-label">Discovered</span><strong class="metric-value">{{ report.discovered_jobs }}</strong><span class="metric-help">Known Jobinja identities</span></article>
   <article class="metric-card"><span class="metric-label">Parsed</span><strong class="metric-value">{{ report.current_parsed_jobs }}</strong><span class="metric-help">Current successfully parsed details</span></article>

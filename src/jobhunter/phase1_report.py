@@ -237,7 +237,7 @@ def format_phase1_report(report: Phase1Report) -> str:
     lines = [
         "JobHunter current Phase-1 report",
         "",
-        "Current corpus",
+        "Configured readiness (up to 5,000 current parsed jobs; not stored inventory)",
         f"Discovered Jobinja identities: {report.discovered_jobs}",
         f"Current parsed jobs: {report.current_parsed_jobs}",
         f"Current effective English projections: {report.current_english_projections}",
@@ -253,7 +253,7 @@ def format_phase1_report(report: Phase1Report) -> str:
         f"Capability model: {report.capability_model or 'not configured'}",
         f"Capability: {CAPABILITY_PROMPT_VERSION} / {CAPABILITY_SCHEMA_VERSION}",
         "",
-        "Action queues",
+        "Action queues (translation missing means no matching configured projection)",
         _queue_line("Translation missing", report.translation_missing),
         _queue_line("Analysis ready", report.analysis_ready),
         _queue_line("Analysis pending review", report.analysis_pending_review),

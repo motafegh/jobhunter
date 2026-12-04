@@ -1,0 +1,1261 @@
+{
+  "base": "3c48515deee183306b3f2b4b166ff2361262be39",
+  "comparison": {
+    "all_192_owned_GETs_200": true,
+    "all_four_configured_lineages_counts_filters_exit_codes_equal_by_stage": true,
+    "all_four_export_byte_maps_equal_by_stage": true,
+    "all_ten_historical_rows_preserved_after_revision_each_run": true,
+    "explicit_export_verify_no_rewrite": true,
+    "original_model_restores_exact_ids": true,
+    "private_fixture_marker_absent": true,
+    "stored_rows_unchanged_within_each_run_through_restore": true,
+    "unrelated_control_export_files_identical_each_run": true
+  },
+  "environment": {
+    "git": "2.43.0",
+    "install_clone_and_setup_seconds": 64.78,
+    "jobhunter": "0.1.0",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "os": "Ubuntu 24.04 WSL2",
+    "packages": {
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "Pygments": "2.21.0",
+      "aiohappyeyeballs": "2.7.1",
+      "aiohttp": "3.14.5",
+      "aiosignal": "1.4.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.14.2",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "distro": "1.9.0",
+      "docstring_parser": "0.18.0",
+      "fastapi": "0.165.1",
+      "frozenlist": "1.8.0",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpcore2": "2.18.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.0",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "instructor": "1.18.0",
+      "jiter": "0.18.0",
+      "jobhunter-local": "0.1.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "multidict": "7.2.1",
+      "openai": "2.54.0",
+      "opentelemetry-api": "1.45.3",
+      "packaging": "26.4",
+      "pip": "24.0",
+      "pluggy": "1.7.0",
+      "propcache": "0.5.4",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pytest": "8.4.2",
+      "python-multipart": "0.0.34",
+      "referencing": "0.37.0",
+      "regex": "2026.12.2",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "rpds-py": "2026.9.1",
+      "ruff": "0.17.6",
+      "shellingham": "1.5.4",
+      "sniffio": "1.3.1",
+      "starlette": "1.10.0",
+      "tenacity": "9.2.1",
+      "tqdm": "4.70.1",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "urllib3": "2.8.0",
+      "uvicorn": "0.55.0",
+      "yarl": "1.25.1"
+    },
+    "pip_check": "passed",
+    "python": "3.12.3",
+    "sqlite": "3.45.1"
+  },
+  "export_hashes_shared_across_all_runs": {
+    "revised": {
+      "jobs/en02/capability.json": "532d1f6f6a6d25b604a00136d535bfffeb90c4e12fd656dcb64c0cf3dace3e6a",
+      "jobs/en02/english-projection.json": "fedbda12f7cce432641af0358a73703a4aa6c0b946a1bc867e1af242591ceedc",
+      "jobs/en02/p16-english.json": "e15db0edde481f18aac1426ffe5351c950dff7a4bd932057852b74a081481452",
+      "jobs/en02/p16-original.json": "260cef56d06ee1a2357ddab6a5dd5be2a566adafdfcd69c4e30d8e162bf54388",
+      "jobs/en02/source.json": "a084fe988b0a921d7a4a0d1214fc7cf4290e5a984ca07efb59f4e34ba2933fc0",
+      "jobs/fa01/source.json": "b32ae0763cbc8820edac299ceaa6755d832cb0bf862d9bb06bcfce7bdd71cb20",
+      "manifest.json": "5088058c0f5883741d5fe5dc5a505cbd99653d671f99e1d8b17bde385aca2a9d"
+    },
+    "selected_switch_restore": {
+      "jobs/en02/capability.json": "532d1f6f6a6d25b604a00136d535bfffeb90c4e12fd656dcb64c0cf3dace3e6a",
+      "jobs/en02/english-projection.json": "fedbda12f7cce432641af0358a73703a4aa6c0b946a1bc867e1af242591ceedc",
+      "jobs/en02/p16-english.json": "e15db0edde481f18aac1426ffe5351c950dff7a4bd932057852b74a081481452",
+      "jobs/en02/p16-original.json": "260cef56d06ee1a2357ddab6a5dd5be2a566adafdfcd69c4e30d8e162bf54388",
+      "jobs/en02/source.json": "a084fe988b0a921d7a4a0d1214fc7cf4290e5a984ca07efb59f4e34ba2933fc0",
+      "jobs/fa01/capability.json": "c732d419f19c60961dde7ae2f50fc49a151e27deec75d827bfa68ac659c03d0a",
+      "jobs/fa01/english-projection.json": "d192e83798e01945d94b160db281f730a72f1675cd5d1e3cc001e0e937cee044",
+      "jobs/fa01/p16-english.json": "29873874fbbaf30968163abb8c50cca04ef22c3a976ebccd402401a85c2fc3d1",
+      "jobs/fa01/p16-original.json": "e81e64b16b6c19a734a27934eff6d777169036857002511319e1a544a92e185e",
+      "jobs/fa01/source.json": "1bd8cf8fb107d9f966a8ef9583bf982b679e77eda38bd0a444ca96f276748acf",
+      "manifest.json": "b78630c4f0b1c60436c050173535ddf564e7526a6c634aec3ecdc895ee2302ad"
+    }
+  },
+  "final_changed_git_blobs": {
+    "src/jobhunter/cli.py": "e5b74eca51f74c81f5978d22e3994cd4dee1fc7a",
+    "src/jobhunter/phase1_report.py": "8f511913d19f200a839a93b06e007506a20e9e4b",
+    "src/jobhunter/web/app.py": "3e76b01e6228f062a0ed25f5258db3867519eded",
+    "src/jobhunter/web/templates/dashboard.html": "a1977505a89fa1d294019c13c6b3cec725531329",
+    "src/jobhunter/web/templates/job_detail.html": "1f3a8ff05d045a687feb840b2d57bb6bf2a595b1",
+    "src/jobhunter/web/templates/jobs.html": "cb9f888d907e41c8265290968d2b92c843ce333b",
+    "src/jobhunter/web/templates/phase1_report.html": "c06e9a252ca4f9ea3b94693540b7ba9b99ac9399",
+    "tests/test_public_corpus.py": "51f40bb6db5ab6e372b732ce5b4a1b07b538eaa1"
+  },
+  "limits": [
+    "fabricated storage lineage, authored validated analysis not generated or independently reviewed; opaque capability sentinel",
+    "one translation-model change and source revision; other configuration combinations not tested",
+    "report covers up to 5000 parsed source versions; catalog list cap 500; no concurrency/auto-model-discovery qualification",
+    "Python process audit guard not OS sandbox; no model requests, no source acquisition",
+    "read-only HTTP/CLI actions can initialize schema; measured immutable artifact rows not whole SQLite bytes",
+    "no browser JavaScript/screenshots or production/private runtime access",
+    "no full suite or CI execution"
+  ],
+  "protected": {
+    "admission_changed": false,
+    "frozen_cells_executed": 0,
+    "independent_review": "open",
+    "live_E3": "HOLD",
+    "master": "28/45",
+    "public_export_changed": false
+  },
+  "regressions": {
+    "final_passed": 51,
+    "git_diff_check": "pass",
+    "initial_lint_failures": [
+      "unused variable after native fixture adaptation",
+      "E501 on status count line"
+    ],
+    "lint": "pass",
+    "network_events": 0,
+    "seconds": 4.83,
+    "test_format": "pass",
+    "unrelated_formatter_changes_removed": true,
+    "warnings_as_errors": true
+  },
+  "runs": {
+    "after": {
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "port": 37749,
+      "raw_receipt_sha256": "9d79443d8fb28f5d46431c5007f00e297cbb8c7978dfcd7f8d982568e5f6f2f0",
+      "row_hashes_initial_switch_restore": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "7310e5872989e21b5a3693c8ed65618a9232bf33e23934aca3aeb8adc058e240",
+          "d776c5a77a277ea4c161b3cfee4bb551e6fde771ef3be450b19ee3849e43569e"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "row_hashes_revised": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "7310e5872989e21b5a3693c8ed65618a9232bf33e23934aca3aeb8adc058e240",
+          "d776c5a77a277ea4c161b3cfee4bb551e6fde771ef3be450b19ee3849e43569e",
+          "01381ecbe3f878f0b8444b4e7ccb795807c5040af2607f18d3fd6e5cfb26c694"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "shutdowns": 4,
+      "successful_GETs": 48
+    },
+    "after-final": {
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "port": 37127,
+      "raw_receipt_sha256": "a43a68d481f8d82158242173007ef59933f6c38c005fc8536b933fd063394a42",
+      "row_hashes_initial_switch_restore": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "606762d4c6894393c60145c7015ba8fbbfaf84a2753aaa204065a55c70f9b35e",
+          "8a92593face4004b5c0e711bf577e3c99cdb58714cc2dc62485b8bd505880788"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "row_hashes_revised": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "606762d4c6894393c60145c7015ba8fbbfaf84a2753aaa204065a55c70f9b35e",
+          "8a92593face4004b5c0e711bf577e3c99cdb58714cc2dc62485b8bd505880788",
+          "af7c2c7a4323991b68714118d53a1ad436a12ca1324f1da6f077ec7a689fcafa"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "shutdowns": 4,
+      "successful_GETs": 48
+    },
+    "after-publish": {
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "port": 37055,
+      "raw_receipt_sha256": "60de4f2cfa80e92d7b2de3f24702433cbdf3d4061d681b199ea9c928832eb89d",
+      "row_hashes_initial_switch_restore": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "c21452ac834305bb28744ac454629d819fd860b99ad3c098e922bf057f440299",
+          "68136d1393db8912472ddc13118093043b155a4e6edebc0dfe563a07b139b35e"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "row_hashes_revised": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "c21452ac834305bb28744ac454629d819fd860b99ad3c098e922bf057f440299",
+          "68136d1393db8912472ddc13118093043b155a4e6edebc0dfe563a07b139b35e",
+          "e51ef8e07a5c222472aacac33b52ecf193e9d61e7ef2f53b66f96320f5f1925c"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "shutdowns": 4,
+      "successful_GETs": 48
+    },
+    "before": {
+      "network": [
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect",
+        "ALLOW socket.getaddrinfo",
+        "ALLOW socket.connect"
+      ],
+      "port": 34933,
+      "raw_receipt_sha256": "9e8cae9a9a581eb2549b8d7b9e78e9cd0010b4ecee85cc377f28db02e26bf108",
+      "row_hashes_initial_switch_restore": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "a872aa1cbcf9bf9fff1eede2e77384c09c19de3895979a07bb7e588bdbc2ba85",
+          "3ff9c290466d8c5ca57c71f8272b5152afce732e703208c4920ff6e706f7b54e"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "row_hashes_revised": {
+        "job_analysis_artifacts": [
+          "cb83c7e5a5ef68a54e7afeda894bb632ee694b75045c7eb21cdb621d9f57e9ad",
+          "1c9676bfb12aac10776cdd971fe50182378f862880f80d7635daee636b0d73a0",
+          "d983e3dcab8c651fbe6cab01c08b4d4c27c8326529a15c8173e0bd7c45526864",
+          "b1b1eb9329e28dd0fefde3d02be37516c6c844e44aa8ee75b50fb6dbec7ec7a8"
+        ],
+        "job_capability_intelligence_artifacts": [
+          "02989971d0839f04475c5c6b50f8d14273cefede7d34f25ad3ff5318ce5124fb",
+          "d275bb3226ea92b5ca2b0ce5e7c93a4acd6d2af6a107149c26d9881d206ce3f2"
+        ],
+        "job_detail_versions": [
+          "a872aa1cbcf9bf9fff1eede2e77384c09c19de3895979a07bb7e588bdbc2ba85",
+          "3ff9c290466d8c5ca57c71f8272b5152afce732e703208c4920ff6e706f7b54e",
+          "c0fd34e95becdeb04d93bdb830397d150618877d18ed4aa5df5a265874ab41c8"
+        ],
+        "job_translation_artifacts": [
+          "012fba5b6d92df97529a815ccaf89c52ed8519ee59475ee5fa435befb272c5c7",
+          "6db7167fa5b7c4123708c59de3a4c357a027971827e6997bcdbde84ad258be64"
+        ]
+      },
+      "shutdowns": 4,
+      "successful_GETs": 48
+    }
+  },
+  "scratch_sha256": {
+    "after-final.log": "f4058e446ef2882817aff4204715c0c5ae8b39ac2d7f84b35edcb4cf95940a84",
+    "after-publish.log": "f4058e446ef2882817aff4204715c0c5ae8b39ac2d7f84b35edcb4cf95940a84",
+    "after.log": "f4058e446ef2882817aff4204715c0c5ae8b39ac2d7f84b35edcb4cf95940a84",
+    "before.log": "62c43b07e8f3b482033e2a17df4c6d4ff62c46425e575e1667e80b5ec01cd524",
+    "guard/sitecustomize.py": "e27815e58a9dea1f9892e4625160693ecaade5133afbddc5f9e6a7aaa4368beb",
+    "publish-regressions.log": "dd4584bdd5d469181bc7911cd191207de3699c4587e31b0ad5f8ee3568b0d29f",
+    "qualify.py": "57a90e5eb68c011b51cc2840c157716bd53bf642737880129ee900ff5c513fd7"
+  },
+  "stages": [
+    {
+      "before_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "English v2 ready",
+          "English repair needed",
+          "English analyzed",
+          "English analysis missing"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "0 current parsed jobs still need hardened English v2",
+          "0 English-current jobs still lack the canonical English analysis contract"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "English analysis current": "2",
+          "English v2 current": "2"
+        },
+        "report_cli": [
+          "Current corpus",
+          "Current effective English projections: 2",
+          "Accepted current English P1.6: 2",
+          "Current Capability chains: 2",
+          "Action queues",
+          "Translation missing (0): none",
+          "Accepted analyzed jobs: 2",
+          "fa01: detail=1, translation=1, p16=1, capability=1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "Artifact: 1",
+          "Contract: job-analysis-english-v30 / job-analysis-v5",
+          "Semantic review: accepted"
+        ],
+        "target_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "target_show": [
+          "English projection: fa01",
+          "Source semantic version: 1",
+          "Provider: lm-studio-translation-v2",
+          "Model: translation-model",
+          "Schema: english-projection-v2",
+          "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+          "Job description:"
+        ],
+        "target_stored_projection_notice": false,
+        "translation_status": [
+          "English translation corpus status",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: translation-model",
+          "External translation service: no",
+          "Latest parsed source versions: 2",
+          "Current English artifacts: 2",
+          "Source versions without current English artifact: 0"
+        ]
+      },
+      "cli_exit_codes": {
+        "list": 0,
+        "report": 0,
+        "review_control": 0,
+        "review_target": 0,
+        "show_control": 0,
+        "show_target": 0,
+        "status": 0
+      },
+      "configured_model": "translation-model",
+      "control_capability": "Current",
+      "corpus_exit_codes": {
+        "export": 0,
+        "manifest_status": 0,
+        "verify": 0
+      },
+      "counts": {
+        "capabilities": 2,
+        "english_projections": 2,
+        "jobs": 2,
+        "p16_english": 2,
+        "p16_original": 2,
+        "sources": 2
+      },
+      "inventory_filters": {
+        "analysis=available": [
+          "en02",
+          "fa01"
+        ],
+        "analysis=missing": [],
+        "translation=available": [
+          "en02",
+          "fa01"
+        ],
+        "translation=available&analysis=missing": [],
+        "translation=missing": []
+      },
+      "market_count": 2,
+      "published_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "Stored English v2 present",
+          "No stored English v2",
+          "Stored accepted English present",
+          "No stored accepted English"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "0 parsed jobs have no stored v2 projection; provider/model match is not checked",
+          "Latest-source accepted compatible analysis exists; projection dependency match is not checked"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "Stored English v2": "2",
+          "Stored accepted English": "2"
+        },
+        "report_cli": [
+          "Configured readiness (up to 5,000 current parsed jobs; not stored inventory)",
+          "Current effective English projections: 2",
+          "Accepted current English P1.6: 2",
+          "Current Capability chains: 2",
+          "Action queues (translation missing means no matching configured projection)",
+          "Translation missing (0): none",
+          "Accepted analyzed jobs: 2",
+          "fa01: detail=1, translation=1, p16=1, capability=1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "Artifact: 1",
+          "Contract: job-analysis-english-v30 / job-analysis-v5",
+          "Semantic review: accepted"
+        ],
+        "target_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "target_show": [
+          "Stored latest-source projection; not a configured-currentness check.",
+          "English projection: fa01",
+          "Source semantic version: 1",
+          "Provider: lm-studio-translation-v2",
+          "Model: translation-model",
+          "Schema: english-projection-v2",
+          "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+          "Job description:"
+        ],
+        "target_stored_projection_notice": false,
+        "translation_status": [
+          "English translation corpus status (stored inventory)",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: translation-model",
+          "External translation service: no",
+          "Latest parsed source versions (up to 5000): 2",
+          "Sampled source versions with a stored English artifact: 2",
+          "Sampled source versions without a stored English artifact: 0",
+          "Any stored provider/model/schema; not configured processing readiness. Use jobhunter report for configured dependency queues."
+        ]
+      },
+      "report_current": [
+        "fa01",
+        "en02"
+      ],
+      "report_metrics": {
+        "Accepted P1.6": "2",
+        "Capability chains": "2",
+        "Discovered": "2",
+        "English projections": "2",
+        "Parsed": "2",
+        "Pending P1.6": "0"
+      },
+      "report_missing": [],
+      "report_rows": {
+        "en02": {
+          "analysis": 3,
+          "capability": 2,
+          "identity": "source-identity/native-english / english-projection-v2",
+          "source": 2,
+          "status": "current",
+          "translation": 2
+        },
+        "fa01": {
+          "analysis": 1,
+          "capability": 1,
+          "identity": "lm-studio-translation-v2/translation-model / english-projection-v2",
+          "source": 1,
+          "status": "current",
+          "translation": 1
+        }
+      },
+      "stage": "selected",
+      "target_capability": "Current",
+      "verify_existing": null
+    },
+    {
+      "before_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "English v2 ready",
+          "English repair needed",
+          "English analyzed",
+          "English analysis missing"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "0 current parsed jobs still need hardened English v2",
+          "0 English-current jobs still lack the canonical English analysis contract"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "English analysis current": "2",
+          "English v2 current": "2"
+        },
+        "report_cli": [
+          "Current corpus",
+          "Current effective English projections: 1",
+          "Accepted current English P1.6: 1",
+          "Current Capability chains: 1",
+          "Action queues",
+          "Translation missing (1): fa01",
+          "Accepted analyzed jobs: 1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "P1.6 semantic review failed: No configured current English projection exists"
+        ],
+        "target_detail_badges": [
+          "English missing",
+          "English analysis missing",
+          "Original analysis ready"
+        ],
+        "target_show": [
+          "English projection: fa01",
+          "Source semantic version: 1",
+          "Provider: lm-studio-translation-v2",
+          "Model: translation-model",
+          "Schema: english-projection-v2",
+          "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+          "Job description:"
+        ],
+        "target_stored_projection_notice": false,
+        "translation_status": [
+          "English translation corpus status",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: other-translation-model",
+          "External translation service: no",
+          "Latest parsed source versions: 2",
+          "Current English artifacts: 2",
+          "Source versions without current English artifact: 0"
+        ]
+      },
+      "cli_exit_codes": {
+        "list": 0,
+        "report": 0,
+        "review_control": 0,
+        "review_target": 2,
+        "show_control": 0,
+        "show_target": 0,
+        "status": 0
+      },
+      "configured_model": "other-translation-model",
+      "control_capability": "Current",
+      "corpus_exit_codes": {
+        "export": 0,
+        "manifest_status": 0,
+        "verify": 0
+      },
+      "counts": {
+        "capabilities": 2,
+        "english_projections": 2,
+        "jobs": 2,
+        "p16_english": 2,
+        "p16_original": 2,
+        "sources": 2
+      },
+      "inventory_filters": {
+        "analysis=available": [
+          "en02",
+          "fa01"
+        ],
+        "analysis=missing": [],
+        "translation=available": [
+          "en02",
+          "fa01"
+        ],
+        "translation=available&analysis=missing": [],
+        "translation=missing": []
+      },
+      "market_count": 1,
+      "published_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "Stored English v2 present",
+          "No stored English v2",
+          "Stored accepted English present",
+          "No stored accepted English"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "0 parsed jobs have no stored v2 projection; provider/model match is not checked",
+          "Latest-source accepted compatible analysis exists; projection dependency match is not checked"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "Stored English v2": "2",
+          "Stored accepted English": "2"
+        },
+        "report_cli": [
+          "Configured readiness (up to 5,000 current parsed jobs; not stored inventory)",
+          "Current effective English projections: 1",
+          "Accepted current English P1.6: 1",
+          "Current Capability chains: 1",
+          "Action queues (translation missing means no matching configured projection)",
+          "Translation missing (1): fa01",
+          "Accepted analyzed jobs: 1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "P1.6 semantic review failed: No configured current English projection exists"
+        ],
+        "target_detail_badges": [
+          "English missing for configuration",
+          "English analysis missing for configured dependency",
+          "Original analysis ready"
+        ],
+        "target_show": [
+          "Stored latest-source projection; not a configured-currentness check.",
+          "English projection: fa01",
+          "Source semantic version: 1",
+          "Provider: lm-studio-translation-v2",
+          "Model: translation-model",
+          "Schema: english-projection-v2",
+          "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+          "Job description:"
+        ],
+        "target_stored_projection_notice": true,
+        "translation_status": [
+          "English translation corpus status (stored inventory)",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: other-translation-model",
+          "External translation service: no",
+          "Latest parsed source versions (up to 5000): 2",
+          "Sampled source versions with a stored English artifact: 2",
+          "Sampled source versions without a stored English artifact: 0",
+          "Any stored provider/model/schema; not configured processing readiness. Use jobhunter report for configured dependency queues."
+        ]
+      },
+      "report_current": [
+        "en02"
+      ],
+      "report_metrics": {
+        "Accepted P1.6": "1",
+        "Capability chains": "1",
+        "Discovered": "2",
+        "English projections": "1",
+        "Parsed": "2",
+        "Pending P1.6": "0"
+      },
+      "report_missing": [
+        "fa01"
+      ],
+      "report_rows": {
+        "en02": {
+          "analysis": 3,
+          "capability": 2,
+          "identity": "source-identity/native-english / english-projection-v2",
+          "source": 2,
+          "status": "current",
+          "translation": 2
+        },
+        "fa01": {
+          "analysis": null,
+          "capability": null,
+          "identity": null,
+          "source": 1,
+          "status": "translation_missing",
+          "translation": null
+        }
+      },
+      "stage": "switched",
+      "target_capability": "Stale dependency",
+      "verify_existing": {
+        "exit": 0,
+        "text": "Public corpus verification PASS (2 known jobs)"
+      }
+    },
+    {
+      "before_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "English v2 ready",
+          "English repair needed",
+          "English analyzed",
+          "English analysis missing"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "0 current parsed jobs still need hardened English v2",
+          "0 English-current jobs still lack the canonical English analysis contract"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "English analysis current": "2",
+          "English v2 current": "2"
+        },
+        "report_cli": [
+          "Current corpus",
+          "Current effective English projections: 2",
+          "Accepted current English P1.6: 2",
+          "Current Capability chains: 2",
+          "Action queues",
+          "Translation missing (0): none",
+          "Accepted analyzed jobs: 2",
+          "fa01: detail=1, translation=1, p16=1, capability=1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "Artifact: 1",
+          "Contract: job-analysis-english-v30 / job-analysis-v5",
+          "Semantic review: accepted"
+        ],
+        "target_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "target_show": [
+          "English projection: fa01",
+          "Source semantic version: 1",
+          "Provider: lm-studio-translation-v2",
+          "Model: translation-model",
+          "Schema: english-projection-v2",
+          "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+          "Job description:"
+        ],
+        "target_stored_projection_notice": false,
+        "translation_status": [
+          "English translation corpus status",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: translation-model",
+          "External translation service: no",
+          "Latest parsed source versions: 2",
+          "Current English artifacts: 2",
+          "Source versions without current English artifact: 0"
+        ]
+      },
+      "cli_exit_codes": {
+        "list": 0,
+        "report": 0,
+        "review_control": 0,
+        "review_target": 0,
+        "show_control": 0,
+        "show_target": 0,
+        "status": 0
+      },
+      "configured_model": "translation-model",
+      "control_capability": "Current",
+      "corpus_exit_codes": {
+        "export": 0,
+        "manifest_status": 0,
+        "verify": 0
+      },
+      "counts": {
+        "capabilities": 2,
+        "english_projections": 2,
+        "jobs": 2,
+        "p16_english": 2,
+        "p16_original": 2,
+        "sources": 2
+      },
+      "inventory_filters": {
+        "analysis=available": [
+          "en02",
+          "fa01"
+        ],
+        "analysis=missing": [],
+        "translation=available": [
+          "en02",
+          "fa01"
+        ],
+        "translation=available&analysis=missing": [],
+        "translation=missing": []
+      },
+      "market_count": 2,
+      "published_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "Stored English v2 present",
+          "No stored English v2",
+          "Stored accepted English present",
+          "No stored accepted English"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "0 parsed jobs have no stored v2 projection; provider/model match is not checked",
+          "Latest-source accepted compatible analysis exists; projection dependency match is not checked"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "Stored English v2": "2",
+          "Stored accepted English": "2"
+        },
+        "report_cli": [
+          "Configured readiness (up to 5,000 current parsed jobs; not stored inventory)",
+          "Current effective English projections: 2",
+          "Accepted current English P1.6: 2",
+          "Current Capability chains: 2",
+          "Action queues (translation missing means no matching configured projection)",
+          "Translation missing (0): none",
+          "Accepted analyzed jobs: 2",
+          "fa01: detail=1, translation=1, p16=1, capability=1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "Artifact: 1",
+          "Contract: job-analysis-english-v30 / job-analysis-v5",
+          "Semantic review: accepted"
+        ],
+        "target_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "target_show": [
+          "Stored latest-source projection; not a configured-currentness check.",
+          "English projection: fa01",
+          "Source semantic version: 1",
+          "Provider: lm-studio-translation-v2",
+          "Model: translation-model",
+          "Schema: english-projection-v2",
+          "Projection SHA-256: ebb39a108a6dbe976f1cf849bd494e2dba84934b01e40bf60fe42ba0e3e553d0",
+          "Job description:"
+        ],
+        "target_stored_projection_notice": false,
+        "translation_status": [
+          "English translation corpus status (stored inventory)",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: translation-model",
+          "External translation service: no",
+          "Latest parsed source versions (up to 5000): 2",
+          "Sampled source versions with a stored English artifact: 2",
+          "Sampled source versions without a stored English artifact: 0",
+          "Any stored provider/model/schema; not configured processing readiness. Use jobhunter report for configured dependency queues."
+        ]
+      },
+      "report_current": [
+        "fa01",
+        "en02"
+      ],
+      "report_metrics": {
+        "Accepted P1.6": "2",
+        "Capability chains": "2",
+        "Discovered": "2",
+        "English projections": "2",
+        "Parsed": "2",
+        "Pending P1.6": "0"
+      },
+      "report_missing": [],
+      "report_rows": {
+        "en02": {
+          "analysis": 3,
+          "capability": 2,
+          "identity": "source-identity/native-english / english-projection-v2",
+          "source": 2,
+          "status": "current",
+          "translation": 2
+        },
+        "fa01": {
+          "analysis": 1,
+          "capability": 1,
+          "identity": "lm-studio-translation-v2/translation-model / english-projection-v2",
+          "source": 1,
+          "status": "current",
+          "translation": 1
+        }
+      },
+      "stage": "restored",
+      "target_capability": "Current",
+      "verify_existing": {
+        "exit": 0,
+        "text": "Public corpus verification PASS (2 known jobs)"
+      }
+    },
+    {
+      "before_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "English v2 ready",
+          "English repair needed",
+          "English analyzed",
+          "English analysis missing"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "1 current parsed jobs still need hardened English v2",
+          "0 English-current jobs still lack the canonical English analysis contract"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "English analysis current": "1",
+          "English v2 current": "1"
+        },
+        "report_cli": [
+          "Current corpus",
+          "Current effective English projections: 1",
+          "Accepted current English P1.6: 1",
+          "Current Capability chains: 1",
+          "Action queues",
+          "Translation missing (1): fa01",
+          "Accepted analyzed jobs: 1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "P1.6 semantic review failed: No configured current English projection exists"
+        ],
+        "target_detail_badges": [
+          "English missing",
+          "English analysis missing",
+          "Original analysis missing"
+        ],
+        "target_show": [
+          "Job 'fa01' has no English artifact for its latest semantic version."
+        ],
+        "target_stored_projection_notice": false,
+        "translation_status": [
+          "English translation corpus status",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: translation-model",
+          "External translation service: no",
+          "Latest parsed source versions: 2",
+          "Current English artifacts: 1",
+          "Source versions without current English artifact: 1"
+        ]
+      },
+      "cli_exit_codes": {
+        "list": 0,
+        "report": 0,
+        "review_control": 0,
+        "review_target": 2,
+        "show_control": 0,
+        "show_target": 1,
+        "status": 0
+      },
+      "configured_model": "translation-model",
+      "control_capability": "Current",
+      "corpus_exit_codes": {
+        "export": 0,
+        "manifest_status": 0,
+        "verify": 0
+      },
+      "counts": {
+        "capabilities": 1,
+        "english_projections": 1,
+        "jobs": 2,
+        "p16_english": 1,
+        "p16_original": 1,
+        "sources": 2
+      },
+      "inventory_filters": {
+        "analysis=available": [
+          "en02"
+        ],
+        "analysis=missing": [
+          "fa01"
+        ],
+        "translation=available": [
+          "en02"
+        ],
+        "translation=available&analysis=missing": [],
+        "translation=missing": [
+          "fa01"
+        ]
+      },
+      "market_count": 1,
+      "published_display": {
+        "catalog_filter_labels": [
+          "Source complete",
+          "Source not fetched",
+          "Stored English v2 present",
+          "No stored English v2",
+          "Stored accepted English present",
+          "No stored accepted English"
+        ],
+        "control_detail_badges": [
+          "English v2 ready",
+          "English analysis accepted",
+          "Original analysis ready"
+        ],
+        "dashboard_help": [
+          "Unique Jobinja posting identities known locally",
+          "0 still need any detail-page fetch",
+          "Latest source version parsed completely; partial/failed detail parses are not counted here",
+          "1 parsed jobs have no stored v2 projection; provider/model match is not checked",
+          "Latest-source accepted compatible analysis exists; projection dependency match is not checked"
+        ],
+        "dashboard_metrics": {
+          "Current parsed": "2",
+          "Detail available": "2",
+          "Discovered jobs": "2",
+          "Stored English v2": "1",
+          "Stored accepted English": "1"
+        },
+        "report_cli": [
+          "Configured readiness (up to 5,000 current parsed jobs; not stored inventory)",
+          "Current effective English projections: 1",
+          "Accepted current English P1.6: 1",
+          "Current Capability chains: 1",
+          "Action queues (translation missing means no matching configured projection)",
+          "Translation missing (1): fa01",
+          "Accepted analyzed jobs: 1",
+          "en02: detail=2, translation=2, p16=3, capability=2"
+        ],
+        "review_target": [
+          "P1.6 semantic review failed: No configured current English projection exists"
+        ],
+        "target_detail_badges": [
+          "English missing for configuration",
+          "English analysis missing for configured dependency",
+          "Original analysis missing"
+        ],
+        "target_show": [
+          "Job 'fa01' has no English artifact for its latest semantic version."
+        ],
+        "target_stored_projection_notice": false,
+        "translation_status": [
+          "English translation corpus status (stored inventory)",
+          "Translation enabled: yes",
+          "Automatic after sync: no",
+          "Provider: lm-studio",
+          "LM Studio base URL: http://<owned-non-listening>/v1",
+          "Model: translation-model",
+          "External translation service: no",
+          "Latest parsed source versions (up to 5000): 2",
+          "Sampled source versions with a stored English artifact: 1",
+          "Sampled source versions without a stored English artifact: 1",
+          "Any stored provider/model/schema; not configured processing readiness. Use jobhunter report for configured dependency queues."
+        ]
+      },
+      "report_current": [
+        "en02"
+      ],
+      "report_metrics": {
+        "Accepted P1.6": "1",
+        "Capability chains": "1",
+        "Discovered": "2",
+        "English projections": "1",
+        "Parsed": "2",
+        "Pending P1.6": "0"
+      },
+      "report_missing": [
+        "fa01"
+      ],
+      "report_rows": {
+        "en02": {
+          "analysis": 3,
+          "capability": 2,
+          "identity": "source-identity/native-english / english-projection-v2",
+          "source": 2,
+          "status": "current",
+          "translation": 2
+        },
+        "fa01": {
+          "analysis": null,
+          "capability": null,
+          "identity": null,
+          "source": 3,
+          "status": "translation_missing",
+          "translation": null
+        }
+      },
+      "stage": "revised",
+      "target_capability": "Not built",
+      "verify_existing": {
+        "exit": 1,
+        "text": "Public corpus verification FAIL (6 issue(s))\n- manifest.json does not match current SQLite state\n- fa01/source.json differs from SQLite state\n- fa01/english-projection.json is stale\n- fa01/p16-english.json is stale\n- fa01/p16-original.json is stale\n- fa01/capability.json is stale"
+      }
+    }
+  ],
+  "status": "pass_bounded_read_surface_scope_qualification"
+}

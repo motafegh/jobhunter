@@ -24,6 +24,7 @@ from jobhunter.analysis_service_v17 import (
 from jobhunter.analysis_store import AnalysisStore
 from jobhunter.capability_service import CAPABILITY_PROMPT_VERSION, CAPABILITY_SCHEMA_VERSION
 from jobhunter.capability_store import CapabilityIntelligenceStore
+from jobhunter.cli import _show_translation, _translation_status
 from jobhunter.config import Settings
 from jobhunter.evidence_refs import (
     build_requirement_coverage_plan,
@@ -37,6 +38,7 @@ from jobhunter.inference.instructor_lm_studio_v21 import JobAnalysisResponseV21
 from jobhunter.inference.instructor_lm_studio_v23 import JobAnalysisResponseV23
 from jobhunter.inference.instructor_lm_studio_v27 import JobAnalysisResponseV27
 from jobhunter.inference.instructor_lm_studio_v30 import JobAnalysisResponseV30
+from jobhunter.phase1_report import build_phase1_report_service
 from jobhunter.public_corpus import export_public_corpus, verify_public_corpus
 from jobhunter.sources import DiscoveredJobLink
 from jobhunter.storage import JobHunterStore
@@ -49,6 +51,7 @@ from jobhunter.translation.projection import (
 from jobhunter.translation_service import build_translation_service
 from jobhunter.translation_store import TranslationStore
 from jobhunter.web.app import create_app
+from jobhunter.web.queries import WebRepository
 
 _CURRENT_PROVIDER = "lm-studio-translation-v2"
 _FA_DESCRIPTION = "دانش پایتون الزامی است"
@@ -64,9 +67,10 @@ _ENGLISH_RESPONSE_MODELS = {
 
 
 def _structured_requirement(fields, *, version: int):
-    original = version == 9
     requirement = {
-        "concept": "دانش پایتون" if original else "Python knowledge",
+        "concept": "دانش پایتون"
+        if fields["description"] == _FA_DESCRIPTION
+        else "Python knowledge",
         "depth_signal": None,
         "requirement_type": "required",
         "concept_type": "knowledge",
@@ -139,35 +143,38 @@ def _settings(database_path: Path) -> Settings:
     )
 
 
-def _seed_source(database_path: Path) -> tuple[int, dict[str, object]]:
+def _seed_source(database_path: Path, *, native: bool = False) -> tuple[int, dict[str, object]]:
+    job_id = "en02" if native else "fa01"
+    title = "Python Knowledge Reviewer" if native else "مهندس پایتون"
+    url = f"https://jobinja.ir/companies/example-company/jobs/{job_id}"
     store = JobHunterStore(database_path)
     store.initialize()
     now = datetime(2026, 8, 16, 18, 0, tzinfo=UTC)
     posting = store.upsert_job(
         job=DiscoveredJobLink(
-            source_job_id="fa01",
+            source_job_id=job_id,
             company_slug="example-company",
-            canonical_url="https://jobinja.ir/companies/example-company/jobs/fa01",
-            observed_text="مهندس پایتون",
+            canonical_url=url,
+            observed_text=title,
         ),
         observed_at=now,
     )
     fields: dict[str, object] = {
-        "language": "fa",
+        "language": "en" if native else "fa",
         "parser_version": "jobinja-detail-v2",
-        "title": "مهندس پایتون",
-        "description": _FA_DESCRIPTION,
+        "title": title,
+        "description": _EN_DESCRIPTION if native else _FA_DESCRIPTION,
     }
     detail = store.record_job_detail(
         job_posting_id=posting.job_posting_id,
         fetched_at=now,
-        requested_url="https://jobinja.ir/companies/example-company/jobs/fa01",
-        final_url="https://jobinja.ir/companies/example-company/jobs/fa01",
+        requested_url=url,
+        final_url=url,
         status_code=200,
-        content_sha256="content-1",
-        semantic_sha256="semantic-1",
-        evidence_path=Path("/private/local/evidence/fa01.html"),
-        metadata_path=Path("/private/local/evidence/fa01.json"),
+        content_sha256="content-native" if native else "content-1",
+        semantic_sha256="semantic-native" if native else "semantic-1",
+        evidence_path=database_path.parent / f"evidence/{job_id}.html",
+        metadata_path=database_path.parent / f"evidence/{job_id}.json",
         parser_version="jobinja-detail-v2",
         parse_status="parsed",
         fields=fields,
@@ -183,13 +190,15 @@ def _seed_full_chain(
     english_version: int = 30,
     pending: bool = False,
     sparse: bool = False,
+    native: bool = False,
 ) -> None:
     """Seed through storage APIs; only the named negative controls bypass conformance."""
-    detail_id, source_fields = _seed_source(database_path)
+    job_id = "en02" if native else "fa01"
+    detail_id, source_fields = _seed_source(database_path, native=native)
     now = datetime(2026, 8, 16, 18, 5, tzinfo=UTC)
 
     translation_store = TranslationStore(database_path)
-    source = translation_store.latest_source_version("fa01")
+    source = translation_store.latest_source_version(job_id)
     assert source is not None
     projection = build_english_projection(
         source_fields,
@@ -199,8 +208,8 @@ def _seed_full_chain(
     translation_id = translation_store.record_artifact(
         source=source,
         target_language="en",
-        provider_name=provider_name,
-        provider_model="translation-model",
+        provider_name="source-identity" if native else provider_name,
+        provider_model="native-english" if native else "translation-model",
         translation_schema_version=projection_schema,
         fields=projection.fields,
         english_document=projection.document,
@@ -234,7 +243,7 @@ def _seed_full_chain(
     if not pending:
         # A fabricated acceptance disposition for storage testing, not human review.
         analysis_store.review_current(
-            "fa01",
+            job_id,
             model="analysis-model",
             prompt_version=english_prompt,
             schema_version=ENGLISH_ANALYSIS_SCHEMA_VERSION,
@@ -335,6 +344,31 @@ def test_public_corpus_exports_current_public_chain_without_private_protocol(
     assert verification.errors == ()
 
 
+def _revise_source(database_path: Path) -> None:
+    store = JobHunterStore(database_path)
+    posting = store.get_job("fa01")
+    assert posting is not None
+    store.record_job_detail(
+        job_posting_id=posting.id,
+        fetched_at=datetime(2026, 8, 16, 19, 0, tzinfo=UTC),
+        requested_url=posting.canonical_url,
+        final_url=posting.canonical_url,
+        status_code=200,
+        content_sha256="content-2",
+        semantic_sha256="semantic-2",
+        evidence_path=database_path.parent / "evidence/fa01-v2.html",
+        metadata_path=database_path.parent / "evidence/fa01-v2.json",
+        parser_version="jobinja-detail-v2",
+        parse_status="parsed",
+        fields={
+            "language": "fa",
+            "parser_version": "jobinja-detail-v2",
+            "title": "مهندس ارشد پایتون",
+            "description": "نسخه جدید آگهی",
+        },
+    )
+
+
 def test_public_corpus_removes_stale_downstream_files_after_source_change(
     tmp_path: Path,
 ) -> None:
@@ -348,28 +382,7 @@ def test_public_corpus_removes_stale_downstream_files_after_source_change(
         capability_model="capability-model",
     )
 
-    store = JobHunterStore(database_path)
-    posting = store.get_job("fa01")
-    assert posting is not None
-    store.record_job_detail(
-        job_posting_id=posting.id,
-        fetched_at=datetime(2026, 8, 16, 19, 0, tzinfo=UTC),
-        requested_url=posting.canonical_url,
-        final_url=posting.canonical_url,
-        status_code=200,
-        content_sha256="content-2",
-        semantic_sha256="semantic-2",
-        evidence_path=Path("/private/local/evidence/fa01-v2.html"),
-        metadata_path=Path("/private/local/evidence/fa01-v2.json"),
-        parser_version="jobinja-detail-v2",
-        parse_status="parsed",
-        fields={
-            "language": "fa",
-            "parser_version": "jobinja-detail-v2",
-            "title": "مهندس ارشد پایتون",
-            "description": "نسخه جدید آگهی",
-        },
-    )
+    _revise_source(database_path)
 
     export_public_corpus(
         database_path,
@@ -562,3 +575,157 @@ def test_sparse_export_only_negative_control_is_not_producer_conformant(tmp_path
     )
     assert artifact is not None
     assert "responsibilities" not in artifact.analysis
+
+
+def test_read_surface_scopes_across_model_switch_restore_and_source_revision(
+    tmp_path: Path, capsys
+):
+    database = tmp_path / "jobhunter.sqlite3"
+    output = tmp_path / "corpus"
+    _seed_full_chain(database)
+    _seed_full_chain(database, native=True)
+    selected = _settings(database)
+    switched = selected.model_copy(
+        update={"translation_lm_studio_model": "other-translation-model"}
+    )
+    store = TranslationStore(database)
+    original_projection = store.latest_artifact("fa01")
+    assert original_projection is not None
+
+    def files():
+        return {
+            p.relative_to(output).as_posix(): p.read_bytes()
+            for p in output.rglob("*")
+            if p.is_file()
+        }
+
+    def project():
+        return export_public_corpus(
+            database,
+            output_dir=output,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        )
+
+    project()
+    initial_bytes = files()
+    baseline = build_phase1_report_service(selected).build()
+    baseline_rows = {row.source_job_id: row for row in baseline.rows}
+    assert set(baseline.current_chains) == {"fa01", "en02"}
+    for settings, ready in ((selected, True), (switched, False), (selected, True)):
+        repo = WebRepository(database, analysis_model="analysis-model")
+        stats = repo.dashboard_stats()
+        assert (stats.translated_jobs, stats.analyzed_jobs) == (2, 2)
+        assert {r.source_job_id for r in repo.list_jobs(translation="available")} == {
+            "fa01",
+            "en02",
+        }
+        assert {r.source_job_id for r in repo.list_jobs(analysis="available")} == {
+            "fa01",
+            "en02",
+        }
+        assert not repo.list_jobs(translation="missing")
+        assert not repo.list_jobs(analysis="missing")
+        report = build_phase1_report_service(settings).build()
+        rows = {row.source_job_id: row for row in report.rows}
+        assert rows["en02"] == baseline_rows["en02"]
+        assert report.translation_missing == (() if ready else ("fa01",))
+        if ready:
+            assert rows["fa01"] == baseline_rows["fa01"]
+        else:
+            assert rows["fa01"].translation_artifact_id is None
+            assert rows["fa01"].analysis_artifact_id is None
+            assert rows["fa01"].capability_artifact_id is None
+        assert _translation_status(settings) == 0
+        status = capsys.readouterr().out
+        assert "Sampled source versions with a stored English artifact: 2" in status
+        assert "not configured processing readiness" in status
+        assert _show_translation(settings, "fa01") == 0
+        assert "Stored latest-source projection" in capsys.readouterr().out
+        with TestClient(create_app(settings)) as client:
+            dashboard = client.get("/")
+            assert dashboard.status_code == 200
+            assert "Stored English v2" in dashboard.text
+            assert "Stored accepted English" in dashboard.text
+            assert "not a dependency-validated ladder" in dashboard.text
+            catalog = client.get("/jobs?analysis=available")
+            assert catalog.status_code == 200
+            assert "Stored accepted English present" in catalog.text
+            assert 'value="fa01"' in catalog.text and 'value="en02"' in catalog.text
+            target = client.get("/jobs/fa01")
+            control = client.get("/jobs/en02")
+            assert target.status_code == control.status_code == 200
+            assert ("English analysis accepted" in target.text) == ready
+            assert "Original analysis ready" in target.text
+            assert "English analysis accepted" in control.text
+            assert ("A stored v2 projection exists" in target.text) == (not ready)
+            assert client.get("/report").status_code == 200
+        assert store.latest_artifact("fa01") == original_projection
+        assert verify_public_corpus(
+            database,
+            output_dir=output,
+            analysis_model="analysis-model",
+            capability_model="capability-model",
+        ).ok
+        project()
+        assert files() == initial_bytes
+
+    _revise_source(database)
+    report = build_phase1_report_service(selected).build()
+    assert report.translation_missing == ("fa01",)
+    assert report.current_chains == ("en02",)
+    assert store.latest_artifact("fa01") is None
+    assert store.artifact_by_id(original_projection.id) == original_projection
+    repo = WebRepository(database, analysis_model="analysis-model")
+    assert [r.source_job_id for r in repo.list_jobs(translation="missing")] == ["fa01"]
+    assert [r.source_job_id for r in repo.list_jobs(analysis="missing")] == ["fa01"]
+    assert not verify_public_corpus(
+        database,
+        output_dir=output,
+        analysis_model="analysis-model",
+        capability_model="capability-model",
+    ).ok
+    assert files() == initial_bytes
+    project()
+    assert {k for k in files() if k.startswith("jobs/fa01/")} == {"jobs/fa01/source.json"}
+    assert all(files()[k] == v for k, v in initial_bytes.items() if k.startswith("jobs/en02/"))
+    assert verify_public_corpus(
+        database,
+        output_dir=output,
+        analysis_model="analysis-model",
+        capability_model="capability-model",
+    ).ok
+    with TestClient(create_app(selected)) as client:
+        detail = client.get("/jobs/fa01")
+        assert detail.status_code == 200
+        assert "نسخه جدید آگهی" in detail.text
+        assert "A stored v2 projection exists" not in detail.text
+        assert "English analysis missing for configured dependency" in detail.text
+        assert "Original analysis missing" in detail.text
+
+
+def test_translation_status_counts_same_bounded_source_sample(tmp_path: Path, monkeypatch, capsys):
+    database = tmp_path / "jobhunter.sqlite3"
+    _seed_source(database)
+    _seed_full_chain(database, native=True)
+
+    # Model the existing independent query caps with a one-row cap using real storage
+    # queries: the first parsed source has no projection; the second has one.
+    latest_sources = TranslationStore.latest_source_versions
+    latest_artifacts = TranslationStore.list_latest_artifacts
+
+    def sources(store, *, limit):
+        assert limit == 5000
+        return latest_sources(store, limit=1)
+
+    def artifacts(store, *, target_language, limit):
+        assert limit == 5000
+        return latest_artifacts(store, target_language=target_language, limit=1)
+
+    monkeypatch.setattr(TranslationStore, "latest_source_versions", sources)
+    monkeypatch.setattr(TranslationStore, "list_latest_artifacts", artifacts)
+    assert _translation_status(_settings(database)) == 0
+    status = capsys.readouterr().out
+    assert "Latest parsed source versions (up to 5000): 1" in status
+    assert "Sampled source versions with a stored English artifact: 0" in status
+    assert "Sampled source versions without a stored English artifact: 1" in status
