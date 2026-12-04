@@ -66,6 +66,58 @@ class PersonalEvidenceRevision:
     recorded_at: str
 
 
+class PersonalEvidenceHistoryError(ValueError):
+    """Stored descriptions do not establish a supported revision lineage."""
+
+
+def validate_history(
+    records: tuple[PersonalEvidenceRevision, ...],
+) -> tuple[str, ...]:
+    """Recognize only transitions emitted by the manual ledger writer."""
+    if not records or len(records) > MAX_REVISIONS:
+        raise PersonalEvidenceHistoryError("Invalid history length.")
+    claim_id = records[0].claim_id
+    if (
+        not isinstance(claim_id, str)
+        or len(claim_id) != 32
+        or any(c not in "0123456789abcdef" for c in claim_id)
+    ):
+        raise PersonalEvidenceHistoryError("Invalid record identity.")
+    events = []
+    previous = None
+    for number, record in enumerate(records, 1):
+        try:
+            if (
+                record.claim_id != claim_id
+                or type(record.revision) is not int
+                or record.revision != number
+                or record.description.validated() != record.description
+                or datetime.fromisoformat(record.recorded_at).utcoffset() != UTC.utcoffset(None)
+            ):
+                raise ValueError
+        except (ValueError, TypeError, AttributeError) as exc:
+            raise PersonalEvidenceHistoryError("Invalid revision identity or description.") from exc
+        if number == MAX_REVISIONS and record.status != "withdrawn":
+            raise PersonalEvidenceHistoryError("Final revision is reserved for withdrawal.")
+        if previous is None and record.status == "self_reported":
+            event = "recorded"
+        elif previous is not None and previous.status != "withdrawn":
+            same = previous.description == record.description
+            if record.status == "self_reported" and not same:
+                event = "corrected"
+            elif record.status == "user_reviewed" and previous.status == "self_reported" and same:
+                event = "reviewed"
+            elif record.status == "withdrawn" and same:
+                event = "withdrawn"
+            else:
+                raise PersonalEvidenceHistoryError("Unsupported revision transition.")
+        else:
+            raise PersonalEvidenceHistoryError("Unsupported revision transition.")
+        events.append(event)
+        previous = record
+    return tuple(events)
+
+
 class PersonalEvidenceStore:
     """Append-only manual descriptions and local review events in the configured SQLite DB."""
 
@@ -132,6 +184,33 @@ class PersonalEvidenceStore:
                 (MAX_CLAIMS,),
             ).fetchall()
             return tuple(self._decode(row) for row in rows)
+
+    def history(self, claim_id: str) -> tuple[tuple[PersonalEvidenceRevision, str], ...]:
+        """Read one existing history without initializing or modifying the database."""
+        if not self._database_path.is_file():
+            raise LookupError("Personal evidence record not found.")
+        with closing(
+            sqlite3.connect(self._database_path.resolve().as_uri() + "?mode=ro", uri=True)
+        ) as conn:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA query_only=ON")
+            try:
+                if not conn.execute(
+                    "SELECT 1 FROM sqlite_schema WHERE name = 'personal_evidence_revisions'"
+                    " AND type = 'table'"
+                ).fetchone():
+                    raise LookupError("Personal evidence record not found.")
+                rows = conn.execute(
+                    "SELECT * FROM personal_evidence_revisions WHERE claim_id = ?"
+                    " ORDER BY revision LIMIT ?",
+                    (claim_id, MAX_REVISIONS + 1),
+                ).fetchall()
+                if not rows:
+                    raise LookupError("Personal evidence record not found.")
+                records = tuple(self._decode(row) for row in rows)
+                return tuple(zip(records, validate_history(records), strict=True))
+            except (sqlite3.DatabaseError, IndexError, TypeError) as exc:
+                raise PersonalEvidenceHistoryError("History could not be read safely.") from exc
 
     @staticmethod
     def _append(

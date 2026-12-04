@@ -52,6 +52,11 @@
       <dt>Limitations</dt><dd dir="auto">{{ record.description.limitations }}</dd>
       <dt>Contribution / assistance</dt><dd dir="auto">{{ record.description.assistance }}</dd>
     </dl>
+    <form method="post" action="/personal-evidence/history">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="claim_id" value="{{ record.claim_id }}">
+      <button class="button ghost" type="submit" aria-label="View history of record {{ loop.index }}">View revision history</button>
+    </form>
     {% if record.status != 'withdrawn' %}
       {% if record.status == 'self_reported' %}
       <form method="post" action="/personal-evidence/change" class="review-task-form">

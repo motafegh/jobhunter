@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Private revision history · JobHunter{% endblock %}
+{% block heading %}Personal evidence history{% endblock %}
+{% block eyebrow %}Private · read-only · local only{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/personal-evidence">Back to personal evidence</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Revision history</h2>
+  <p class="muted">Oldest revision first. Each revision is a local user statement, not independent verification. A correction starts a new self-reported revision; a prior review is historical. Withdrawal is not erasure. No restore, editing or sharing from this view.</p>
+  {% if error %}<p role="alert" class="notice warn-notice">{{ error }}</p>{% endif %}
+  {% for record, event in history %}
+  <article class="review-task">
+    <div class="panel-header"><h3>Revision {{ record.revision }} · {{ {'recorded':'Recorded', 'corrected':'Corrected', 'reviewed':'Reviewed', 'withdrawn':'Withdrawn'}[event] }}</h3>
+      <span class="badge">{{ {'self_reported':'Self-reported','user_reviewed':'User-reviewed','withdrawn':'Withdrawn'}[record.status] }}</span></div>
+    <p class="field-help">{{ record.recorded_at }} · {{ 'Latest revision' if loop.last else 'Historical revision — not current' }} · Not independently verified</p>
+    {% if event == 'corrected' %}<p class="muted">Description changed; any earlier review does not apply to this revision.</p>{% elif event == 'reviewed' %}<p class="muted">User confirmed the unchanged preceding description.</p>{% elif event == 'withdrawn' %}<p class="muted">Inactive record. Its private text is still retained.</p>{% endif %}
+    <dl class="comparison-conditions">
+      <dt>Claim</dt><dd class="long-copy" dir="auto">{{ record.description.claim }}</dd>
+      <dt>Supporting description</dt><dd class="long-copy" dir="auto">{{ record.description.evidence }}</dd>
+      <dt>Type</dt><dd>{{ record.description.evidence_type.replace('_', ' ') }}</dd>
+      <dt>Reference (not inspected)</dt><dd dir="auto">{{ record.description.reference or 'Not recorded' }}</dd>
+      <dt>Evidence date</dt><dd>{{ record.description.evidence_date or 'Unknown' }}</dd>
+      <dt>Limitations</dt><dd dir="auto">{{ record.description.limitations }}</dd>
+      <dt>Contribution / assistance</dt><dd dir="auto">{{ record.description.assistance }}</dd>
+    </dl>
+  </article>
+  {% endfor %}
+  <a class="button ghost" href="/personal-evidence">Back to personal evidence</a>
+</section>
+{% endblock %}

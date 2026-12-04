@@ -13,6 +13,7 @@ from jobhunter.personal_evidence import (
     EVIDENCE_TYPES,
     EvidenceDescription,
     PersonalEvidenceConflict,
+    PersonalEvidenceHistoryError,
     PersonalEvidenceStore,
 )
 from jobhunter.web.common import TEMPLATES, require_csrf, template_context
@@ -58,6 +59,39 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
     def personal_evidence(request: Request):
         private(request)
         return render(request)
+
+    @app.post("/personal-evidence/history", response_class=HTMLResponse)
+    def history(
+        request: Request,
+        csrf_token: Annotated[str, Form()],
+        claim_id: Annotated[str, Form()],
+    ):
+        # POST is a read operation here, to keep even the record ID out of the URL.
+        private(request)
+        require_csrf(request, csrf_token)
+        error = ""
+        status_code = 200
+        records = ()
+        try:
+            records = store.history(claim_id)
+        except LookupError:
+            error, status_code = "Personal evidence record not found.", 404
+        except PersonalEvidenceHistoryError:
+            error, status_code = (
+                "History unavailable: revision lineage could not be validated.",
+                409,
+            )
+        return TEMPLATES.TemplateResponse(
+            request=request,
+            name="personal_evidence_history.html",
+            status_code=status_code,
+            context=template_context(
+                request,
+                page="personal_evidence",
+                history=records,
+                error=error,
+            ),
+        )
 
     @app.post("/personal-evidence/create")
     def create(

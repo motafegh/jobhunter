@@ -1744,3 +1744,143 @@ def test_private_personal_evidence_browser_and_market_isolation(tmp_path: Path):
     gc.collect()
     assert files(decoy.parent) == decoy_before
     assert files(output) == public
+
+
+def test_private_revision_history_read_only(tmp_path: Path):
+    import re
+    import sqlite3
+    from contextlib import closing
+    from dataclasses import replace
+
+    from jobhunter.personal_evidence import EvidenceDescription, PersonalEvidenceStore
+
+    db = tmp_path / "a/state.sqlite3"
+    decoy = tmp_path / "b/state.sqlite3"
+    _seed_preparation_overview(db)
+    _seed_full_chain(decoy)
+    settings = _settings(db)
+    store = PersonalEvidenceStore(db)
+    description = EvidenceDescription(
+        "Fabricated history marker",
+        "تمرین ساختگی <script>test</script>",
+        "practice",
+        "",
+        "",
+        "Not production evidence",
+        "Unknown",
+    )
+    key = store.create(description)
+    store.change(key, 1, action="review", confirmed=True)
+    store.change(key, 2, action="correct", description=replace(description, evidence="اصلاح"))
+    store.change(key, 3, action="withdraw", confirmed=True)
+    out = db.parent / "explicit-export"
+    export_public_corpus(
+        db, output_dir=out, analysis_model="analysis-model", capability_model="capability-model"
+    )
+    gc.collect()
+
+    def files(parent):
+        return {p.relative_to(parent): p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+
+    public = files(out)
+    decoy_before = files(decoy.parent)
+    app = build_runtime_app(settings)
+    opts = {"base_url": "http://127.0.0.1", "client": ("127.0.0.1", 50000)}
+
+    def panel(client):
+        return (
+            client.get("/")
+            .text.split('<section class="panel daily-review"', 1)[1]
+            .split("</section>", 1)[0]
+        )
+
+    def rows():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            tables = conn.execute(
+                "SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name"
+            ).fetchall()
+            return {
+                name: conn.execute('SELECT * FROM "' + name.replace('"', '""') + '"').fetchall()
+                for (name,) in tables
+            }
+
+    with TestClient(app, **opts) as client:
+        daily = panel(client)
+        page = client.get("/personal-evidence")
+        assert "View revision history" in page.text
+        before = rows()
+        form = {"csrf_token": app.state.csrf_token, "claim_id": key}
+        response = client.post("/personal-evidence/history", data=form)
+        assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+        assert str(response.url).endswith("/personal-evidence/history") and key not in str(
+            response.url
+        )
+        assert re.findall(r"<h3>Revision (\d+) · ([^<]+)", response.text) == [
+            ("1", "Recorded"),
+            ("2", "Reviewed"),
+            ("3", "Corrected"),
+            ("4", "Withdrawn"),
+        ]
+        assert "Historical revision — not current" in response.text
+        assert "Withdrawal is not erasure" in response.text
+        assert "&lt;script&gt;test&lt;/script&gt;" in response.text and "اصلاح" in response.text
+        assert 'action="/personal-evidence/change"' not in response.text
+        assert client.get("/personal-evidence/history").status_code == 405
+        assert (
+            client.post(
+                "/personal-evidence/history",
+                data=form
+                | {
+                    "csrf_token": "bad",
+                },
+            ).status_code
+            == 403
+        )
+        assert (
+            client.post(
+                "/personal-evidence/history",
+                data=form
+                | {
+                    "claim_id": "missing",
+                },
+            ).status_code
+            == 404
+        )
+        assert panel(client) == daily
+        assert rows() == before and not app.state.operations.recent()
+        assert description.claim not in client.get("/jobs").text
+    restarted = build_runtime_app(settings)
+    with TestClient(restarted, **opts) as client:
+        response = client.post(
+            "/personal-evidence/history",
+            data=form
+            | {
+                "csrf_token": restarted.state.csrf_token,
+            },
+        )
+        assert response.status_code == 200
+        assert "Revision 4 · Withdrawn" in response.text and panel(client) == daily
+        assert rows() == before
+    assert files(out) == public
+    gc.collect()
+    assert files(decoy.parent) == decoy_before
+    # Deliberately damaged isolated copy, not a supported writer or restore.
+    corrupt = tmp_path / "corrupt.sqlite3"
+    with (
+        closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as src,
+        closing(sqlite3.connect(corrupt)) as dst,
+    ):
+        src.backup(dst)
+    with closing(sqlite3.connect(corrupt)) as conn, conn:
+        conn.execute("DELETE FROM personal_evidence_revisions WHERE revision=2")
+    bad_app = build_runtime_app(_settings(corrupt))
+    with TestClient(bad_app, **opts) as client:
+        response = client.post(
+            "/personal-evidence/history",
+            data=form
+            | {
+                "csrf_token": bad_app.state.csrf_token,
+            },
+        )
+        assert response.status_code == 409 and "History unavailable" in response.text
+        assert description.claim not in response.text
