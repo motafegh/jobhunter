@@ -39,6 +39,7 @@ from jobhunter.jobinja_discovery import (
 from jobhunter.jobinja_sync import JobinjaSyncService, JobinjaSyncSummary
 from jobhunter.lifecycle import LifecycleStore
 from jobhunter.market_insights import MarketInsights
+from jobhunter.personal_evidence import PersonalEvidenceStore
 from jobhunter.phase1_report import build_phase1_report_service
 from jobhunter.phase1_run import (
     build_phase1_run_service,
@@ -62,6 +63,7 @@ from jobhunter.web.operations import (
     WebOperationManager,
     WebOperationResult,
 )
+from jobhunter.web.personal_evidence import daily_evidence_review
 from jobhunter.web.presentation import format_web_sync_summary
 from jobhunter.web.queries import WebRepository
 from jobhunter.web.quick_add import parse_quick_add_input
@@ -396,6 +398,7 @@ def create_app(
         settings.database_path,
         analysis_model=settings.effective_analysis_lm_studio_model(),
     )
+    personal_evidence = PersonalEvidenceStore(settings.database_path)
     app.mount("/static", StaticFiles(directory=str(_WEB_DIR / "static")), name="static")
 
     @app.middleware("http")
@@ -432,6 +435,7 @@ def create_app(
                 notice=notice,
                 stats=repository.dashboard_stats(),
                 daily_review=repository.daily_review(),
+                evidence_review=daily_evidence_review(request, personal_evidence),
                 intelligence=overview_intelligence(settings),
                 priority_preview=priority_preview,
                 recent_runs=repository.recent_runs(limit=6),

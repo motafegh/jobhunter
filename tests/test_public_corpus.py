@@ -2034,3 +2034,110 @@ def test_private_evidence_review_bilingual_demo(tmp_path: Path):
         assert search(client, "fabricated").status_code == 403
 
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir() if p.is_file()} == before
+
+
+def test_private_daily_evidence_upkeep_demo(tmp_path: Path, monkeypatch):
+    import re
+    import sqlite3
+    from contextlib import closing
+    from dataclasses import replace
+
+    from jobhunter.personal_evidence import EvidenceDescription, PersonalEvidenceStore
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_preparation_overview(db)
+    settings = _settings(db)
+    store = PersonalEvidenceStore(db)
+    app = build_runtime_app(settings)
+    opts = {"base_url": "http://127.0.0.1", "client": ("127.0.0.1", 50000)}
+
+    def panel(page, marker):
+        return page.text.split(marker, 1)[1].split("</section>", 1)[0]
+
+    evidence_marker = 'aria-labelledby="daily-evidence-heading"'
+    job_marker = 'aria-labelledby="daily-review-heading"'
+
+    def counts(html):
+        return re.findall(r'class="daily-review-count">(\d+)</strong>', html)
+
+    def landing(client):
+        def forbidden(*args, **kwargs):
+            pytest.fail("The dashboard must not load ledger descriptions.")
+
+        with monkeypatch.context() as guard:
+            guard.setattr(PersonalEvidenceStore, "list_current", forbidden)
+            response = client.get("/")
+        assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+        return response
+
+    with TestClient(app, **opts) as client:
+        empty = landing(client)
+        empty_panel = panel(empty, evidence_marker)
+        assert counts(empty_panel) == ["0", "0", "0"]
+        assert "No personal evidence recorded yet" in empty_panel
+        assert 'href="/personal-evidence"' in empty_panel
+        with closing(sqlite3.connect(db)) as conn:
+            assert not conn.execute(
+                "SELECT 1 FROM sqlite_schema WHERE name='personal_evidence_revisions'"
+            ).fetchone()
+
+        example = EvidenceDescription(
+            "Fabricated notebook for upkeep",
+            "نشانه ساختگی داشبورد",
+            "practice",
+            "",
+            "",
+            "Fabricated limitations",
+            "Manual exercise",
+        )
+        corrected = store.create(replace(example, claim="Fabricated corrected notebook"))
+        store.change(corrected, 1, action="review", confirmed=True)
+        store.change(corrected, 2, action="correct", description=example)
+        reviewed = store.create(replace(example, claim="Fabricated reviewed exercise"))
+        store.change(reviewed, 1, action="review", confirmed=True)
+        withdrawn = store.create(replace(example, claim="Fabricated withdrawn log"))
+        store.change(withdrawn, 1, action="withdraw", confirmed=True)
+        keys = (corrected, reviewed, withdrawn)
+        histories = tuple(store.history(key) for key in keys)
+
+        filled = landing(client)
+        filled_panel = panel(filled, evidence_marker)
+        assert counts(filled_panel) == ["1", "1", "1"]
+        assert "No personal evidence recorded yet" not in filled_panel
+        assert panel(filled, job_marker) == panel(empty, job_marker)
+        assert all(record not in filled.text for record in keys)
+        assert all(
+            marker not in filled.text
+            for marker in (example.claim, example.evidence, example.limitations)
+        )
+
+        for state, label, claim in (
+            ("self_reported", "Self-reported", example.claim),
+            ("user_reviewed", "User-reviewed", "Fabricated reviewed exercise"),
+            ("withdrawn", "Withdrawn", "Fabricated withdrawn log"),
+        ):
+            target = f"/personal-evidence?state={state}"
+            assert f'href="{target}"' in filled_panel
+            result = client.get(target)
+            assert result.status_code == 200
+            assert f"1 record · {label}" in result.text and claim in result.text
+            assert example.evidence in result.text
+        assert client.get("/personal-evidence?state=invalid").status_code == 422
+        assert tuple(store.history(key) for key in keys) == histories
+        assert not app.state.operations.recent()
+
+    def forbidden_count(*args, **kwargs):
+        pytest.fail("Private ledger counts must stay inside the loopback boundary.")
+
+    with monkeypatch.context() as guard:
+        guard.setattr(PersonalEvidenceStore, "current_state_counts", forbidden_count)
+        with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+            assert evidence_marker not in c.get("/").text
+            assert c.get("/personal-evidence?state=withdrawn").status_code == 404
+        with TestClient(
+            app, base_url="http://127.0.0.1", client=("192.0.2.1", 50000)
+        ) as client:
+            assert evidence_marker not in client.get("/").text
+            assert client.get("/personal-evidence?state=withdrawn").status_code == 403
+        with TestClient(app, **opts) as client:
+            assert evidence_marker not in client.get("/", headers={"host": "remote.invalid"}).text

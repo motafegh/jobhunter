@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-05 private daily evidence upkeep.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_DAILY_EVIDENCE_UPKEEP.md). The loopback dashboard shows current ledger state counts next to the daily opportunity review and links each count to its filtered ledger view.
+
 **2026-12-05 private ledger revision comparison.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_LEDGER_REVISION_COMPARISON.md). History displays two explicitly chosen revisions of one record and marks changed fields and review state.
 
 **2026-12-05 private ledger review.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_LEDGER_REVIEW.md). Loopback-only English and Persian text search across current revisions, with an explicit Withdrawn filter and access to revision history. Search adds no stored state.

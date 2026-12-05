@@ -40,6 +40,30 @@
 </section>
 
 
+{% if evidence_review is not none %}
+<section class="panel" aria-labelledby="daily-evidence-heading">
+  <div class="panel-header"><div><p class="eyebrow">Private · local only</p><h2 id="daily-evidence-heading">Personal evidence upkeep</h2></div></div>
+  {% if evidence_review %}
+  {% if not evidence_review|sum(attribute=2) %}
+  <p class="empty-state">No personal evidence recorded yet. <a href="/personal-evidence">Open your ledger</a> to add a claim.</p>
+  {% else %}
+  <p class="field-help">One count per record, based on its latest revision. Corrections return to Self-reported. Withdrawn records retain their history.</p>
+  {% endif %}
+  <div class="daily-review-grid">
+    {% for state, label, count in evidence_review %}
+    <article class="daily-review-item">
+      <h3>{{ label }}</h3>
+      <strong class="daily-review-count">{{ count }}</strong>
+      <a class="button ghost" href="/personal-evidence?state={{ state }}">Open {{ label|lower }} records</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="notice warn-notice">Personal evidence counts are unavailable.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="panel research-hero">
   <div>
     <p class="eyebrow">Start with the questions that matter</p>

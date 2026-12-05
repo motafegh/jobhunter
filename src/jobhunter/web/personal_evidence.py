@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import sqlite3
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Form, HTTPException, Request
@@ -50,6 +51,33 @@ def _loopback(value: str | None) -> bool:
         return False
 
 
+def _loopback_request(request: Request) -> bool:
+    host = request.url.hostname
+    return (
+        request.client is not None
+        and _loopback(request.client.host)
+        and (host == "localhost" or _loopback(host))
+    )
+
+
+def daily_evidence_review(
+    request: Request, store: PersonalEvidenceStore
+) -> tuple[tuple[str, str, int], ...] | None:
+    if not getattr(request.app.state, "personal_evidence_enabled", False) or not _loopback_request(
+        request
+    ):
+        return None
+    try:
+        counts = store.current_state_counts()
+    except (OSError, sqlite3.Error):
+        return ()
+    return tuple(
+        (state, label, counts.get(state, 0))
+        for state, label in _REVIEW_STATES.items()
+        if state != "active"
+    )
+
+
 def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabled: bool) -> None:
     app.state.personal_evidence_enabled = enabled
     store = PersonalEvidenceStore(settings.database_path)
@@ -57,12 +85,7 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
     def private(request: Request) -> None:
         if not enabled:
             raise HTTPException(404, "Personal evidence is disabled in network mode.")
-        host = request.url.hostname
-        if (
-            not request.client
-            or not _loopback(request.client.host)
-            or not (host == "localhost" or _loopback(host))
-        ):
+        if not _loopback_request(request):
             raise HTTPException(403, "Personal evidence is available on loopback only.")
 
     def render(
@@ -100,9 +123,11 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
         )
 
     @app.get("/personal-evidence", response_class=HTMLResponse)
-    def personal_evidence(request: Request):
+    def personal_evidence(request: Request, state: str = "active"):
         private(request)
-        return render(request)
+        if state not in _REVIEW_STATES:
+            return render(request, error="Choose a supported review state.", status_code=422)
+        return render(request, state=state)
 
     @app.post("/personal-evidence/search", response_class=HTMLResponse)
     def search(

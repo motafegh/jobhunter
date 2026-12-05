@@ -13,6 +13,13 @@ EVIDENCE_TYPES = ("self_report", "project", "work", "practice", "assessment", "o
 MAX_CLAIMS = 100
 MAX_REVISIONS = 100
 
+_CURRENT_REVISIONS = """
+    FROM personal_evidence_revisions AS r
+    JOIN (SELECT claim_id, MAX(revision) AS revision
+          FROM personal_evidence_revisions GROUP BY claim_id) AS latest
+    USING (claim_id, revision)
+"""
+
 
 class PersonalEvidenceConflict(ValueError):
     """The form no longer addresses the current private revision."""
@@ -188,17 +195,26 @@ class PersonalEvidenceStore:
             if not self._has_ledger(conn):
                 return ()
             rows = conn.execute(
-                """
-                SELECT r.* FROM personal_evidence_revisions AS r
-                JOIN (SELECT claim_id, MAX(revision) AS revision
-                      FROM personal_evidence_revisions GROUP BY claim_id) AS latest
-                USING (claim_id, revision)
+                f"""
+                SELECT r.*
+                {_CURRENT_REVISIONS}
                 ORDER BY r.recorded_at DESC, r.claim_id
                 LIMIT ?
                 """,
                 (MAX_CLAIMS,),
             ).fetchall()
             return tuple(self._decode(row) for row in rows)
+
+    def current_state_counts(self) -> dict[str, int]:
+        """Read aggregate counts of current revisions without loading descriptions."""
+        if not self._database_path.is_file():
+            return {}
+        with closing(self._connect_readonly()) as conn:
+            if not self._has_ledger(conn):
+                return {}
+            return dict(
+                conn.execute(f"SELECT r.status, COUNT(*) {_CURRENT_REVISIONS} GROUP BY r.status")
+            )
 
     def history(self, claim_id: str) -> tuple[tuple[PersonalEvidenceRevision, str], ...]:
         """Read one existing history without initializing or modifying the database."""
