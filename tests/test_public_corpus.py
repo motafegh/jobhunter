@@ -1703,7 +1703,9 @@ def test_private_personal_evidence_browser_and_market_isolation(tmp_path: Path):
             ).status_code
             == 303
         )
-        assert "Withdrawn; not active" in client.get("/personal-evidence").text
+        assert "Withdrawn; not active" not in client.get("/personal-evidence").text
+        withdrawn = post(client, restarted, "search", state="withdrawn")
+        assert "Withdrawn; not active" in withdrawn.text
         assert store.list_current()[0].status == "withdrawn"
         assert panel(client) == daily
         assert rows() == before and restarted.state.operations.recent() == ()
@@ -1806,7 +1808,10 @@ def test_private_revision_history_read_only(tmp_path: Path):
 
     with TestClient(app, **opts) as client:
         daily = panel(client)
-        page = client.get("/personal-evidence")
+        page = client.post(
+            "/personal-evidence/search",
+            data={"csrf_token": app.state.csrf_token, "state": "withdrawn"},
+        )
         assert "View revision history" in page.text
         before = rows()
         form = {"csrf_token": app.state.csrf_token, "claim_id": key}
@@ -1884,3 +1889,96 @@ def test_private_revision_history_read_only(tmp_path: Path):
         )
         assert response.status_code == 409 and "History unavailable" in response.text
         assert description.claim not in response.text
+
+
+def test_private_evidence_review_bilingual_demo(tmp_path: Path):
+    from dataclasses import replace
+
+    from jobhunter.personal_evidence import EvidenceDescription, PersonalEvidenceStore
+
+    db = tmp_path / "fabricated.sqlite3"
+    store = PersonalEvidenceStore(db)
+    description = EvidenceDescription(
+        "Fabricated Python notebook",
+        "نمونهٔ ساختگی برای تمرین یادگیری",
+        "practice",
+        "",
+        "",
+        "Synthetic exercise",
+        "Manual walkthrough",
+    )
+    corrected = store.create(replace(description, claim="Fabricated packet notes"))
+    store.change(corrected, 1, action="review", confirmed=True)
+    store.change(
+        corrected,
+        2,
+        action="correct",
+        description=replace(description, claim="Fabricated packet notes", evidence="نسخه تازه"),
+    )
+    reviewed = store.create(replace(description, evidence="تمرینِ کد\u200cنویسی"))
+    store.change(reviewed, 1, action="review", confirmed=True)
+    withdrawn = store.create(replace(description, claim="Fabricated retired notebook"))
+    store.change(withdrawn, 1, action="withdraw", confirmed=True)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir() if p.is_file()}
+    app = build_runtime_app(_settings(db))
+    opts = {"base_url": "http://127.0.0.1", "client": ("127.0.0.1", 50000)}
+    route = "/personal-evidence/search"
+
+    def search(client, query="", state="active", **overrides):
+        return client.post(
+            route,
+            data={
+                "csrf_token": client.app.state.csrf_token,
+                "query": query,
+                "state": state,
+                **overrides,
+            },
+        )
+
+    with TestClient(app, **opts) as client:
+        default = client.get("/personal-evidence")
+        assert "2 records · Active records" in default.text
+        assert "Fabricated retired notebook" not in default.text
+        english = search(client, "PYTHON notebook")
+        assert "1 record · Active records" in english.text
+        assert str(english.url) == "http://127.0.0.1/personal-evidence/search"
+        assert english.headers["cache-control"] == "no-store"
+        assert english.headers["referrer-policy"] == "no-referrer"
+        persian = search(client, "كد نويسي", "user_reviewed")
+        assert "1 record · User-reviewed" in persian.text
+        assert "کد\u200cنویسی" in persian.text
+        assert 'value="user_reviewed" selected' in persian.text
+        assert "No records match" in search(client, "كد نويسي", "self_reported").text
+        corrected_view = search(client, "نسخه تازه", "self_reported")
+        assert "1 record · Self-reported" in corrected_view.text
+        assert "Revision 3" in corrected_view.text
+        assert "No records match" in search(client, "یادگیری", "self_reported").text
+        assert "No records match" in search(client, "retired").text
+        retired = search(client, "retired", "withdrawn")
+        assert "1 record · Withdrawn" in retired.text
+        assert "Withdrawn; not active" in retired.text
+        assert 'action="/personal-evidence/change"' not in retired.text
+        assert "View revision history" in retired.text
+        history = client.post(
+            "/personal-evidence/history",
+            data={"csrf_token": app.state.csrf_token, "claim_id": withdrawn},
+        )
+        assert "Revision 2 · Withdrawn" in history.text
+
+        escaped = search(client, '"><script>fabricated</script>')
+        assert "&lt;script&gt;fabricated&lt;/script&gt;" in escaped.text
+        assert "<script>fabricated</script>" not in escaped.text
+        assert search(client, "a" * 161).status_code == 422
+        assert search(client, state="unknown").status_code == 422
+        assert search(client, csrf_token="invalid").status_code == 403
+        assert client.get(route).status_code == 405
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(_settings(db), personal_evidence_enabled=False), **opts) as c:
+        assert search(c, "fabricated").status_code == 404
+    with TestClient(
+        app, base_url="http://127.0.0.1", client=("192.0.2.1", 50000)
+    ) as client:
+        assert search(client, "fabricated").status_code == 403
+
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir() if p.is_file()} == before

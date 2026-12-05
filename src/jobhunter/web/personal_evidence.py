@@ -14,9 +14,33 @@ from jobhunter.personal_evidence import (
     EvidenceDescription,
     PersonalEvidenceConflict,
     PersonalEvidenceHistoryError,
+    PersonalEvidenceRevision,
     PersonalEvidenceStore,
 )
+from jobhunter.search_registry import normalize_search_term
 from jobhunter.web.common import TEMPLATES, require_csrf, template_context
+
+_REVIEW_STATES = {
+    "active": "Active records",
+    "self_reported": "Self-reported",
+    "user_reviewed": "User-reviewed",
+    "withdrawn": "Withdrawn",
+}
+_QUERY_LIMIT = 160
+
+
+def _matches_text(record: PersonalEvidenceRevision, normalized_query: str) -> bool:
+    description = record.description
+    return any(
+        normalized_query in normalize_search_term(field)
+        for field in (
+            description.claim,
+            description.evidence,
+            description.reference,
+            description.limitations,
+            description.assistance,
+        )
+    )
 
 
 def _loopback(value: str | None) -> bool:
@@ -41,7 +65,22 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
         ):
             raise HTTPException(403, "Personal evidence is available on loopback only.")
 
-    def render(request: Request, *, error: str = "", status_code: int = 200):
+    def render(
+        request: Request,
+        *,
+        query: str = "",
+        state: str = "active",
+        error: str = "",
+        status_code: int = 200,
+    ):
+        current = store.list_current()
+        normalized_query = normalize_search_term(query)
+        records = tuple(
+            record
+            for record in current
+            if (record.status != "withdrawn" if state == "active" else record.status == state)
+            and (not normalized_query or _matches_text(record, normalized_query))
+        )
         return TEMPLATES.TemplateResponse(
             request=request,
             name="personal_evidence.html",
@@ -49,7 +88,12 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
             context=template_context(
                 request,
                 page="personal_evidence",
-                records=store.list_current(),
+                records=records,
+                has_records=bool(current),
+                query=query,
+                query_limit=_QUERY_LIMIT,
+                state=state,
+                review_states=_REVIEW_STATES,
                 evidence_types=EVIDENCE_TYPES,
                 error=error,
             ),
@@ -59,6 +103,27 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
     def personal_evidence(request: Request):
         private(request)
         return render(request)
+
+    @app.post("/personal-evidence/search", response_class=HTMLResponse)
+    def search(
+        request: Request,
+        csrf_token: Annotated[str, Form()],
+        query: Annotated[str, Form()] = "",
+        state: Annotated[str, Form()] = "active",
+    ):
+        # The query may contain private text. Keep it in the form body.
+        private(request)
+        require_csrf(request, csrf_token)
+        if state not in _REVIEW_STATES:
+            return render(request, error="Choose a supported review state.", status_code=422)
+        if len(query) > _QUERY_LIMIT or "\x00" in query:
+            return render(
+                request,
+                state=state,
+                error=f"Enter a search term of up to {_QUERY_LIMIT} characters.",
+                status_code=422,
+            )
+        return render(request, query=query.strip(), state=state)
 
     @app.post("/personal-evidence/history", response_class=HTMLResponse)
     def history(

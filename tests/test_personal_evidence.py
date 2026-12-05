@@ -14,6 +14,7 @@ def test_manual_evidence_versions_and_review_invalidation(tmp_path: Path):
     path = tmp_path / "state.sqlite3"
     store = PersonalEvidenceStore(path)
     assert store.list_current() == ()
+    assert not path.exists()
     description = EvidenceDescription(
         "I ran a bounded Python exercise",
         "تمرین پایتون با داده ساختگی",

@@ -26,7 +26,7 @@
   <p class="muted">These are your statements, not independently verified evidence. User-reviewed means you deliberately reviewed that exact description; it does not establish mastery, eligibility, or readiness. Capability depth and confidence remain unassessed.</p>
   <p class="notice warn-notice">Use replaceable, non-sensitive descriptions only. This is a bounded local ledger, not a secure-erasure system. Offline CLI backup and restore are available for ledger descriptions only; no backup is created here. Do not rely on this as the sole copy of irreplaceable evidence. No file uploads, fetching, sharing or public export.</p>
   {% if error %}<p role="alert" class="notice warn-notice">{{ error }} Reload or retry below.</p>{% endif %}
-  <details {% if not records %}open{% endif %}>
+  <details {% if not has_records %}open{% endif %}>
     <summary>Add a self-reported claim</summary>
     <form method="post" action="/personal-evidence/create" class="review-task-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -38,11 +38,29 @@
 <section class="panel">
   <h2>Your private records</h2>
   <p class="field-help">Up to 100 records, including withdrawn. Earlier revisions remain stored privately as history; correction creates a new self-reported revision. Withdrawal is terminal, not deletion.</p>
-  {% if not records %}<div class="empty-state">No personal evidence recorded yet. Start with one bounded claim above.</div>{% endif %}
+  <form method="post" action="/personal-evidence/search" class="review-task-form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="evidence-query">Search private records</label>
+    <input type="search" id="evidence-query" name="query" dir="auto" maxlength="{{ query_limit }}" value="{{ query }}" aria-describedby="evidence-search-help">
+    <p id="evidence-search-help" class="field-help">Search the latest claim, supporting description, reference, limitations or contribution text in English or Persian. Earlier revisions are available in each record’s history.</p>
+    <label for="evidence-state">Review state</label>
+    <select id="evidence-state" name="state">
+      {% for value, label in review_states.items() %}<option value="{{ value }}"{% if value == state %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <div><button class="button primary" type="submit">Search</button>
+    {% if query or state != 'active' %}<a class="button ghost" href="/personal-evidence">Clear search</a>{% endif %}</div>
+  </form>
+  <p class="field-help">Withdrawn records are visible only with the Withdrawn filter. Their revision history remains available.</p>
+  {% if has_records %}
+    <p class="field-help">{{ records|length }} {{ 'record' if records|length == 1 else 'records' }} · {{ review_states[state] }}</p>
+    {% if not records %}<div class="empty-state">No records match this search and review state.</div>{% endif %}
+  {% else %}
+    <div class="empty-state">No personal evidence recorded yet. Start with one bounded claim above.</div>
+  {% endif %}
   {% for record in records %}
   <article class="review-task">
     <div class="panel-header"><h3 dir="auto">{{ record.description.claim }}</h3>
-      <span class="badge">{{ {'self_reported':'Self-reported','user_reviewed':'User-reviewed','withdrawn':'Withdrawn'}[record.status] }}</span></div>
+      <span class="badge">{{ review_states[record.status] }}</span></div>
     <p class="field-help">Revision {{ record.revision }} · {{ record.recorded_at }} · Not independently verified</p>
     <dl class="comparison-conditions">
       <dt>Supporting description</dt><dd class="long-copy" dir="auto">{{ record.description.evidence }}</dd>

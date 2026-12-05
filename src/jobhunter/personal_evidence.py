@@ -130,6 +130,18 @@ class PersonalEvidenceStore:
         conn.row_factory = sqlite3.Row
         return conn
 
+    def _connect_readonly(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self._database_path.resolve().as_uri() + "?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    @staticmethod
+    def _has_ledger(conn: sqlite3.Connection) -> bool:
+        return conn.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name = 'personal_evidence_revisions'"
+            " AND type = 'table'"
+        ).fetchone() is not None
+
     def _initialize(self, conn: sqlite3.Connection) -> None:
         conn.execute(
             """
@@ -170,8 +182,11 @@ class PersonalEvidenceStore:
 
     def list_current(self) -> tuple[PersonalEvidenceRevision, ...]:
         """Only the current revision, including withdrawn; older revisions stay historical."""
-        with closing(self._connect()) as conn, conn:
-            self._initialize(conn)
+        if not self._database_path.is_file():
+            return ()
+        with closing(self._connect_readonly()) as conn:
+            if not self._has_ledger(conn):
+                return ()
             rows = conn.execute(
                 """
                 SELECT r.* FROM personal_evidence_revisions AS r
@@ -189,16 +204,10 @@ class PersonalEvidenceStore:
         """Read one existing history without initializing or modifying the database."""
         if not self._database_path.is_file():
             raise LookupError("Personal evidence record not found.")
-        with closing(
-            sqlite3.connect(self._database_path.resolve().as_uri() + "?mode=ro", uri=True)
-        ) as conn:
-            conn.row_factory = sqlite3.Row
+        with closing(self._connect_readonly()) as conn:
             conn.execute("PRAGMA query_only=ON")
             try:
-                if not conn.execute(
-                    "SELECT 1 FROM sqlite_schema WHERE name = 'personal_evidence_revisions'"
-                    " AND type = 'table'"
-                ).fetchone():
+                if not self._has_ledger(conn):
                     raise LookupError("Personal evidence record not found.")
                 rows = conn.execute(
                     "SELECT * FROM personal_evidence_revisions WHERE claim_id = ?"
