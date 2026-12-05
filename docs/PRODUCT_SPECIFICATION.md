@@ -497,7 +497,7 @@ Future application outcomes and explicit employer feedback are separate records.
 
 ### FR-19: Export/backup/recovery
 
-Public market data, derived corpora and future personal evidence must have explicit export/backup boundaries. Before irreplaceable personal evidence is stored long-term, supported backup/restore must exist.
+Public market data, derived corpora and future personal evidence must have explicit export/backup boundaries. Before irreplaceable personal evidence is stored long-term, supported backup/restore must exist. Manual ledger recovery supports an optional passphrase-encrypted backup file and restores only ledger revisions into a separate empty profile. The restored profile database is plaintext.
 
 ### FR-20: Advanced retrieval/AI only after demonstrated need
 

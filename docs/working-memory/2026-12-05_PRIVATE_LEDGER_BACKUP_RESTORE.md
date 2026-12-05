@@ -33,11 +33,47 @@ No model or acquisition operation is required.
 
 The backup includes all stored revisions at capture, including withdrawn
 history. Neither review nor restoration establishes independent truth;
-withdrawal is not erasure. The backup is not encrypted or authenticated, and
+withdrawal is not erasure. The plain SQLite backup has a checksum and provides no encryption or authentication. It
 does not include referenced artifacts. Keep private directory permissions,
 especially on Windows (inherited ACLs), and retain independent source evidence.
 Never commit, share or sync these files. No existing profile is rewritable
 through this operation. Recovery is not a full-profile backup/restore.
+
+## Encrypted backups
+
+Install the optional extra in the JobHunter environment.
+
+```bash
+python -m pip install '.[encrypted-backup]'
+```
+
+Use the same closed-source and empty-destination workflow with an explicit
+`--encrypted` flag. The command prompts in a non-echoing terminal and asks
+for confirmation when creating a backup. Keep the passphrase separately
+from the backup. Recovery requires it.
+
+```bash
+python -m jobhunter.personal_evidence_recovery /private/closed-source.sqlite3 --closed-snapshot --encrypted --backup-to /private/backups/ledger.sqlite3.enc
+python -m jobhunter.personal_evidence_recovery /private/backups/ledger.sqlite3.enc --closed-snapshot --encrypted
+python -m jobhunter.personal_evidence_recovery /private/backups/ledger.sqlite3.enc --closed-snapshot --encrypted --restore-into /private/empty-recovered-profile
+```
+
+The versioned envelope uses AES-256-GCM and scrypt (`N=2^17, r=8, p=1`),
+with a fresh random salt and nonce per backup. Recovery authenticates the
+entire envelope before passing the in-memory payload to SQLite and applying
+the same schema, integrity, manifest and lineage checks. The output stage
+for creating a backup contains ciphertext. The original source and the
+restored profile's SQLite file are plaintext. This workflow requires Python
+SQLite serialization support. Backup creation and preview can use memory
+for the whole ledger and the scrypt operation. Operating-system swap and
+process dumps are outside the backup file's protection.
+
+A fabricated bilingual round trip checks exact four-revision lineage,
+including correction and withdrawal. Refusal cases cover incorrect
+passphrases, changed or truncated envelopes, authenticated invalid SQLite,
+wrong modes, absent optional dependency, missing non-echoing terminal and
+occupied destinations. The POSIX terminal test runs the installed module
+from outside the checkout and checks that input is not echoed.
 
 ## Architecture and refusal boundaries
 

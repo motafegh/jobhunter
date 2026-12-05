@@ -124,7 +124,7 @@ The corpus deliberately excludes private SQLite, raw HTML/evidence paths, raw mo
 
 ## Private personal evidence recovery
 
-The offline ledger-only backup/restore workflow is documented in [private recovery](docs/working-memory/2026-12-05_PRIVATE_LEDGER_BACKUP_RESTORE.md). It preserves revision history, including withdrawn descriptions, without exporting jobs or other local state. Use explicitly selected closed files and a separate empty restore directory; never restore into an existing profile.
+The offline ledger-only backup/restore workflow supports [passphrase-encrypted backups](docs/working-memory/2026-12-05_PRIVATE_LEDGER_BACKUP_RESTORE.md#encrypted-backups) and [plain SQLite backups](docs/working-memory/2026-12-05_PRIVATE_LEDGER_BACKUP_RESTORE.md#user-workflow). It preserves revision history, including withdrawn descriptions, without exporting jobs or other local state. Use explicitly selected closed files and a separate empty restore directory; never restore into an existing profile.
 
 ## Quick start
 
