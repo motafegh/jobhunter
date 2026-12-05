@@ -64,10 +64,12 @@ class ReviewTask:
     created_source_version_id: int | None
     current_source_version_id: int | None
     revision: int
+    reviewed_source_version_id: int | None = None
 
     @property
     def source_changed(self) -> bool:
-        return self.created_source_version_id != self.current_source_version_id
+        baseline = self.reviewed_source_version_id or self.created_source_version_id
+        return baseline != self.current_source_version_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +100,7 @@ class RetainedPostingSource:
 
 @dataclass(frozen=True, slots=True)
 class ReviewTaskSourceContext:
+    task_revision: int
     created_version_id: int | None
     previous: RetainedPostingSource | None
     latest: RetainedPostingSource | None
@@ -171,12 +174,28 @@ class JobWorkflowStore:
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     created_source_version_id INTEGER REFERENCES job_detail_versions(id),
+                    reviewed_source_version_id INTEGER REFERENCES job_detail_versions(id),
                     revision INTEGER NOT NULL DEFAULT 1 CHECK(revision >= 1)
                 );
                 CREATE INDEX IF NOT EXISTS idx_job_user_review_tasks_posting
                 ON job_user_review_tasks(job_posting_id, id);
                 """
             )
+
+            if not self._has_reviewed_source_column(connection):
+                connection.execute("BEGIN IMMEDIATE")
+                if not self._has_reviewed_source_column(connection):
+                    connection.execute(
+                        "ALTER TABLE job_user_review_tasks ADD COLUMN "
+                        "reviewed_source_version_id INTEGER REFERENCES job_detail_versions(id)"
+                    )
+
+    @staticmethod
+    def _has_reviewed_source_column(connection: sqlite3.Connection) -> bool:
+        return any(
+            row["name"] == "reviewed_source_version_id"
+            for row in connection.execute("PRAGMA table_info(job_user_review_tasks)")
+        )
 
     def set_state(
         self,
@@ -327,6 +346,7 @@ class JobWorkflowStore:
                     created_source_version_id=row["created_source_version_id"],
                     current_source_version_id=posting["current_source_version_id"],
                     revision=row["revision"],
+                    reviewed_source_version_id=row["reviewed_source_version_id"],
                 )
                 for row in rows
             )
@@ -347,37 +367,73 @@ class JobWorkflowStore:
             ).fetchone()[0] == 4
             if not has_workflow:
                 raise LookupError("Saved posting checklist task not found.")
-            row = connection.execute(
-                """
-                SELECT t.created_source_version_id,
-                       old.id AS previous_id, old.fields_json AS previous_fields,
-                       old.fetched_at AS previous_fetched_at,
-                       old.parse_status AS previous_parse_status,
-                       old.parser_version AS previous_parser_version,
-                       latest.id AS latest_id, latest.fields_json AS latest_fields,
-                       latest.fetched_at AS latest_fetched_at,
-                       latest.parse_status AS latest_parse_status,
-                       latest.parser_version AS latest_parser_version
-                FROM job_postings AS p
-                JOIN job_user_workflow AS w ON w.job_posting_id = p.id
-                JOIN job_user_review_tasks AS t ON t.job_posting_id = p.id
-                LEFT JOIN job_detail_versions AS old ON old.job_posting_id = p.id
-                    AND old.id = t.created_source_version_id
-                LEFT JOIN job_detail_versions AS latest ON latest.id = (
-                    SELECT MAX(v.id) FROM job_detail_versions AS v WHERE v.job_posting_id = p.id
-                )
-                WHERE p.source = 'jobinja' AND p.source_job_id = ? AND t.id = ?
-                    AND w.triage_state = 'review_later'
-                """,
-                (source_job_id, task_id),
-            ).fetchone()
+            return self._saved_task_source_context(connection, source_job_id, task_id)
+
+    @staticmethod
+    def _saved_task_source_context(
+        connection: sqlite3.Connection, source_job_id: str, task_id: int
+    ) -> ReviewTaskSourceContext:
+        row = connection.execute(
+            """
+            SELECT t.revision, t.created_source_version_id,
+                   old.id AS previous_id, old.fields_json AS previous_fields,
+                   old.fetched_at AS previous_fetched_at,
+                   old.parse_status AS previous_parse_status,
+                   old.parser_version AS previous_parser_version,
+                   latest.id AS latest_id, latest.fields_json AS latest_fields,
+                   latest.fetched_at AS latest_fetched_at,
+                   latest.parse_status AS latest_parse_status,
+                   latest.parser_version AS latest_parser_version
+            FROM job_postings AS p
+            JOIN job_user_workflow AS w ON w.job_posting_id = p.id
+            JOIN job_user_review_tasks AS t ON t.job_posting_id = p.id
+            LEFT JOIN job_detail_versions AS old ON old.job_posting_id = p.id
+                AND old.id = t.created_source_version_id
+            LEFT JOIN job_detail_versions AS latest ON latest.id = (
+                SELECT MAX(v.id) FROM job_detail_versions AS v WHERE v.job_posting_id = p.id
+            )
+            WHERE p.source = 'jobinja' AND p.source_job_id = ? AND t.id = ?
+                AND w.triage_state = 'review_later'
+            """,
+            (source_job_id, task_id),
+        ).fetchone()
         if row is None:
             raise LookupError("Saved posting checklist task not found.")
         return ReviewTaskSourceContext(
+            row["revision"],
             row["created_source_version_id"],
             RetainedPostingSource.from_row(row, "previous"),
             RetainedPostingSource.from_row(row, "latest"),
         )
+
+    def review_task_against_source(
+        self, source_job_id: str, task_id: int, revision: int, source_version_id: int
+    ) -> bool:
+        """Acknowledge the displayed capture without changing the original context or done state."""
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            context = self._saved_task_source_context(connection, source_job_id, task_id)
+            if context.latest is None or context.latest.version_id != source_version_id:
+                raise ReviewTaskConflict(
+                    "Source changed since this comparison was opened. Open it again to review "
+                    "the latest retained revision."
+                )
+            if context.task_revision != revision:
+                raise ReviewTaskConflict(
+                    "Task changed since this comparison was opened. Open it again and retry."
+                )
+            if not context.latest.fields:
+                raise ValueError("The latest retained source fields are unavailable.")
+            result = connection.execute(
+                """
+                UPDATE job_user_review_tasks
+                SET reviewed_source_version_id = ?, updated_at = ?, revision = revision + 1
+                WHERE id = ? AND reviewed_source_version_id IS NOT ?
+                """,
+                (source_version_id, datetime.now(UTC).isoformat(), task_id, source_version_id),
+            )
+            return result.rowcount == 1
 
     def review_task_summaries(
         self, source_job_ids: tuple[str, ...]
@@ -397,7 +453,8 @@ class JobWorkflowStore:
                        COUNT(CASE WHEN t.done = 0 THEN 1 END) AS open_count,
                        COUNT(CASE WHEN t.done = 1 THEN 1 END) AS done_count,
                        COUNT(CASE WHEN t.id IS NOT NULL AND
-                            t.created_source_version_id IS NOT v.id THEN 1 END)
+                            COALESCE(t.reviewed_source_version_id, t.created_source_version_id)
+                                IS NOT v.id THEN 1 END)
                            AS changed_context_count
                 FROM job_postings AS p
                 LEFT JOIN job_detail_versions AS v ON v.id = (

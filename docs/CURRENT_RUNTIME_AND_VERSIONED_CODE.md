@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-06 saved checklist source recheck.** [Fabricated demo](working-memory/2026-12-06_SAVED_CHECKLIST_SOURCE_RECHECK.md). Explicit local review records the displayed retained source on the task. Newer source revisions reopen changed context.
+
 **2026-12-05 saved posting source comparison.** [Fabricated demo](working-memory/2026-12-05_SAVED_POSTING_SOURCE_CHANGE.md). A saved posting’s checklist can compare its task creation source with the latest retained parsed source.
 
 **2026-12-05 private daily evidence upkeep.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_DAILY_EVIDENCE_UPKEEP.md). The loopback dashboard shows current ledger state counts next to the daily opportunity review and links each count to its filtered ledger view.

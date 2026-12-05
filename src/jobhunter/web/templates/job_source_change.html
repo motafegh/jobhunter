@@ -54,6 +54,23 @@
     </table>
   </div>
   {% endif %}
+  {% if latest and latest.fields %}
+  {% if not previous or previous.fields is none %}
+  <h3>Latest retained source · #{{ latest.version_id }}</h3>
+  <dl class="comparison-conditions">
+    {% for key, label in source_fields if latest.fields.get(key) %}
+    <dt>{{ label }}</dt><dd>{{ source_value(latest.fields.get(key)) }}</dd>
+    {% endfor %}
+  </dl>
+  {% endif %}
+  <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task_id }}/source-change" class="review-task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ source.task_revision }}">
+    <input type="hidden" name="source_version_id" value="{{ latest.version_id }}">
+    <div><button class="button primary" type="submit">Mark reviewed against source #{{ latest.version_id }}</button></div>
+    <p class="field-help">Records your review of this source revision and leaves task completion and original context intact.</p>
+  </form>
+  {% endif %}
 </section>
 <section class="panel">
   <h2>Derived interpretations</h2>

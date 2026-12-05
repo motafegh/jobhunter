@@ -586,16 +586,19 @@ def create_app(
             ),
         )
 
-    @app.get(
-        "/jobs/{source_job_id}/review-tasks/{task_id}/source-change", response_class=HTMLResponse
-    )
-    def review_task_source_change(request: Request, source_job_id: str, task_id: int):
+    def require_source_change(request: Request, task_id: int) -> None:
         if not source_change_enabled:
             raise HTTPException(404, "Checklist source comparison is disabled in network mode.")
         if not loopback_request(request):
             raise HTTPException(403, "Checklist source comparison is available on loopback only.")
         if not 1 <= task_id <= 2**63 - 1:
             raise HTTPException(404, "Saved posting checklist task not found.")
+
+    @app.get(
+        "/jobs/{source_job_id}/review-tasks/{task_id}/source-change", response_class=HTMLResponse
+    )
+    def review_task_source_change(request: Request, source_job_id: str, task_id: int):
+        require_source_change(request, task_id)
         try:
             context = JobWorkflowStore(settings.database_path).review_task_source_context(
                 source_job_id, task_id
@@ -612,6 +615,31 @@ def create_app(
                 task_id=task_id,
                 source=context,
             ),
+        )
+
+    @app.post("/jobs/{source_job_id}/review-tasks/{task_id}/source-change")
+    def acknowledge_review_task_source(
+        request: Request,
+        source_job_id: str,
+        task_id: int,
+        csrf_token: Annotated[str, Form()],
+        revision: Annotated[int, Form(ge=1)],
+        source_version_id: Annotated[int, Form(ge=1)],
+    ):
+        require_source_change(request, task_id)
+        _csrf(request, csrf_token)
+        try:
+            JobWorkflowStore(settings.database_path).review_task_against_source(
+                source_job_id, task_id, revision, source_version_id
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return RedirectResponse(
+            url=f"/jobs/{quote(source_job_id, safe='')}#review-task-{task_id}", status_code=303
         )
 
     @app.get("/searches", response_class=HTMLResponse)

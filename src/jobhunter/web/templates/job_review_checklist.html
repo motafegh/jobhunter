@@ -17,12 +17,15 @@
       <div class="panel-header"><h3>Task {{ loop.index }}</h3><span class="badge {{ 'good' if task.done else '' }}">{{ 'Done' if task.done else 'Open' }}</span></div>
       <p class="long-copy" dir="auto">{{ task.text }}</p>
       {% if task.source_changed %}
-      <p class="notice warn-notice">Source changed since this task was created. Recheck the latest posting before relying on your reminder. Its original context has not been updated.</p>
+      <p class="notice warn-notice">{% if task.reviewed_source_version_id is not none %}Source changed since your last review of this task.{% else %}Source changed since this task was created.{% endif %} Recheck the latest posting before relying on your reminder.</p>
       {% if source_change_enabled and workflow.triage_state == 'review_later' %}
       <p><a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}/source-change">Compare source revisions</a></p>
       {% endif %}
       {% endif %}
       <p class="field-help">Created with {% if task.created_source_version_id is not none %}stored source version #{{ task.created_source_version_id }}{% else %}no stored source version{% endif %}. {% if task.current_source_version_id is not none %}Current stored source version #{{ task.current_source_version_id }}.{% endif %} These are context markers only.</p>
+      {% if task.reviewed_source_version_id is not none %}
+      <p class="field-help">Last reviewed against source #{{ task.reviewed_source_version_id }}.</p>
+      {% endif %}
       <details>
         <summary>Edit task {{ loop.index }}</summary>
         <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}" class="review-task-form">

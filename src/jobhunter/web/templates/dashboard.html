@@ -26,7 +26,7 @@
     </article>
     <article class="daily-review-item">
       <h3>Changed source context</h3><strong class="daily-review-count">{{ daily_review.changed_jobs }}</strong>
-      <p class="muted">{% if daily_review.changed_jobs %}Saved postings with a reminder from a different stored source version, open or done.{% else %}No known changed reminder context in this view.{% endif %} A task without a stored source is not proof of freshness.</p>
+      <p class="muted">{% if daily_review.changed_jobs %}Saved postings with an open or done reminder whose reviewed source, or creation source if never reviewed, differs from the latest retained version.{% else %}No known changed reminder context in this view.{% endif %} A task without a stored source is not proof of freshness.</p>
       <a class="button ghost" href="/jobs?triage=review_later&amp;preparation=changed">Recheck reminders</a>
     </article>
     <article class="daily-review-item">

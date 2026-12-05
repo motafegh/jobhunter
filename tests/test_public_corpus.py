@@ -2248,3 +2248,118 @@ def test_saved_posting_retained_source_change_demo(tmp_path: Path, monkeypatch):
         assert route not in c.get("/jobs/fa01").text
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get(route).status_code == 403
+
+
+def test_saved_checklist_source_recheck_demo(tmp_path: Path):
+    import re
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_full_chain(db)
+    store = JobHunterStore(db)
+    posting = store.get_job("fa01")
+    assert posting is not None
+    workflow = JobWorkflowStore(db)
+    workflow.set_shortlisted("fa01", shortlisted=True)
+    task_id = workflow.add_review_task("fa01", "Fabricated checklist · بررسی شرایط")
+    (original,) = workflow.list_review_tasks("fa01")
+
+    # Simulate the task table published before the nullable review marker.
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("ALTER TABLE job_user_review_tasks DROP COLUMN reviewed_source_version_id")
+
+    def capture(step, description):
+        return store.record_job_detail(
+            job_posting_id=posting.id,
+            fetched_at=datetime(2026, 8, 16, 18 + step, 0, tzinfo=UTC),
+            requested_url=posting.canonical_url,
+            final_url=posting.canonical_url,
+            status_code=200,
+            content_sha256=f"fabricated-review-content-{step}",
+            semantic_sha256=f"fabricated-review-fields-{step}",
+            evidence_path=tmp_path / "unopened.html",
+            metadata_path=tmp_path / "unopened.json",
+            parser_version="jobinja-detail-v2",
+            parse_status="parsed",
+            fields={"title": "تمرین پایتون · Python practice", "description": description},
+        ).version_id
+
+    second = capture(2, "نسخهٔ دوم · Python support is hybrid.")
+    app = build_runtime_app(_settings(db))
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    route = f"/jobs/fa01/review-tasks/{task_id}/source-change"
+    shortlist = "/jobs?triage=review_later&preparation=changed"
+
+    def read_form(client):
+        view = client.get(route)
+        assert view.status_code == 200 and view.headers["cache-control"] == "no-store"
+        assert "Mark reviewed against source" in view.text
+        fields = dict(
+            re.findall(r'name="(csrf_token|revision|source_version_id)" value="([^"]+)"', view.text)
+        )
+        assert fields.keys() == {"csrf_token", "revision", "source_version_id"}
+        return view, fields
+
+    def summary():
+        return workflow.review_task_summaries(("fa01",))["fa01"]
+
+    def dashboard_changed(client):
+        html = client.get("/").text
+        card = html.split("<h3>Changed source context</h3>", 1)[1]
+        return int(re.search(r'class="daily-review-count">(\d+)</strong>', card).group(1))
+
+    with TestClient(app, **opts) as client:
+        view, submitted = read_form(client)
+        assert "نسخهٔ دوم · Python support is hybrid." in view.text
+        assert submitted["source_version_id"] == str(second)
+        assert summary().changed_context_count == dashboard_changed(client) == 1
+        assert 'href="/jobs/fa01"' in client.get(shortlist).text
+        assert client.post(route, data=submitted | {"csrf_token": "bad"}).status_code == 403
+        accepted = client.post(route, data=submitted, follow_redirects=False)
+        assert accepted.status_code == 303
+        assert accepted.headers["location"] == f"/jobs/fa01#review-task-{task_id}"
+        (reviewed,) = workflow.list_review_tasks("fa01")
+        assert reviewed.reviewed_source_version_id == second
+        assert reviewed.created_source_version_id == original.created_source_version_id
+        assert reviewed.text == original.text and not reviewed.done
+        assert reviewed.created_at == original.created_at
+        assert summary().changed_context_count == dashboard_changed(client) == 0
+        assert summary().open_count == 1
+        assert 'href="/jobs/fa01"' not in client.get(shortlist).text
+        detail = client.get("/jobs/fa01")
+        assert f"Last reviewed against source #{second}." in detail.text
+        assert "Source changed since" not in detail.text
+
+        _, prior_page = read_form(client)
+        third = capture(3, "نسخهٔ سوم · Python support is on-site.")
+        changed = client.get("/jobs/fa01")
+        assert "Source changed since your last review of this task." in changed.text
+        assert f'href="{route}"' in changed.text
+        assert summary().changed_context_count == dashboard_changed(client) == 1
+        assert 'href="/jobs/fa01"' in client.get(shortlist).text
+        (before_refusal,) = workflow.list_review_tasks("fa01")
+        refused = client.post(route, data=prior_page, follow_redirects=False)
+        assert refused.status_code == 409 and "Source changed" in refused.json()["detail"]
+        (after_refusal,) = workflow.list_review_tasks("fa01")
+        assert after_refusal == before_refusal
+        assert after_refusal.current_source_version_id == third
+
+        refreshed, current_form = read_form(client)
+        assert "نسخهٔ سوم · Python support is on-site." in refreshed.text
+        workflow.update_review_task("fa01", task_id, reviewed.revision, action="done")
+        refused = client.post(route, data=current_form, follow_redirects=False)
+        assert refused.status_code == 409 and "Task changed" in refused.json()["detail"]
+        _, current_form = read_form(client)
+        assert client.post(route, data=current_form, follow_redirects=False).status_code == 303
+        (reviewed_again,) = workflow.list_review_tasks("fa01")
+        assert reviewed_again.done and reviewed_again.reviewed_source_version_id == third
+        assert reviewed_again.created_source_version_id == original.created_source_version_id
+        assert summary().done_count == 1 and summary().changed_context_count == 0
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(_settings(db), personal_evidence_enabled=False), **opts) as c:
+        assert c.post(route, data=current_form).status_code == 404
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.post(route, data=current_form).status_code == 403
