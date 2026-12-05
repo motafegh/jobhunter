@@ -130,6 +130,9 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
         request: Request,
         csrf_token: Annotated[str, Form()],
         claim_id: Annotated[str, Form()],
+        compare_revisions: Annotated[bool, Form()] = False,
+        first_revision: Annotated[str, Form()] = "",
+        second_revision: Annotated[str, Form()] = "",
     ):
         # POST is a read operation here, to keep even the record ID out of the URL.
         private(request)
@@ -137,6 +140,7 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
         error = ""
         status_code = 200
         records = ()
+        comparison = ()
         try:
             records = store.history(claim_id)
         except LookupError:
@@ -146,6 +150,14 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
                 "History unavailable: revision lineage could not be validated.",
                 409,
             )
+        if records and compare_revisions:
+            by_number = {str(record.revision): record for record, _ in records}
+            first = by_number.get(first_revision)
+            second = by_number.get(second_revision)
+            if first is None or second is None or first.revision == second.revision:
+                error, status_code = "Choose two different revisions of this record.", 422
+            else:
+                comparison = tuple(sorted((first, second), key=lambda record: record.revision))
         return TEMPLATES.TemplateResponse(
             request=request,
             name="personal_evidence_history.html",
@@ -154,6 +166,10 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
                 request,
                 page="personal_evidence",
                 history=records,
+                comparison=comparison,
+                first_revision=first_revision,
+                second_revision=second_revision,
+                review_states=_REVIEW_STATES,
                 error=error,
             ),
         )

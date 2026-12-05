@@ -168,6 +168,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .comparison-conditions dt { color: var(--muted); }
 .comparison-conditions dd { margin: 0; overflow-wrap: anywhere; }
 
+.revision-comparison { margin-block: 12px 20px; }
+.revision-comparison table { min-width: 0; table-layout: fixed; }
+.revision-comparison th, .revision-comparison td { vertical-align: top; overflow-wrap: anywhere; }
+.revision-comparison th:first-child { width: 25%; }
+.revision-comparison .badge { display: block; width: fit-content; margin-top: 4px; }
+
 .review-task-list { list-style: none; padding: 0; margin: 0; }
 .review-task { border-top: 1px solid var(--border-soft); padding-block: 16px; overflow-wrap: anywhere; }
 .review-task-form { display: grid; gap: 8px; margin-block: 12px; }

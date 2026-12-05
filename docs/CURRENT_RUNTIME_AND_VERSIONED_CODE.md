@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-05 private ledger revision comparison.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_LEDGER_REVISION_COMPARISON.md). History displays two explicitly chosen revisions of one record and marks changed fields and review state.
+
 **2026-12-05 private ledger review.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_LEDGER_REVIEW.md). Loopback-only English and Persian text search across current revisions, with an explicit Withdrawn filter and access to revision history. Search adds no stored state.
 
 **2026-12-05 encrypted private ledger backups:** [Workflow and verification](working-memory/2026-12-05_PRIVATE_LEDGER_BACKUP_RESTORE.md#encrypted-backups). Optional offline passphrase encryption with authenticated inspection and validate-first restore to a fresh plaintext database.

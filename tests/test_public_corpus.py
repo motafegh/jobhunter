@@ -1773,7 +1773,12 @@ def test_private_revision_history_read_only(tmp_path: Path):
     )
     key = store.create(description)
     store.change(key, 1, action="review", confirmed=True)
-    store.change(key, 2, action="correct", description=replace(description, evidence="اصلاح"))
+    store.change(
+        key,
+        2,
+        action="correct",
+        description=replace(description, claim="Fabricated revised claim", evidence="اصلاح"),
+    )
     store.change(key, 3, action="withdraw", confirmed=True)
     out = db.parent / "explicit-export"
     export_public_corpus(
@@ -1830,6 +1835,50 @@ def test_private_revision_history_read_only(tmp_path: Path):
         assert "Withdrawal is not erasure" in response.text
         assert "&lt;script&gt;test&lt;/script&gt;" in response.text and "اصلاح" in response.text
         assert 'action="/personal-evidence/change"' not in response.text
+        assert 'name="first_revision" required' in response.text
+        assert 'name="second_revision" required' in response.text
+        assert 'aria-label="Selected revision comparison"' not in response.text
+
+        def compare(first, second, **overrides):
+            values = {
+                "compare_revisions": "true",
+                "first_revision": first,
+                "second_revision": second,
+            }
+            return client.post("/personal-evidence/history", data=form | values | overrides)
+
+        correction = compare("3", "2")
+        assert correction.status_code == 200 and correction.url == response.url
+        assert correction.headers["cache-control"] == "no-store"
+        table = correction.text.split('aria-label="Selected revision comparison"', 1)[1]
+        table = table.split("</table>", 1)[0]
+        assert table.index('scope="col">Revision 2') < table.index('scope="col">Revision 3')
+        assert table.count('class="badge">Changed') == 3
+        assert all(
+            text in table
+            for text in (
+                "Fabricated history marker", "Fabricated revised claim",
+                "User-reviewed", "Self-reported", "&lt;script&gt;test&lt;/script&gt;", "اصلاح",
+            )
+        )
+        assert "Comparing revisions adds no review." in correction.text
+
+        withdrawal = compare("3", "4")
+        assert withdrawal.status_code == 200
+        assert "No description fields changed between these revisions." in withdrawal.text
+        table = withdrawal.text.split('aria-label="Selected revision comparison"', 1)[1]
+        table = table.split("</table>", 1)[0]
+        assert table.count('class="badge">Changed') == 1
+        assert "Self-reported" in table and "Withdrawn" in table
+        assert table.count("اصلاح") == 2
+
+        for first, second in (("", ""), ("2", ""), ("2", "2"), ("2", "999"), ("bogus", "4")):
+            refused = compare(first, second)
+            assert refused.status_code == 422
+            assert "Choose two different revisions of this record." in refused.text
+            assert 'aria-label="Selected revision comparison"' not in refused.text
+        assert compare("2", "3", csrf_token="bad").status_code == 403
+        assert compare("2", "3", claim_id="missing").status_code == 404
         assert client.get("/personal-evidence/history").status_code == 405
         assert (
             client.post(
@@ -1885,6 +1934,9 @@ def test_private_revision_history_read_only(tmp_path: Path):
             data=form
             | {
                 "csrf_token": bad_app.state.csrf_token,
+                "compare_revisions": "true",
+                "first_revision": "3",
+                "second_revision": "4",
             },
         )
         assert response.status_code == 409 and "History unavailable" in response.text

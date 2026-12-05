@@ -3,15 +3,68 @@
 {% block heading %}Personal evidence history{% endblock %}
 {% block eyebrow %}Private · read-only · local only{% endblock %}
 {% block topbar_actions %}<a class="button ghost" href="/personal-evidence">Back to personal evidence</a>{% endblock %}
+{% set events = {'recorded':'Recorded', 'corrected':'Corrected', 'reviewed':'Reviewed', 'withdrawn':'Withdrawn'} %}
+{% macro revision_picker(id, label, selected) %}
+    <label for="{{ id }}">{{ label }}</label>
+    <select id="{{ id }}" name="{{ id }}" required>
+      <option value="">Choose a revision</option>
+      {% for record, event in history %}
+      <option value="{{ record.revision }}"{% if record.revision|string == selected %} selected{% endif %}>Revision {{ record.revision }} · {{ events[event] }}</option>
+      {% endfor %}
+    </select>
+{% endmacro %}
+{% macro comparison_row(label, earlier, later) %}
+      <tr>
+        <th scope="row">{{ label }}{% if earlier != later %} <span class="badge">Changed</span>{% endif %}</th>
+        <td><p class="long-copy" dir="auto">{{ earlier if earlier else '—' }}</p></td>
+        <td><p class="long-copy" dir="auto">{{ later if later else '—' }}</p></td>
+      </tr>
+{% endmacro %}
 {% block content %}
 <section class="panel">
   <h2>Revision history</h2>
   <p class="muted">Oldest revision first. Each revision is a local user statement, not independent verification. A correction starts a new self-reported revision; a prior review is historical. Withdrawal is not erasure. No restore, editing or sharing from this view.</p>
   {% if error %}<p role="alert" class="notice warn-notice">{{ error }}</p>{% endif %}
+  {% if history|length >= 2 %}
+  <h3 id="revision-comparison-heading">Compare two revisions</h3>
+  <form method="post" action="/personal-evidence/history" class="review-task-form" aria-labelledby="revision-comparison-heading">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="claim_id" value="{{ history[0][0].claim_id }}">
+    <input type="hidden" name="compare_revisions" value="true">
+    {{ revision_picker('first_revision', 'First selection', first_revision) }}
+    {{ revision_picker('second_revision', 'Second selection', second_revision) }}
+    <div><button class="button primary" type="submit">Compare revisions</button></div>
+  </form>
+  {% endif %}
+  {% if comparison %}
+  {% set earlier, later = comparison %}
+  <p class="field-help">Earlier revision on the left. Status reflects the selected revision. Comparing revisions adds no review.</p>
+  {% if earlier.description == later.description %}<p>No description fields changed between these revisions.</p>{% endif %}
+  <div class="table-wrap revision-comparison">
+    <table aria-label="Selected revision comparison">
+      <thead><tr>
+        <th scope="col">Field</th>
+        {% for record in comparison %}
+        <th scope="col">Revision {{ record.revision }}<br><span class="field-help">{{ 'Latest revision' if record.revision == history[-1][0].revision else 'Historical revision' }}</span></th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {{ comparison_row('Review state', review_states[earlier.status], review_states[later.status]) }}
+        {{ comparison_row('Claim', earlier.description.claim, later.description.claim) }}
+        {{ comparison_row('Supporting description', earlier.description.evidence, later.description.evidence) }}
+        {{ comparison_row('Type', earlier.description.evidence_type.replace('_', ' '), later.description.evidence_type.replace('_', ' ')) }}
+        {{ comparison_row('Reference', earlier.description.reference, later.description.reference) }}
+        {{ comparison_row('Evidence date', earlier.description.evidence_date, later.description.evidence_date) }}
+        {{ comparison_row('Limitations', earlier.description.limitations, later.description.limitations) }}
+        {{ comparison_row('Contribution / assistance', earlier.description.assistance, later.description.assistance) }}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
   {% for record, event in history %}
   <article class="review-task">
-    <div class="panel-header"><h3>Revision {{ record.revision }} · {{ {'recorded':'Recorded', 'corrected':'Corrected', 'reviewed':'Reviewed', 'withdrawn':'Withdrawn'}[event] }}</h3>
-      <span class="badge">{{ {'self_reported':'Self-reported','user_reviewed':'User-reviewed','withdrawn':'Withdrawn'}[record.status] }}</span></div>
+    <div class="panel-header"><h3>Revision {{ record.revision }} · {{ events[event] }}</h3>
+      <span class="badge">{{ review_states[record.status] }}</span></div>
     <p class="field-help">{{ record.recorded_at }} · {{ 'Latest revision' if loop.last else 'Historical revision — not current' }} · Not independently verified</p>
     {% if event == 'corrected' %}<p class="muted">Description changed; any earlier review does not apply to this revision.</p>{% elif event == 'reviewed' %}<p class="muted">User confirmed the unchanged preceding description.</p>{% elif event == 'withdrawn' %}<p class="muted">Inactive record. Its private text is still retained.</p>{% endif %}
     <dl class="comparison-conditions">
