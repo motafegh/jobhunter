@@ -2141,3 +2141,110 @@ def test_private_daily_evidence_upkeep_demo(tmp_path: Path, monkeypatch):
             assert client.get("/personal-evidence?state=withdrawn").status_code == 403
         with TestClient(app, **opts) as client:
             assert evidence_marker not in client.get("/", headers={"host": "remote.invalid"}).text
+
+
+def test_saved_posting_retained_source_change_demo(tmp_path: Path, monkeypatch):
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_full_chain(db)
+    store = JobHunterStore(db)
+    workflow = JobWorkflowStore(db)
+    workflow.set_shortlisted("fa01", shortlisted=True)
+    reminder = "Fabricated checklist reminder"
+    task_id = workflow.add_review_task("fa01", reminder)
+    workflow.update_review_task("fa01", task_id, 1, action="done")
+    posting = store.get_job("fa01")
+    previous = store.get_latest_job_detail("fa01")
+    assert posting and previous
+
+    def record_edit(label, description):
+        return store.record_job_detail(
+            job_posting_id=posting.id,
+            fetched_at=datetime(2026, 8, 16, 19, 0, tzinfo=UTC),
+            requested_url=posting.canonical_url,
+            final_url=posting.canonical_url,
+            status_code=200,
+            content_sha256=f"fabricated-content-{label}",
+            semantic_sha256=f"fabricated-source-{label}",
+            evidence_path=tmp_path / "never-opened.html",
+            metadata_path=tmp_path / "never-opened.json",
+            parser_version="jobinja-detail-v2",
+            parse_status="parsed",
+            fields=previous.fields | {"description": description},
+        )
+
+    record_edit("intermediate", "Fabricated intermediate wording")
+    latest = record_edit(
+        "latest", "نسخهٔ تازه آگهی\nPython support is now hybrid. <script>fabricated</script>"
+    )
+    store.upsert_job(
+        job=DiscoveredJobLink(
+            source_job_id="en02",
+            company_slug="example-company",
+            canonical_url="https://jobinja.ir/companies/example-company/jobs/en02",
+            observed_text="Fabricated English role",
+        ),
+        observed_at=datetime(2026, 8, 16, 18, 30, tzinfo=UTC),
+    )
+    workflow.set_shortlisted("en02", shortlisted=True)
+    absent_id = workflow.add_review_task("en02", "Fabricated reminder before source existed")
+    other_version_id, _ = _seed_source(db, native=True)
+
+    def state():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            return tuple(conn.iterdump())
+
+    app = build_runtime_app(_settings(db))
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    route = f"/jobs/fa01/review-tasks/{task_id}/source-change"
+    absent = f"/jobs/en02/review-tasks/{absent_id}/source-change"
+    with TestClient(app, **opts) as client:
+        for job, link in (("fa01", route), ("en02", absent)):
+            page = client.get(f"/jobs/{job}")
+            assert f'href="{link}">Compare source revisions</a>' in page.text
+
+        def no_init(*args, **kwargs):
+            pytest.fail("The source comparison must not initialize workflow or source storage.")
+
+        with monkeypatch.context() as guard:
+            guard.setattr(JobHunterStore, "initialize", no_init)
+            guard.setattr(JobWorkflowStore, "initialize", no_init)
+            before = state()
+            result = client.get(route)
+            assert result.status_code == 200 and result.headers["cache-control"] == "no-store"
+            assert "At task creation · #1" in result.text
+            assert f"Latest retained · #{latest.version_id}" in result.text
+            assert _FA_DESCRIPTION in result.text and "نسخهٔ تازه آگهی" in result.text
+            assert "Python support is now hybrid." in result.text
+            assert "Fabricated intermediate wording" not in result.text
+            assert "&lt;script&gt;fabricated&lt;/script&gt;" in result.text
+            assert "<script>fabricated</script>" not in result.text
+            assert "Derived interpretations" in result.text and _EN_DESCRIPTION not in result.text
+            assert reminder not in result.text
+            assert f'href="/jobs/fa01#review-task-{task_id}"' in result.text
+            missing = client.get(absent)
+            assert missing.status_code == 200
+            assert "No previous source revision was recorded" in missing.text
+            assert "A comparison is unavailable" in missing.text
+            assert 'aria-label="Retained source changes"' not in missing.text
+            assert client.get(route.replace("fa01", "en02")).status_code == 404
+            assert state() == before and not app.state.operations.recent()
+
+        # A recorded ID referring to another posting must never supply prior text.
+        with closing(sqlite3.connect(db)) as conn, conn:
+            conn.execute(
+                "UPDATE job_user_review_tasks SET created_source_version_id=? WHERE id=?",
+                (other_version_id, task_id),
+            )
+        missing = client.get(route)
+        assert "is unavailable for this posting" in missing.text
+        assert 'aria-label="Retained source changes"' not in missing.text
+
+    with TestClient(build_runtime_app(_settings(db), personal_evidence_enabled=False), **opts) as c:
+        assert c.get(route).status_code == 404
+        assert route not in c.get("/jobs/fa01").text
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get(route).status_code == 403

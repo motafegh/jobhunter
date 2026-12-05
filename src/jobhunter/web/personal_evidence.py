@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ipaddress
 import sqlite3
 from typing import Annotated, Literal
 
@@ -19,7 +18,7 @@ from jobhunter.personal_evidence import (
     PersonalEvidenceStore,
 )
 from jobhunter.search_registry import normalize_search_term
-from jobhunter.web.common import TEMPLATES, require_csrf, template_context
+from jobhunter.web.common import TEMPLATES, loopback_request, require_csrf, template_context
 
 _REVIEW_STATES = {
     "active": "Active records",
@@ -44,26 +43,10 @@ def _matches_text(record: PersonalEvidenceRevision, normalized_query: str) -> bo
     )
 
 
-def _loopback(value: str | None) -> bool:
-    try:
-        return value is not None and ipaddress.ip_address(value).is_loopback
-    except ValueError:
-        return False
-
-
-def _loopback_request(request: Request) -> bool:
-    host = request.url.hostname
-    return (
-        request.client is not None
-        and _loopback(request.client.host)
-        and (host == "localhost" or _loopback(host))
-    )
-
-
 def daily_evidence_review(
     request: Request, store: PersonalEvidenceStore
 ) -> tuple[tuple[str, str, int], ...] | None:
-    if not getattr(request.app.state, "personal_evidence_enabled", False) or not _loopback_request(
+    if not getattr(request.app.state, "personal_evidence_enabled", False) or not loopback_request(
         request
     ):
         return None
@@ -85,7 +68,7 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
     def private(request: Request) -> None:
         if not enabled:
             raise HTTPException(404, "Personal evidence is disabled in network mode.")
-        if not _loopback_request(request):
+        if not loopback_request(request):
             raise HTTPException(403, "Personal evidence is available on loopback only.")
 
     def render(

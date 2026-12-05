@@ -18,6 +18,9 @@
       <p class="long-copy" dir="auto">{{ task.text }}</p>
       {% if task.source_changed %}
       <p class="notice warn-notice">Source changed since this task was created. Recheck the latest posting before relying on your reminder. Its original context has not been updated.</p>
+      {% if source_change_enabled and workflow.triage_state == 'review_later' %}
+      <p><a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}/source-change">Compare source revisions</a></p>
+      {% endif %}
       {% endif %}
       <p class="field-help">Created with {% if task.created_source_version_id is not none %}stored source version #{{ task.created_source_version_id }}{% else %}no stored source version{% endif %}. {% if task.current_source_version_id is not none %}Current stored source version #{{ task.current_source_version_id }}.{% endif %} These are context markers only.</p>
       <details>

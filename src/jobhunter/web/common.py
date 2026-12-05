@@ -7,6 +7,7 @@ security or navigation logic in each feature surface.
 
 from __future__ import annotations
 
+import ipaddress
 import secrets
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,22 @@ from fastapi.templating import Jinja2Templates
 
 _WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES = Jinja2Templates(directory=str(_WEB_DIR / "templates"))
+
+
+def _loopback(value: str | None) -> bool:
+    try:
+        return value is not None and ipaddress.ip_address(value).is_loopback
+    except ValueError:
+        return False
+
+
+def loopback_request(request: Request) -> bool:
+    host = request.url.hostname
+    return (
+        request.client is not None
+        and _loopback(request.client.host)
+        and (host == "localhost" or _loopback(host))
+    )
 
 
 def require_csrf(request: Request, submitted: str) -> None:

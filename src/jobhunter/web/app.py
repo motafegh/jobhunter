@@ -56,6 +56,7 @@ from jobhunter.translation_service import (
     format_translation_batch_summary,
 )
 from jobhunter.translation_store import TranslationStore
+from jobhunter.web.common import loopback_request
 from jobhunter.web.intelligence_navigation import job_origin, overview_intelligence
 from jobhunter.web.operations import (
     OperationBusyError,
@@ -387,6 +388,7 @@ def create_app(
     settings: Settings,
     *,
     operations: WebOperationManager | None = None,
+    source_change_enabled: bool = True,
 ) -> FastAPI:
     """Build the local browser application around an already validated Settings object."""
 
@@ -568,6 +570,7 @@ def create_app(
                 original_analysis_artifact=original_analysis_artifact,
                 workflow=JobWorkflowStore(settings.database_path).get_state(source_job_id),
                 review_tasks=JobWorkflowStore(settings.database_path).list_review_tasks(source_job_id),
+                source_change_enabled=source_change_enabled and loopback_request(request),
                 observations=_observation_store(settings).list_for_job(source_job_id, limit=20),
                 lifecycle_events=LifecycleStore(settings.database_path).list_for_job(
                     source_job_id, limit=20
@@ -580,6 +583,34 @@ def create_app(
                 ),
                 translation_enabled=settings.translation_enabled,
                 analysis_model=model,
+            ),
+        )
+
+    @app.get(
+        "/jobs/{source_job_id}/review-tasks/{task_id}/source-change", response_class=HTMLResponse
+    )
+    def review_task_source_change(request: Request, source_job_id: str, task_id: int):
+        if not source_change_enabled:
+            raise HTTPException(404, "Checklist source comparison is disabled in network mode.")
+        if not loopback_request(request):
+            raise HTTPException(403, "Checklist source comparison is available on loopback only.")
+        if not 1 <= task_id <= 2**63 - 1:
+            raise HTTPException(404, "Saved posting checklist task not found.")
+        try:
+            context = JobWorkflowStore(settings.database_path).review_task_source_context(
+                source_job_id, task_id
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_source_change.html",
+            context=_template_context(
+                request,
+                page="jobs",
+                source_job_id=source_job_id,
+                task_id=task_id,
+                source=context,
             ),
         )
 

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from jobhunter.storage import JobHunterStore
 
@@ -66,6 +68,39 @@ class ReviewTask:
     @property
     def source_changed(self) -> bool:
         return self.created_source_version_id != self.current_source_version_id
+
+
+@dataclass(frozen=True, slots=True)
+class RetainedPostingSource:
+    version_id: int
+    fetched_at: str
+    parse_status: str
+    parser_version: str
+    fields: dict[str, Any] | None
+
+    @classmethod
+    def from_row(cls, row: sqlite3.Row, prefix: str) -> RetainedPostingSource | None:
+        version = row[f"{prefix}_id"]
+        if version is None:
+            return None
+        try:
+            fields = json.loads(row[f"{prefix}_fields"])
+        except (ValueError, TypeError):
+            fields = None
+        return cls(
+            version,
+            row[f"{prefix}_fetched_at"],
+            row[f"{prefix}_parse_status"],
+            row[f"{prefix}_parser_version"],
+            fields if isinstance(fields, dict) else None,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewTaskSourceContext:
+    created_version_id: int | None
+    previous: RetainedPostingSource | None
+    latest: RetainedPostingSource | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -295,6 +330,54 @@ class JobWorkflowStore:
                 )
                 for row in rows
             )
+
+    def review_task_source_context(
+        self, source_job_id: str, task_id: int
+    ) -> ReviewTaskSourceContext:
+        """Read the task's original source and the latest revision of the same saved job."""
+        if not self._database_path.is_file():
+            raise LookupError("Saved posting checklist task not found.")
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            has_workflow = connection.execute(
+                "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table' "
+                "AND name IN ('job_user_review_tasks', 'job_user_workflow', "
+                "'job_postings', 'job_detail_versions')"
+            ).fetchone()[0] == 4
+            if not has_workflow:
+                raise LookupError("Saved posting checklist task not found.")
+            row = connection.execute(
+                """
+                SELECT t.created_source_version_id,
+                       old.id AS previous_id, old.fields_json AS previous_fields,
+                       old.fetched_at AS previous_fetched_at,
+                       old.parse_status AS previous_parse_status,
+                       old.parser_version AS previous_parser_version,
+                       latest.id AS latest_id, latest.fields_json AS latest_fields,
+                       latest.fetched_at AS latest_fetched_at,
+                       latest.parse_status AS latest_parse_status,
+                       latest.parser_version AS latest_parser_version
+                FROM job_postings AS p
+                JOIN job_user_workflow AS w ON w.job_posting_id = p.id
+                JOIN job_user_review_tasks AS t ON t.job_posting_id = p.id
+                LEFT JOIN job_detail_versions AS old ON old.job_posting_id = p.id
+                    AND old.id = t.created_source_version_id
+                LEFT JOIN job_detail_versions AS latest ON latest.id = (
+                    SELECT MAX(v.id) FROM job_detail_versions AS v WHERE v.job_posting_id = p.id
+                )
+                WHERE p.source = 'jobinja' AND p.source_job_id = ? AND t.id = ?
+                    AND w.triage_state = 'review_later'
+                """,
+                (source_job_id, task_id),
+            ).fetchone()
+        if row is None:
+            raise LookupError("Saved posting checklist task not found.")
+        return ReviewTaskSourceContext(
+            row["created_source_version_id"],
+            RetainedPostingSource.from_row(row, "previous"),
+            RetainedPostingSource.from_row(row, "latest"),
+        )
 
     def review_task_summaries(
         self, source_job_ids: tuple[str, ...]

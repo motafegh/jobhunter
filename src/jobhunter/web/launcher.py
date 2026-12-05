@@ -191,7 +191,9 @@ def build_runtime_app(settings: Settings, *, personal_evidence_enabled: bool = T
     """Build the local browser app plus reviewed expert and Market routes."""
 
     operations = WebOperationManager(after_success=lambda: _synchronize_public_corpus(settings))
-    app = create_app(settings, operations=operations)
+    app = create_app(
+        settings, operations=operations, source_change_enabled=personal_evidence_enabled
+    )
     register_capability_routes(app, settings)
     register_comparison_routes(app, settings)
     register_blueprint_routes(app, settings)
