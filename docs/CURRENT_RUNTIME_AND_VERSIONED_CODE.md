@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-05 private ledger backup and restore:** [Workflow and receipt](working-memory/2026-12-05_PRIVATE_LEDGER_BACKUP_RESTORE.md) — offline closed-source ledger-only checksummed backup; validate-first restore to a separate empty directory with no merge/overwrite. Fabricated bilingual round trip and refusal controls; 69 selected tests pass. No production runtime change, matching or gate promotion; live E3 HOLD.
+
 **2026-12-04 public onboarding and offline reproducibility:** [Onboarding receipt](working-memory/2026-12-04_PUBLIC_ONBOARDING_OFFLINE_REPRODUCIBILITY.md) — current-status pointers, explicit fresh/existing/corpus/fixture routes, existing fabricated demo; exact unchanged archive and checkout-shaped Node entrypoint executed twice each, identical mechanical result. Full checkout/install/browser unavailable; no candidate, CI or production changes, independent review open, live E3 HOLD; 28/45.
 
 **2026-12-04 semantic-composition review readiness:** [Protocol and exposed dry-run package](working-memory/2026-12-04_P16_SEMANTIC_COMPOSITION_REVIEW_READINESS.md) — fixed source-first reviewer form, independent case seal/gate proposed; nine retained CI cases traced and archive/manifest/core verified. No new semantic cases, actual independent review or adoption; no candidate or CI changes, WSL offline, live E3 HOLD; 28/45.

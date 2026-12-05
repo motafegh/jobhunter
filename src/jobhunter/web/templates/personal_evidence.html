@@ -24,7 +24,7 @@
 <section class="panel">
   <h2>Record what you can describe</h2>
   <p class="muted">These are your statements, not independently verified evidence. User-reviewed means you deliberately reviewed that exact description; it does not establish mastery, eligibility, or readiness. Capability depth and confidence remain unassessed.</p>
-  <p class="notice warn-notice">Use replaceable, non-sensitive descriptions only. This is a bounded local ledger, not a backup or secure-erasure system. Do not rely on it as the sole copy of irreplaceable evidence. No file uploads, fetching, sharing or public export.</p>
+  <p class="notice warn-notice">Use replaceable, non-sensitive descriptions only. This is a bounded local ledger, not a secure-erasure system. Offline CLI backup and restore are available for ledger descriptions only; no backup is created here. Do not rely on this as the sole copy of irreplaceable evidence. No file uploads, fetching, sharing or public export.</p>
   {% if error %}<p role="alert" class="notice warn-notice">{{ error }} Reload or retry below.</p>{% endif %}
   <details {% if not records %}open{% endif %}>
     <summary>Add a self-reported claim</summary>

@@ -122,6 +122,10 @@ Role Capability Blueprint v6 remains implemented as **experimental/historical re
 
 The corpus deliberately excludes private SQLite, raw HTML/evidence paths, raw model protocol, credentials, local configuration, logs and personal career state. Known/discovered job identities are not a count of complete or accepted analyses. Read the manifest at the revision you are inspecting rather than relying on a duplicated dated count in this README.
 
+## Private personal evidence recovery
+
+The offline ledger-only backup/restore workflow is documented in [private recovery](docs/working-memory/2026-12-05_PRIVATE_LEDGER_BACKUP_RESTORE.md). It preserves revision history, including withdrawn descriptions, without exporting jobs or other local state. Use explicitly selected closed files and a separate empty restore directory; never restore into an existing profile.
+
 ## Quick start
 
 ### 1. Evidence walkthrough (no application installation)
