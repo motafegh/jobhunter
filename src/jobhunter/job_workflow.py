@@ -56,6 +56,33 @@ class JobWorkflowState:
     updated_at: str | None
 
 
+# Job identity maps to the retained row ID and its raw and semantic fingerprints.
+ComparisonSources = dict[str, tuple[int, str, str]]
+_MAX_COMPARISON_NOTE = 2000
+
+
+@dataclass(frozen=True, slots=True)
+class SavedComparisonNote:
+    text: str
+    revision: int
+    context: tuple[tuple[str, int, str], ...]
+
+    @property
+    def current(self) -> bool:
+        return all(state == "Current" for _, _, state in self.context)
+
+
+def comparison_note_token(key: bytes, sources: ComparisonSources, revision: int) -> str:
+    payload = json.dumps((sources, revision), sort_keys=True).encode()
+    return hmac.digest(key, payload, "sha256").hex()
+
+
+def comparison_selection_key(job_ids: tuple[str, ...]) -> str:
+    if not 2 <= len(job_ids) <= 3 or len(set(job_ids)) != len(job_ids) or not all(job_ids):
+        raise ValueError("Select two or three distinct saved jobs.")
+    return json.dumps(sorted(job_ids))
+
+
 @dataclass(frozen=True, slots=True)
 class ReviewTask:
     id: int
@@ -221,6 +248,14 @@ class JobWorkflowStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_job_user_review_tasks_posting
                 ON job_user_review_tasks(job_posting_id, id);
+
+                CREATE TABLE IF NOT EXISTS job_user_comparison_notes (
+                    selection_key TEXT PRIMARY KEY,
+                    source_revisions_json TEXT NOT NULL,
+                    note_text TEXT NOT NULL CHECK(length(trim(note_text)) BETWEEN 1 AND 2000),
+                    revision INTEGER NOT NULL DEFAULT 1 CHECK(revision >= 1),
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
 
@@ -610,6 +645,101 @@ class JobWorkflowStore:
         if posting is None:
             raise LookupError("Saved posting not found.")
         return posting
+
+    @staticmethod
+    def _comparison_source_row(
+        connection: sqlite3.Connection, job_id: str, version_id: int | None = None
+    ) -> sqlite3.Row | None:
+        return connection.execute(
+            """
+            SELECT v.id, v.content_sha256, v.semantic_sha256, v.parse_status, w.triage_state
+            FROM job_postings AS p
+            JOIN job_detail_versions AS v ON v.job_posting_id = p.id
+            LEFT JOIN job_user_workflow AS w ON w.job_posting_id = p.id
+            WHERE p.source = 'jobinja' AND p.source_job_id = ? AND (? IS NULL OR v.id = ?)
+            ORDER BY v.id DESC LIMIT 1
+            """,
+            (job_id, version_id, version_id),
+        ).fetchone()
+
+    @staticmethod
+    def _comparison_source_identity(row: sqlite3.Row) -> tuple[int, str, str]:
+        return (row["id"], row["content_sha256"], row["semantic_sha256"])
+
+    def get_comparison_note(self, job_ids: tuple[str, ...]) -> SavedComparisonNote | None:
+        selection = comparison_selection_key(job_ids)
+        if not self._database_path.is_file():
+            return None
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            if not self._has_column(connection, "job_user_comparison_notes", "selection_key"):
+                return None
+            note = connection.execute(
+                "SELECT * FROM job_user_comparison_notes WHERE selection_key = ?", (selection,)
+            ).fetchone()
+            if note is None:
+                return None
+            context = []
+            for job_id, pinned in json.loads(note["source_revisions_json"]).items():
+                recorded = self._comparison_source_row(connection, job_id, pinned[0])
+                latest = self._comparison_source_row(connection, job_id)
+                if recorded is None or self._comparison_source_identity(recorded) != tuple(pinned):
+                    state = "Missing"
+                elif latest is None or self._comparison_source_identity(latest) != tuple(pinned):
+                    state = "Changed"
+                else:
+                    state = "Current"
+                context.append((job_id, pinned[0], state))
+            return SavedComparisonNote(note["note_text"], note["revision"], tuple(context))
+
+    def save_comparison_note(
+        self, job_ids: tuple[str, ...], text: str, *, token: str, key: bytes
+    ) -> None:
+        selection = comparison_selection_key(job_ids)
+        text = text.strip()
+        if not 1 <= len(text) <= _MAX_COMPARISON_NOTE or "\x00" in text:
+            raise ValueError(f"Enter a note of 1–{_MAX_COMPARISON_NOTE} characters.")
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            sources = {}
+            for job_id in sorted(job_ids):
+                row = self._comparison_source_row(connection, job_id)
+                if row is None or row["parse_status"] != "parsed":
+                    raise ReviewTaskConflict("A selected job has no current parsed source.")
+                if row["triage_state"] != "review_later":
+                    raise ReviewTaskConflict("A selected job is no longer saved.")
+                sources[job_id] = self._comparison_source_identity(row)
+            note = connection.execute(
+                "SELECT * FROM job_user_comparison_notes WHERE selection_key = ?", (selection,)
+            ).fetchone()
+            revision = note["revision"] if note else 0
+            if not hmac.compare_digest(token.encode(), comparison_note_token(
+                key, sources, revision
+            ).encode()):
+                raise ReviewTaskConflict("The comparison or note changed. Reopen it before saving.")
+            pinned = json.dumps(sources, sort_keys=True)
+            now = datetime.now(UTC).isoformat()
+            if note is None:
+                connection.execute(
+                    """
+                    INSERT INTO job_user_comparison_notes(
+                        selection_key, source_revisions_json, note_text, updated_at
+                    ) VALUES (?, ?, ?, ?)
+                    """,
+                    (selection, pinned, text, now),
+                )
+            elif json.loads(note["source_revisions_json"]) != json.loads(pinned):
+                raise ReviewTaskConflict("The saved note belongs to earlier source revisions.")
+            elif note["note_text"] != text:
+                connection.execute(
+                    "UPDATE job_user_comparison_notes "
+                    "SET note_text = ?, updated_at = ?, revision = revision + 1 "
+                    "WHERE selection_key = ?",
+                    (text, now, selection),
+                )
 
     def checklist_copy_sources(
         self, destination_id: str

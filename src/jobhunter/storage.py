@@ -58,6 +58,7 @@ class JobDetailView:
     metadata_path: str
     parse_status: str
     fields: dict[str, Any]
+    version_id: int | None = None
 
 
 def _semantic_hash_from_fields_json(fields_json: str) -> str:
@@ -493,7 +494,7 @@ class JobHunterStore:
                 SELECT p.source_job_id, p.canonical_url, p.title_observed,
                        v.fetched_at, v.final_url, v.content_sha256,
                        v.semantic_sha256, v.evidence_path, v.metadata_path,
-                       v.parse_status, v.fields_json
+                       v.parse_status, v.fields_json, v.id AS version_id
                 FROM job_postings AS p
                 JOIN job_detail_versions AS v ON v.job_posting_id = p.id
                 WHERE p.source = 'jobinja' AND p.source_job_id = ?
@@ -516,6 +517,7 @@ class JobHunterStore:
             metadata_path=str(row["metadata_path"]),
             parse_status=str(row["parse_status"]),
             fields=json.loads(str(row["fields_json"])),
+            version_id=int(row["version_id"]),
         )
 
     def complete_run(

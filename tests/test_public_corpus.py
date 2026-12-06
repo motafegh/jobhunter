@@ -2680,3 +2680,91 @@ def test_private_daily_task_evidence_review_demo(tmp_path: Path):
         assert client.get(destination).status_code == 403
         assert client.post(move, data=current).status_code == 403
         assert "daily-task-evidence-heading" not in client.get("/").text
+
+
+def test_private_saved_comparison_note_demo(tmp_path: Path):
+    import re
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    workflow = JobWorkflowStore(db)
+    task = workflow.add_review_task("fa01", "Fabricated checklist · بررسی شرایط")
+    workflow.update_review_task("fa01", task, 1, action="done")
+    original_task = workflow.list_review_tasks("fa01")
+    original_workflow = tuple(workflow.get_state(job) for job in ("fa01", "en02"))
+    settings = _settings(db)
+    app = build_runtime_app(settings)
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    pair = "/compare?from_shortlist=1&job=fa01&job=en02"
+    reversed_pair = "/compare?from_shortlist=1&job=en02&job=fa01"
+    post = "/compare/note"
+    note = "یادداشت ساختگی · Discuss Python support <example>"
+    updated = note + "\nسؤال دوم · Ask about schedule"
+
+    def read_form(page):
+        html = page.text.split(f'action="{post}"', 1)[1].split("</form>", 1)[0]
+        return {
+            **dict(re.findall(r'name="(csrf_token|token)" value="([^"]+)"', html)),
+            "job": re.findall(r'name="job" value="([^"]+)"', html),
+        }
+
+    with TestClient(app, **opts) as client:
+        preview = client.get(pair)
+        assert preview.status_code == 200 and preview.headers["cache-control"] == "no-store"
+        assert "Source revision #1" in preview.text and "Source revision #2" in preview.text
+        fields = read_form(preview)
+        assert fields["job"] == ["fa01", "en02"]
+        assert workflow.get_comparison_note(("fa01", "en02")) is None
+        bad_token = fields | {"note": note, "csrf_token": "bad"}
+        assert client.post(post, data=bad_token).status_code == 403
+        assert client.post(
+            post, data=fields | {"note": note, "job": ["fa01", "new03"]}
+        ).status_code == 409
+        saved = client.post(post, data=fields | {"note": note}, follow_redirects=False)
+        assert saved.status_code == 303 and saved.headers["location"].endswith(
+            "#private-comparison-note"
+        )
+        reopened = client.get(reversed_pair)
+        assert "یادداشت ساختگی · Discuss Python support &lt;example&gt;" in reopened.text
+        assert "<example>" not in reopened.text
+        assert reopened.text.count("· Current</li>") == 2
+        assert note not in reopened.request.url.query.decode()
+        assert "Discuss Python support" not in client.get("/compare?job=fa01&job=en02").text
+        assert "Discuss Python support" not in client.get(
+            "/compare?from_shortlist=1&job=fa01&job=en02&job=new03"
+        ).text
+        assert workflow.list_review_tasks("fa01") == original_task
+        assert tuple(workflow.get_state(job) for job in ("fa01", "en02")) == original_workflow
+
+        edit_form = read_form(reopened)
+        edit = client.post(post, data=edit_form | {"note": updated}, follow_redirects=False)
+        assert edit.status_code == 303
+        assert client.post(post, data=edit_form | {"note": note}).status_code == 409
+        fresh = read_form(client.get(pair))
+        _revise_source(db)
+        assert client.post(post, data=fresh | {"note": "Stale edit"}).status_code == 409
+        changed = client.get(pair)
+        assert "Saved source revision #1 · Changed" in changed.text
+        assert "سؤال دوم · Ask about schedule" in changed.text
+        assert f'action="{post}"' not in changed.text
+
+    # Remove one retained revision only from this fabricated fixture.
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("DELETE FROM job_detail_versions WHERE id = 2")
+    with TestClient(build_runtime_app(settings), **opts) as client:
+        missing = client.get(pair)
+        assert missing.status_code == 200
+        assert "Saved source revision #2 · Missing" in missing.text
+        assert "سؤال دوم · Ask about schedule" in missing.text
+        assert f'action="{post}"' not in missing.text
+        assert not client.app.state.operations.recent()
+
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+        assert "Discuss Python support" not in c.get(pair).text
+        assert c.post(post, data=fields | {"note": note}).status_code == 404
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert "Discuss Python support" not in client.get(pair).text
+        assert client.post(post, data=fields | {"note": note}).status_code == 403

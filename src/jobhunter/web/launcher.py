@@ -195,7 +195,7 @@ def build_runtime_app(settings: Settings, *, personal_evidence_enabled: bool = T
         settings, operations=operations, source_change_enabled=personal_evidence_enabled
     )
     register_capability_routes(app, settings)
-    register_comparison_routes(app, settings)
+    register_comparison_routes(app, settings, private_notes_enabled=personal_evidence_enabled)
     register_blueprint_routes(app, settings)
     register_registry_routes(app, settings)
     register_work_intelligence_routes(app, settings)
