@@ -72,8 +72,9 @@ from jobhunter.web.operations import (
 )
 from jobhunter.web.personal_evidence import daily_evidence_review
 from jobhunter.web.presentation import format_web_sync_summary
-from jobhunter.web.queries import WebRepository, clean_source_description_query
+from jobhunter.web.queries import CatalogFilters, WebRepository, clean_source_description_query
 from jobhunter.web.quick_add import parse_quick_add_input
+from jobhunter.web.saved_searches import register_saved_search_routes
 
 _WEB_DIR = Path(__file__).resolve().parent
 _TEMPLATES = Jinja2Templates(directory=str(_WEB_DIR / "templates"))
@@ -417,6 +418,7 @@ def create_app(
     checklist_copy_key = secrets.token_bytes(32)
     deadline_key = secrets.token_bytes(32)
     app.mount("/static", StaticFiles(directory=str(_WEB_DIR / "static")), name="static")
+    register_saved_search_routes(app, settings.database_path, private_enabled=source_change_enabled)
 
     @app.middleware("http")
     async def local_security_headers(request: Request, call_next):
@@ -480,60 +482,26 @@ def create_app(
         )
 
     @app.get("/jobs", response_class=HTMLResponse)
-    def jobs(
-        request: Request,
-        q: str = "",
-        source_q: Annotated[str, Query(max_length=160)] = "",
-        detail: str = "all",
-        translation: str = "all",
-        lifecycle: str = "all",
-        triage: str = "all",
-        analysis: str = "all",
-        preparation: Literal["all", "open", "changed", "open_changed"] = "all",
-        evidence: Literal["all", "missing"] = "all",
-        due: Literal["all", "overdue", "today", "upcoming"] = "all",
-    ):
+    def jobs(request: Request, filters: Annotated[CatalogFilters, Query()]):
         repository: WebRepository = request.app.state.web_repository
-        task_dates_enabled = source_change_enabled and loopback_request(request)
-        if due != "all":
+        private_enabled = source_change_enabled and loopback_request(request)
+        if filters.due != "all":
             require_private_checklist(request, "Task due dates")
-        if triage != "review_later":
-            preparation = "all"
-            evidence = "all"
-            due = "all"
-        rows = repository.list_jobs(
-            query=q,
-            source_query=source_q,
-            detail=detail,
-            translation=translation,
-            lifecycle=lifecycle,
-            triage=triage,
-            analysis=analysis,
-            preparation=preparation,
-            evidence=evidence,
-            due=due,
-        )
+        filters = filters.for_catalog()
+        rows = repository.list_jobs(**filters.query_arguments())
         return _TEMPLATES.TemplateResponse(
             request=request,
             name="jobs.html",
             context=_template_context(
                 request,
-                page="shortlist" if triage == "review_later" else "jobs",
-                saved_comparisons_enabled=source_change_enabled and loopback_request(request),
+                page="shortlist" if filters.triage == "review_later" else "jobs",
+                saved_comparisons_enabled=private_enabled,
+                saved_search_filters=filters.model_dump(exclude_defaults=True),
                 jobs=rows,
-                q=q,
-                source_q=source_q,
-                source_search_active=bool(clean_source_description_query(source_q)),
-                detail=detail,
-                translation=translation,
-                lifecycle=lifecycle,
-                triage=triage,
-                analysis=analysis,
-                preparation=preparation,
-                evidence=evidence,
-                due=due,
-                task_dates_enabled=task_dates_enabled,
+                source_search_active=bool(clean_source_description_query(filters.source_q)),
+                task_dates_enabled=private_enabled,
                 translation_enabled=settings.translation_enabled,
+                **filters.model_dump(),
             ),
         )
 

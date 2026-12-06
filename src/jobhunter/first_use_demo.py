@@ -24,6 +24,7 @@ from jobhunter.web.comparison import register_comparison_routes
 
 _SEARCH = "demo python"
 _EDIT = "demo python update"
+_REVIEW_EDIT = "demo search update"
 _COMPANY = "Fable Workshop (fabricated)"
 _EN_JOB = "/companies/fable-workshop/jobs/demo-en"
 _FA_JOB = "/companies/fable-workshop/jobs/demo-fa"
@@ -72,6 +73,14 @@ def _sample_transport(today: date) -> httpx.MockTransport:
         f"/companies/fable-workshop/jobs/{job}": _posting(title, description)
         for job, (title, description) in _EXTRA_POSTINGS.items()
     }
+    review_edits = {
+        "/companies/fable-workshop/jobs/demo-analyst": _posting(
+            "تحلیلگر داده", "این شغل به‌صورت حضوری است. با ابزار صفحه‌گسترده گزارش تهیه کنید."
+        ),
+        "/companies/fable-workshop/jobs/demo-archive": _posting(
+            "دستیار بایگانی", "برای فهرست‌کردن پرونده‌ها از پایتون استفاده کنید."
+        ),
+    }
     html_headers = {"Content-Type": "text/html; charset=utf-8"}
     source_edited = False
 
@@ -83,6 +92,10 @@ def _sample_transport(today: date) -> httpx.MockTransport:
         elif url == build_jobinja_keyword_url(_EDIT):
             source_edited = True
             paths = (_FA_JOB,)
+        elif url == build_jobinja_keyword_url(_REVIEW_EDIT):
+            source_edited = True
+            extras.update(review_edits)
+            paths = (_FA_JOB, *review_edits)
         else:
             body = {
                 **{f"https://jobinja.ir{path}": html for path, html in extras.items()},
@@ -119,11 +132,11 @@ def create_demo_app(profile: Path) -> FastAPI:
 
     read_paths = {
         "/", "/jobs", "/compare", "/compare/saved", "/weekly-planning",
-        "/shortlist/set-aside", "/employer-deadlines", "/operations",
+        "/shortlist/set-aside", "/employer-deadlines", "/operations", "/saved-searches",
         *_JOB_PATHS, *(f"{job}/employer-deadline" for job in _JOB_PATHS),
     }
     write_paths = {
-        "/actions/quick-add", "/compare/note",
+        "/actions/quick-add", "/compare/note", "/saved-searches",
         *(f"{job}/{action}" for job in _JOB_PATHS for action in (
             "shortlist", "review-tasks", "employer-deadline", "shortlist-planning",
         )),
@@ -135,20 +148,24 @@ def create_demo_app(profile: Path) -> FastAPI:
         if not loopback_request(request):
             return PlainTextResponse("The demo runs on loopback only.", status_code=403)
         if request.method == "GET" and (
-            path in read_paths or path.startswith(("/static/", "/operations/", "/api/operations/"))
+            path in read_paths or path.startswith((
+                "/static/", "/operations/", "/api/operations/", "/saved-searches/",
+            ))
         ):
             return await call_next(request)
-        if request.method == "POST" and path in write_paths:
+        saved_search_review = path.startswith("/saved-searches/") and path.endswith("/review")
+        if request.method == "POST" and (path in write_paths or saved_search_review):
             if path == "/actions/quick-add":
                 await request.body()
                 async with request.form() as form:
                     if (
-                        form.get("value") not in (_SEARCH, _EDIT)
+                        form.get("value") not in (_SEARCH, _EDIT, _REVIEW_EDIT)
                         or form.get("pages") != "1"
                         or form.get("detail_limit") not in ("2", "6")
                     ):
                         return PlainTextResponse(
-                            f'Use "{_SEARCH}" or "{_EDIT}", with 1 page and 2 or 6 details.',
+                            f'Use "{_SEARCH}", "{_EDIT}", or "{_REVIEW_EDIT}" with 1 page. '
+                            "Use 6 details for the saved-search walkthrough.",
                             status_code=422,
                         )
                 # The normal Quick Add handles validation, acquisition, and persistence.

@@ -711,6 +711,35 @@ class JobWorkflowStore:
                 (*(evidence or (None, None)), datetime.now(UTC).isoformat(), task_id),
             )
 
+    def retained_posting_sources(
+        self, source_job_id: str, previous_id: int, current_id: int | None
+    ) -> tuple[RetainedPostingSource | None, RetainedPostingSource | None]:
+        """Read two retained revisions attributed to the same posting in one SQLite read."""
+        version_ids = (previous_id, current_id)
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                """
+                SELECT v.id AS source_id, v.fields_json AS source_fields,
+                       v.fetched_at AS source_fetched_at, v.parse_status AS source_parse_status,
+                       v.parser_version AS source_parser_version
+                FROM job_detail_versions AS v
+                JOIN job_postings AS p ON p.id = v.job_posting_id
+                WHERE p.source = 'jobinja' AND p.source_job_id = ?
+                  AND v.id IN (?, COALESCE(?, (
+                      SELECT MAX(other.id) FROM job_detail_versions AS other
+                      WHERE other.job_posting_id = p.id
+                  )))
+                """,
+                (source_job_id, *version_ids),
+            )
+            sources = {
+                row["source_id"]: RetainedPostingSource.from_row(row, "source") for row in rows
+            }
+        latest_id = current_id if current_id is not None else max(sources, default=None)
+        return sources.get(previous_id), sources.get(latest_id)
+
     def review_task_source_context(
         self, source_job_id: str, task_id: int
     ) -> ReviewTaskSourceContext:

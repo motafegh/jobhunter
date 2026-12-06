@@ -8,7 +8,9 @@ import sqlite3
 from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
 
 from jobhunter.analysis_current import ENGLISH_ANALYSIS_SCHEMA_VERSION, ENGLISH_PROMPT_VERSION
 from jobhunter.analysis_store import AnalysisStore
@@ -22,6 +24,34 @@ from jobhunter.job_workflow import (
 from jobhunter.storage import JobHunterStore
 from jobhunter.translation.projection import TRANSLATION_SCHEMA_VERSION
 from jobhunter.translation_store import TranslationStore
+
+CATALOG_RESULT_LIMIT = 500
+
+
+class CatalogFilters(BaseModel):
+    q: str = ""
+    source_q: str = Field(default="", max_length=160)
+    detail: Literal["all", "available", "missing"] = "all"
+    translation: Literal["all", "available", "missing"] = "all"
+    lifecycle: Literal["all", "active", "possibly_unavailable", "expired", "removed"] = "all"
+    triage: Literal[
+        "all", "unreviewed", "interested", "review_later", "not_relevant", "reviewed"
+    ] = "all"
+    analysis: Literal["all", "available", "missing"] = "all"
+    preparation: Literal["all", "open", "changed", "open_changed"] = "all"
+    evidence: Literal["all", "missing"] = "all"
+    due: Literal["all", "overdue", "today", "upcoming"] = "all"
+
+    def for_catalog(self) -> CatalogFilters:
+        if self.triage == "review_later":
+            return self
+        return self.model_copy(update={"preparation": "all", "evidence": "all", "due": "all"})
+
+    def query_arguments(self) -> dict[str, str]:
+        fields = self.model_dump()
+        fields["query"] = fields.pop("q")
+        fields["source_query"] = fields.pop("source_q")
+        return fields
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +113,7 @@ class WebJobRow:
     set_aside: bool = False
     has_source_description: bool = False
     source_description_match: SourceDescriptionMatch | None = None
+    detail_version_id: int | None = None
 
     @property
     def stored_evidence_gap(self) -> bool:
@@ -286,7 +317,7 @@ class WebRepository:
         due: str = "all",
         task_today: date | None = None,
         set_aside: bool = False,
-        limit: int = 500,
+        limit: int = CATALOG_RESULT_LIMIT,
     ) -> tuple[WebJobRow, ...]:
         if detail not in {"all", "available", "missing"}:
             raise ValueError("detail must be all, available, or missing")
@@ -315,8 +346,9 @@ class WebRepository:
             preparation = "all"
             evidence = "all"
             due = "all"
-        if not 1 <= limit <= 500:
-            raise ValueError("limit must be between 1 and 500")
+        # A saved-search review reads one extra row to detect incomplete results.
+        if not 1 <= limit <= CATALOG_RESULT_LIMIT + 1:
+            raise ValueError("Unsupported catalog result limit")
 
         self._initialize()
         with self._connect() as connection:
@@ -461,6 +493,7 @@ class WebRepository:
                 set_aside=bool(row["set_aside"]),
                 has_source_description=has_description,
                 source_description_match=source_match,
+                detail_version_id=row["detail_version_id"],
                 detail_status=str(row["parse_status"] or "missing"),
                 semantic_versions=int(row["semantic_versions"] or 0),
                 translated=translated,

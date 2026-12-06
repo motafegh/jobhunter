@@ -44,6 +44,26 @@ source update in step 4, search `ترکیبی` to find the revised posting.
 The archive sample has no stored description and is skipped in phrase
 searches. Open **Read original description** to see a match in full context.
 
+## Reopen and review a saved search
+
+1. Start a fresh demo. Use **Quick Add** with `demo python` and **Full
+   details** set to **6**.
+2. On **Jobs**, enter `پایتون` in **Original posting text** and choose
+   **Filter**. Open **Save this search**, enter a name, and choose **Save
+   search**. Review the two initial matches and select **Mark reviewed**.
+3. Return to **Quick Add**. Use `demo search update` with **Full details**
+   set to **6**. Then reopen your search from **Jobs → Saved searches**.
+4. The archive job now **matches**, the automation posting **has a
+   different stored revision** and still matches, and the analyst
+   posting **no longer matches**. Open **Compare retained source**
+   on the latter two to see the old and new employer text.
+5. Choose **Mark reviewed** once you have reviewed the changes. Reopen
+   the search to see that the same local results produce no new changes.
+
+A review covers the complete matching local result set up to 500 postings.
+If a search exceeds that limit, open it in **Jobs** and narrow the filters.
+Being absent from the result set can reflect a local filter or source change.
+
 ## Walkthrough check
 
 The implementing AI assistant walked through the rendered pages and submitted the

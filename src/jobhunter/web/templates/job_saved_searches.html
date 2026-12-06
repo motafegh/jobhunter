@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Saved searches · JobHunter{% endblock %}
+{% block heading %}Saved searches{% endblock %}
+{% block eyebrow %}Private · Local catalog{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs">Back to Jobs</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  {% if searches %}
+  <ul class="review-task-list">
+    {% for search in searches %}
+    <li class="review-task">
+      <h2><a href="/saved-searches/{{ search.id }}"><bdi>{{ search.name }}</bdi></a></h2>
+      {% if search.reviewed_at %}
+      <p class="field-help">Last reviewed <time datetime="{{ search.reviewed_at }}">{{ search.reviewed_at[:16]|replace("T", " ") }} UTC</time></p>
+      {% else %}<p class="field-help">Review pending</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">No saved searches yet. Apply your filters on <a href="/jobs">Jobs</a> and choose <strong>Save this search</strong>.</p>
+  {% endif %}
+</section>
+{% endblock %}

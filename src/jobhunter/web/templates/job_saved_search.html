@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "job_source_excerpt.html" import source_excerpt %}
+{% block title %}Saved search · JobHunter{% endblock %}
+{% block heading %}<bdi>{{ search.name }}</bdi>{% endblock %}
+{% block eyebrow %}Saved search · Local catalog{% endblock %}
+{% block topbar_actions %}
+<a class="button ghost" href="/saved-searches">Saved searches</a>
+<a class="button ghost" href="{{ catalog_url }}">Open in Jobs</a>
+{% endblock %}
+
+{% macro results(items, compare=false) %}
+  {% if items %}
+  <ul class="review-task-list">
+    {% for job in items %}
+    <li class="review-task">
+      <a href="/jobs/{{ job.source_job_id|urlencode }}"><bdi>{{ job.title }}</bdi></a>
+      {% if job.source_description_match %}{{ source_excerpt(job.source_description_match, job.source_job_id) }}{% endif %}
+      {% if compare %}
+        {% if previous[job.source_job_id].version_id %}
+        <p><a href="/saved-searches/{{ search.id }}/source-change?job={{ job.source_job_id|urlencode }}&amp;review={{ search.revision }}{% if job.detail_version_id %}&amp;current={{ job.detail_version_id }}{% endif %}">Compare retained source</a></p>
+        {% elif job.detail_version_id %}
+        <p class="field-help">A source revision is now available.</p>
+        {% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="field-help">None</p>{% endif %}
+{% endmacro %}
+
+{% block content %}
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+<section class="panel">
+  {% if search.filters.q %}<p>Job details · <bdi>{{ search.filters.q }}</bdi></p>{% endif %}
+  {% if search.filters.source_q %}<p>Original posting text · <bdi>{{ search.filters.source_q }}</bdi></p>{% endif %}
+  {% if search.filters|reject('in', ['q', 'source_q'])|list %}
+  {% set filter_labels = {
+    'detail': 'Source details', 'translation': 'Stored English', 'lifecycle': 'Lifecycle',
+    'triage': 'Triage', 'analysis': 'Stored analysis', 'preparation': 'Preparation',
+    'evidence': 'Latest-source evidence', 'due': 'Task due date'
+  } %}
+  <ul class="field-help">
+    {% for key, value in search.filters.items() if key in filter_labels %}
+    <li>{{ filter_labels[key] }} · {{ value.replace('_', ' ') }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if search.reviewed_at %}
+  <p class="muted">Compared with your review on <time datetime="{{ search.reviewed_at }}">{{ search.reviewed_at[:16]|replace("T", " ") }} UTC</time>.</p>
+  {% endif %}
+  {% if overflow %}
+  <p class="notice warn-notice">More than {{ result_limit }} results match. Open in Jobs and save narrower filters to review a complete result set.</p>
+  {% else %}
+  <p class="muted">{{ rows|length }} current matches in the local catalog.</p>
+  <form method="post" action="/saved-searches/{{ search.id }}/review">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button class="button primary" type="submit">Mark reviewed</button>
+    <p class="field-help">Use the current results as the baseline for your next visit.</p>
+  </form>
+  {% endif %}
+</section>
+
+{% if overflow or search.reviewed_at is none %}
+<section class="panel">
+  <h2>{{ "First " ~ result_limit ~ " results" if overflow else "First review" }}</h2>
+  {{ results(rows) }}
+</section>
+{% else %}
+<section class="panel">
+  <h2>New matches · {{ new|length }}</h2>
+  {{ results(new) }}
+</section>
+<section class="panel">
+  <h2>Stored source changed · {{ changed|length }}</h2>
+  {{ results(changed, true) }}
+</section>
+<section class="panel">
+  <h2>No longer in results · {{ stopped|length }}</h2>
+  <p class="field-help">These postings were in your last review. Local filters or stored evidence can change which postings appear.</p>
+  {% if stopped %}
+  <ul class="review-task-list">
+    {% for job in stopped %}
+    <li class="review-task">
+      <a href="/jobs/{{ job.job_id|urlencode }}"><bdi>{{ job.title }}</bdi></a>
+      {% if job.version_id %}<p><a href="/saved-searches/{{ search.id }}/source-change?job={{ job.job_id|urlencode }}&amp;review={{ search.revision }}">Compare retained source</a></p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="field-help">None</p>{% endif %}
+</section>
+{% if unchanged %}
+<details class="panel">
+  <summary>Still matching with the same source · {{ unchanged|length }}</summary>
+  {{ results(unchanged) }}
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

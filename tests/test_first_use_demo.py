@@ -17,6 +17,24 @@ def _field(html: str, name: str) -> str:
     return field[1]
 
 
+def _quick_add(client, csrf, term, detail_limit=2):
+    response = client.post(
+        "/actions/quick-add",
+        data={"csrf_token": csrf, "value": term, "pages": 1, "detail_limit": detail_limit},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303, response.text
+    path = urlsplit(response.headers["location"]).path
+    until = monotonic() + 5
+    while monotonic() < until:
+        status = client.get("/api" + path).json()
+        if status["status"] in {"completed", "completed_with_failures", "failed"}:
+            assert status["status"] == "completed", status
+            return
+        sleep(0.01)
+    raise AssertionError("Quick Add did not complete")
+
+
 def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
     profile = tmp_path / "demo"
     profile.mkdir()
@@ -32,23 +50,10 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
         def submit(path, **fields):
             return client.post(path, data={"csrf_token": csrf, **fields}, follow_redirects=False)
 
-        def quick_add(term, detail_limit=2):
-            response = submit("/actions/quick-add", value=term, pages=1, detail_limit=detail_limit)
-            assert response.status_code == 303, response.text
-            path = urlsplit(response.headers["location"]).path
-            until = monotonic() + 5
-            while monotonic() < until:
-                status = client.get("/api" + path).json()
-                if status["status"] in {"completed", "completed_with_failures", "failed"}:
-                    assert status["status"] == "completed", status
-                    return
-                sleep(0.01)
-            raise AssertionError("Quick Add did not complete")
-
         assert submit("/actions/quick-add", value="real job", pages=1, detail_limit=2
                       ).status_code == 422
         assert submit("/actions/sync").status_code == 404
-        quick_add("demo python", detail_limit=6)
+        _quick_add(client, csrf, "demo python", detail_limit=6)
         jobs = client.get("/jobs").text
         assert "Python Reporting Associate" in jobs and "کارشناس خودکارسازی پایتون" in jobs
         assert "6 matching jobs" in jobs
@@ -102,7 +107,7 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
         assert task in week and saved_date in week and f'href="{fa}/employer-deadline"' in week
 
         assert submit(f"{fa}/shortlist-planning", planning_action="set_aside").status_code == 303
-        quick_add("demo python update")
+        _quick_add(client, csrf, "demo python update")
         search = client.get("/jobs", params={"source_q": "تركيبي"}).text
         assert "1 matching jobs" in search and "<mark>ترکیبی</mark>" in search
         assert f'href="{fa}#original-job-description"' in search
@@ -120,3 +125,93 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
         week = client.get("/weekly-planning").text
         assert task in week and saved_date in week and "Changed source · Recheck" in week
     assert own_profile.read_text(encoding="utf-8") == "untouched"
+
+
+def test_saved_search_reviews_two_local_catalog_snapshots(tmp_path: Path, monkeypatch):
+    from jobhunter.web import saved_searches
+    from jobhunter.web.app import create_app
+
+    app = create_demo_app(tmp_path)
+    local = ("127.0.0.1", 50000)
+    base_url = "http://127.0.0.1"
+    with TestClient(app, base_url=base_url, client=local) as client:
+        csrf = _field(client.get("/jobs").text, "csrf_token")
+        assert "No saved searches yet" in client.get("/saved-searches").text
+        _quick_add(client, csrf, "demo python", detail_limit=6)
+        catalog = client.get(
+            "/jobs", params={"source_q": "پایتون", "translation": "missing"},
+        ).text
+        assert 'action="/saved-searches"' in catalog
+        assert _field(catalog, "source_q") == "پایتون"
+        new_search = client.post(
+            "/saved-searches", follow_redirects=False,
+            data={
+                "csrf_token": csrf, "name": "گزارش با پایتون",
+                "source_q": "پایتون", "translation": "missing",
+            },
+        )
+        assert new_search.status_code == 303
+        url = new_search.headers["location"]
+
+        def review(html, form_csrf=csrf):
+            return client.post(
+                url + "/review", data={"csrf_token": form_csrf, "token": _field(html, "token")},
+            )
+
+        first = client.get(url).text
+        assert "First review" in first and "2 current matches" in first
+        assert "پایتون" in first and "تحلیلگر داده" in first
+        assert "translation=missing" in first
+        assert "Review pending" in client.get("/saved-searches").text
+        assert review(first, "bad-token").status_code == 403
+        before_edit = review(first).text
+        assert "Current results marked reviewed." in before_edit
+        assert "Still matching with the same source · 2" in before_edit
+
+        _quick_add(client, csrf, "demo search update", detail_limit=6)
+        rejected = review(before_edit).text
+        assert "Results or review changed." in rejected
+        for heading in ("New matches", "Stored source changed", "No longer in results"):
+            assert f"{heading} · 1" in rejected
+        change_page = client.get(url).text
+        assert '<a href="/jobs/demo-archive">' in change_page
+        assert '<a href="/jobs/demo-analyst">' in change_page
+        assert "<mark>پایتون</mark>" in change_page
+        changed_link = re.search(
+            r'href="([^"]+/source-change\?job=demo-fa[^"]+)">Compare retained source',
+            change_page,
+        )
+        assert changed_link is not None
+        changed_link = changed_link[1].replace("&amp;", "&")
+        changed = client.get(changed_link).text
+        assert "Last reviewed · #" in changed and "Retained revision · #" in changed
+        assert "ترکیبی" in changed and "حضوری" in changed
+        left = client.get(url + "/source-change?job=demo-analyst&review=1").text
+        assert "صفحه‌گسترده" in left and "با پایتون گزارش تهیه کنید" in left
+
+        after_review = review(change_page).text
+        assert "Current results marked reviewed." in after_review
+        for heading in ("New matches", "Stored source changed", "No longer in results"):
+            assert f"{heading} · 0" in after_review
+        assert "Your review baseline changed" in client.get(changed_link).text
+        assert "Results or review changed." in review(change_page).text
+
+        monkeypatch.setattr(saved_searches, "CATALOG_RESULT_LIMIT", 1)
+        over_limit = client.get(url).text
+        assert "More than 1 results match" in over_limit
+        assert "Mark reviewed" not in over_limit
+        assert client.post(
+            url + "/review", data={"csrf_token": csrf, "token": "a" * 64}
+        ).status_code == 409
+        monkeypatch.undo()
+
+    restarted = create_app(app.state.settings)
+    with TestClient(restarted, base_url=base_url, client=local) as client:
+        assert "گزارش با پایتون" in client.get("/saved-searches").text
+        assert "Still matching with the same source · 2" in client.get(url).text
+    with TestClient(restarted, base_url=base_url, client=("198.51.100.10", 51000)) as client:
+        assert client.get(url).status_code == 403
+        assert "Save this search" not in client.get("/jobs").text
+    network = create_app(app.state.settings, source_change_enabled=False)
+    with TestClient(network, base_url=base_url, client=local) as client:
+        assert client.get("/saved-searches").status_code == 404

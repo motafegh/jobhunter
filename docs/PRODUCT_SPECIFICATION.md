@@ -279,6 +279,7 @@ Neither projection becomes runtime authority.
 - guided bounded operations;
 - Quick Add intake for approved Jobinja inputs;
 - filtered job catalog with offline English and Persian phrase search in retained original descriptions;
+- private saved catalog searches with explicit review and a comparison against the previously reviewed results;
 - source/English/P1.6 job detail views;
 - Capability Intelligence views;
 - experimental Blueprint review views clearly separated from authority;

@@ -1,0 +1,4 @@
+{% macro source_excerpt(excerpt, job_id) %}
+  <blockquote class="source-excerpt" dir="auto">{% if excerpt.clipped_start %}…{% endif %}{{ excerpt.before }}<mark>{{ excerpt.matched }}</mark>{{ excerpt.after }}{% if excerpt.clipped_end %}…{% endif %}</blockquote>
+  <a class="text-link" href="/jobs/{{ job_id|urlencode }}#original-job-description">Read original description</a>
+{% endmacro %}

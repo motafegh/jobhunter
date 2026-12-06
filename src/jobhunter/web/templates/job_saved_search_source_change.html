@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "job_source_fields.html" import source_table %}
+{% block title %}Saved search source changes · JobHunter{% endblock %}
+{% block heading %}Posting source changes{% endblock %}
+{% block eyebrow %}Saved search · Local history{% endblock %}
+{% block topbar_actions %}
+<a class="button ghost" href="/saved-searches/{{ search.id }}">Back to saved search</a>
+<a class="button ghost" href="/jobs/{{ pinned.job_id|urlencode }}">Open posting</a>
+{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2><bdi>{{ pinned.title }}</bdi></h2>
+  <p class="muted">Compares retained posting fields with your last reviewed source. The date and parser shown identify each saved revision.</p>
+  {% if previous is none %}
+  <p class="notice warn-notice">Reviewed source revision #{{ pinned.version_id }} is no longer available.</p>
+  {% elif latest is none %}
+  <p class="notice warn-notice">The requested source revision is unavailable for this posting.</p>
+  {% elif previous.fields is none or latest.fields is none %}
+  <p class="notice warn-notice">Stored source fields could not be read.</p>
+  {% elif previous.version_id == latest.version_id %}
+  <p>Source revision #{{ previous.version_id }} is the same as your last review.</p>
+  {% else %}
+  {{ source_table(previous, latest, 'Last reviewed', 'Retained revision') }}
+  {% endif %}
+</section>
+{% endblock %}

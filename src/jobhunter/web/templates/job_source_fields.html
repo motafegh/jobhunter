@@ -1,0 +1,33 @@
+{% set source_fields = [
+  ('title', 'Title'), ('company', 'Company'), ('job_category', 'Category'),
+  ('location', 'Location'), ('employment_type', 'Employment type'),
+  ('minimum_experience', 'Experience'), ('education', 'Education'),
+  ('salary', 'Salary'), ('gender', 'Gender'), ('military_service', 'Military service'),
+  ('date_posted', 'Date posted'), ('valid_through', 'Valid through'), ('skills', 'Source skill tags'),
+  ('description', 'Job description'), ('company_description', 'Company description')
+] %}
+{% macro source_value(value) %}
+  {% if value is string and value %}<p class="long-copy" dir="auto">{{ value }}</p>
+  {% elif value is sequence and value is not string and value is not mapping and value %}
+  <ul>{% for item in value %}<li dir="auto">{{ item }}</li>{% endfor %}</ul>
+  {% else %}<span class="muted">No value retained</span>{% endif %}
+{% endmacro %}
+
+{% macro source_table(previous, latest, previous_label, latest_label) %}
+  <div class="table-wrap revision-comparison">
+    <table aria-label="Retained source changes">
+      <thead><tr>
+        <th scope="col">Field</th>
+        <th scope="col">{{ previous_label }} · #{{ previous.version_id }}<br><span class="field-help">{{ previous.fetched_at }} · {{ previous.parse_status }} · {{ previous.parser_version }}</span></th>
+        <th scope="col">{{ latest_label }} · #{{ latest.version_id }}<br><span class="field-help">{{ latest.fetched_at }} · {{ latest.parse_status }} · {{ latest.parser_version }}</span></th>
+      </tr></thead>
+      <tbody>
+      {% for key, label in source_fields if previous.fields.get(key) != latest.fields.get(key) %}
+        <tr><th scope="row">{{ label }}</th><td>{{ source_value(previous.fields.get(key)) }}</td><td>{{ source_value(latest.fields.get(key)) }}</td></tr>
+      {% else %}
+        <tr><td colspan="3">No differences in the source fields shown here.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}

@@ -3,23 +3,10 @@
 {% block heading %}Posting source changes{% endblock %}
 {% block eyebrow %}Saved posting · local history{% endblock %}
 {% block topbar_actions %}<a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}#review-task-{{ task_id }}">Back to checklist task</a>{% endblock %}
-{% macro source_value(value) %}
-  {% if value is string and value %}<p class="long-copy" dir="auto">{{ value }}</p>
-  {% elif value is sequence and value is not string and value is not mapping and value %}
-  <ul>{% for item in value %}<li dir="auto">{{ item }}</li>{% endfor %}</ul>
-  {% else %}<span class="muted">No value retained</span>{% endif %}
-{% endmacro %}
+{% from "job_source_fields.html" import source_fields, source_value, source_table %}
 {% block content %}
 {% set previous = source.previous %}
 {% set latest = source.latest %}
-{% set source_fields = [
-  ('title', 'Title'), ('company', 'Company'), ('job_category', 'Category'),
-  ('location', 'Location'), ('employment_type', 'Employment type'),
-  ('minimum_experience', 'Experience'), ('education', 'Education'),
-  ('salary', 'Salary'), ('gender', 'Gender'), ('military_service', 'Military service'),
-  ('date_posted', 'Date posted'), ('valid_through', 'Valid through'), ('skills', 'Source skill tags'),
-  ('description', 'Job description'), ('company_description', 'Company description')
-] %}
 <section class="panel" aria-labelledby="retained-source-heading">
   <h2 id="retained-source-heading">Retained source text</h2>
   <p class="muted">Compares the source stored when this checklist task was created with the latest retained version for this posting. Values come from the captured posting as parsed at the time. A missing value or text difference alone cannot establish what the employer changed.</p>
@@ -37,22 +24,7 @@
   {% elif previous.fields is none or latest.fields is none %}
   <p class="notice warn-notice">Stored source fields for revision #{{ previous.version_id }} or #{{ latest.version_id }} could not be read. A comparison is unavailable.</p>
   {% else %}
-  <div class="table-wrap revision-comparison">
-    <table aria-label="Retained source changes">
-      <thead><tr>
-        <th scope="col">Field</th>
-        <th scope="col">At task creation · #{{ previous.version_id }}<br><span class="field-help">{{ previous.fetched_at }} · {{ previous.parse_status }} · {{ previous.parser_version }}</span></th>
-        <th scope="col">Latest retained · #{{ latest.version_id }}<br><span class="field-help">{{ latest.fetched_at }} · {{ latest.parse_status }} · {{ latest.parser_version }}</span></th>
-      </tr></thead>
-      <tbody>
-      {% for key, label in source_fields if previous.fields.get(key) != latest.fields.get(key) %}
-        <tr><th scope="row">{{ label }}</th><td>{{ source_value(previous.fields.get(key)) }}</td><td>{{ source_value(latest.fields.get(key)) }}</td></tr>
-      {% else %}
-        <tr><td colspan="3">No differences in the source fields shown here.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  {{ source_table(previous, latest, 'At task creation', 'Latest retained') }}
   {% endif %}
   {% if latest and latest.fields %}
   {% if not previous or previous.fields is none %}
