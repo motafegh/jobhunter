@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-06 daily task evidence review.** [Fabricated demo](working-memory/2026-12-06_DAILY_TASK_EVIDENCE_REVIEW.md). The private dashboard counts affected task links and opens a review view for comparison, explicit revision moves, and withdrawal unlinking.
+
 **2026-12-06 private checklist evidence link.** [Fabricated demo](working-memory/2026-12-06_CHECKLIST_EVIDENCE_LINK.md). A task can pin one private ledger revision, show later correction or withdrawal, open the pinned revision in history, and unlink it.
 
 **2026-12-06 saved checklist copy.** [Fabricated demo](working-memory/2026-12-06_SAVED_CHECKLIST_COPY.md). A saved posting can preview another saved checklist and copy selected titles into new open tasks with destination source context.

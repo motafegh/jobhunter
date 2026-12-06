@@ -40,6 +40,18 @@
 </section>
 
 
+{% if task_evidence_counts is not none %}
+<section class="panel" aria-labelledby="daily-task-evidence-heading">
+  <h2 id="daily-task-evidence-heading">Task evidence review</h2>
+  <p>{{ task_evidence_counts.corrected }} with corrected evidence · {{ task_evidence_counts.withdrawn }} with withdrawn evidence</p>
+  {% if task_evidence_counts.corrected or task_evidence_counts.withdrawn %}
+  <a class="button ghost" href="/task-evidence-review">Review affected task links</a>
+  {% else %}
+  <p class="field-help">No task links need review for correction or withdrawal.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 {% if evidence_review is not none %}
 <section class="panel" aria-labelledby="daily-evidence-heading">
   <div class="panel-header"><div><p class="eyebrow">Private · local only</p><h2 id="daily-evidence-heading">Personal evidence upkeep</h2></div></div>

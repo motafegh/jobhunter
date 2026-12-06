@@ -83,6 +83,25 @@ class ReviewTask:
 
 
 @dataclass(frozen=True, slots=True)
+class ReviewTaskEvidenceChange:
+    job_id: str
+    task_id: int
+    task_revision: int
+    task_text: str | None
+    claim_id: str
+    pinned_revision: int
+    current_revision: int
+    change: str
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceLinkReview:
+    pinned_revision: int
+    current_revision: int
+    selected_revision: int | None
+
+
+@dataclass(frozen=True, slots=True)
 class ReviewTaskCopyPreview:
     source: sqlite3.Row
     destination: sqlite3.Row
@@ -383,12 +402,73 @@ class JobWorkflowStore:
                 for row in rows
             )
 
+    def review_task_evidence_changes(
+        self, *, include_task_text: bool = True
+    ) -> tuple[ReviewTaskEvidenceChange, ...]:
+        """Project affected task links from one read-only snapshot."""
+        if not self._database_path.is_file():
+            return ()
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            if not self._has_column(connection, "job_user_review_tasks", "evidence_revision"):
+                return ()
+            task_text = "t.task_text" if include_task_text else "NULL AS task_text"
+            rows = connection.execute(
+                f"""
+                SELECT p.source_job_id, t.id, t.revision, {task_text},
+                       t.evidence_claim_id, t.evidence_revision
+                FROM job_user_review_tasks AS t
+                JOIN job_postings AS p ON p.id = t.job_posting_id
+                WHERE p.source = 'jobinja'
+                  AND t.evidence_claim_id IS NOT NULL AND t.evidence_revision IS NOT NULL
+                ORDER BY p.source_job_id, t.id
+                """
+            ).fetchall()
+            contexts = PersonalEvidenceStore.read_linked_contexts(
+                connection,
+                {(row["evidence_claim_id"], row["evidence_revision"]) for row in rows},
+            )
+            changed = []
+            for row in rows:
+                link = (row["evidence_claim_id"], row["evidence_revision"])
+                context = contexts.get(link)
+                if context is not None and (change := context.change) is not None:
+                    changed.append(ReviewTaskEvidenceChange(
+                        row["source_job_id"], row["id"], row["revision"], row["task_text"],
+                        *link, context.current_revision, change,
+                    ))
+            return tuple(changed)
+
+    @staticmethod
+    def _reviewed_evidence_link(
+        connection: sqlite3.Connection, row: sqlite3.Row, review: EvidenceLinkReview
+    ) -> tuple[str, int] | None:
+        claim_id = row["evidence_claim_id"]
+        pinned = row["evidence_revision"]
+        if claim_id is None or pinned != review.pinned_revision:
+            raise ReviewTaskConflict("The task evidence link changed. Open the review again.")
+        link = (claim_id, pinned)
+        context = PersonalEvidenceStore.read_linked_contexts(connection, {link}).get(link)
+        if context is None or context.current_revision != review.current_revision:
+            raise ReviewTaskConflict("The evidence history changed. Open the review again.")
+        if review.selected_revision is None:
+            if context.change != "withdrawn":
+                raise ReviewTaskConflict("This review can only unlink withdrawn evidence.")
+            return None
+        if context.change != "corrected" or review.selected_revision != context.current_revision:
+            raise ReviewTaskConflict("Select the current corrected revision from a fresh review.")
+        return (claim_id, review.selected_revision)
+
     def set_review_task_evidence(
         self,
         source_job_id: str,
         task_id: int,
         task_revision: int,
         evidence: tuple[str, int] | None,
+        *,
+        review: EvidenceLinkReview | None = None,
     ) -> None:
         """Pin the selected ledger revision locally, or remove that reference."""
         self.initialize()
@@ -396,7 +476,7 @@ class JobWorkflowStore:
             connection.execute("BEGIN IMMEDIATE")
             posting = self._review_posting(connection, source_job_id)
             row = connection.execute(
-                "SELECT revision, evidence_claim_id FROM job_user_review_tasks "
+                "SELECT revision, evidence_claim_id, evidence_revision FROM job_user_review_tasks "
                 "WHERE id = ? AND job_posting_id = ?",
                 (task_id, posting["id"]),
             ).fetchone()
@@ -404,7 +484,9 @@ class JobWorkflowStore:
                 raise LookupError("Review task not found for this posting.")
             if row["revision"] != task_revision:
                 raise ReviewTaskConflict("Task changed since this page was opened. Reload it.")
-            if evidence is not None:
+            if review is not None:
+                evidence = self._reviewed_evidence_link(connection, row, review)
+            elif evidence is not None:
                 if row["evidence_claim_id"] is not None:
                     raise ReviewTaskConflict("Unlink the existing evidence first.")
                 claim_id, revision = evidence

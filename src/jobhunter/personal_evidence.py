@@ -73,6 +73,20 @@ class PersonalEvidenceRevision:
     recorded_at: str
 
 
+@dataclass(frozen=True, slots=True)
+class LinkedRevisionContext:
+    current_revision: int
+    later_events: frozenset[str]
+
+    @property
+    def change(self) -> str | None:
+        if "withdrawn" in self.later_events:
+            return "withdrawn"
+        if "corrected" in self.later_events:
+            return "corrected"
+        return None
+
+
 class PersonalEvidenceHistoryError(ValueError):
     """Stored descriptions do not establish a supported revision lineage."""
 
@@ -250,19 +264,31 @@ class PersonalEvidenceStore:
         """Report events since each pinned revision. Missing entries have unavailable history."""
         if not links or not self._database_path.is_file():
             return {}
-        states = {}
         with closing(self._connect_readonly()) as conn:
             conn.execute("BEGIN")
-            for claim_id in {claim_id for claim_id, _ in links}:
-                try:
-                    history = self.read_history(conn, claim_id)
-                except (LookupError, PersonalEvidenceHistoryError):
-                    continue
-                events = tuple(event for _, event in history)
-                for record, _ in history:
-                    link = (claim_id, record.revision)
-                    if link in links:
-                        states[link] = frozenset(events[record.revision:])
+            return {
+                link: context.later_events
+                for link, context in self.read_linked_contexts(conn, links).items()
+            }
+
+    @classmethod
+    def read_linked_contexts(
+        cls, conn: sqlite3.Connection, links: set[tuple[str, int]]
+    ) -> dict[tuple[str, int], LinkedRevisionContext]:
+        states = {}
+        for claim_id in {claim_id for claim_id, _ in links}:
+            try:
+                history = cls.read_history(conn, claim_id)
+            except (LookupError, PersonalEvidenceHistoryError):
+                continue
+            events = tuple(event for _, event in history)
+            latest_revision = history[-1][0].revision
+            for record, _ in history:
+                link = (claim_id, record.revision)
+                if link in links:
+                    states[link] = LinkedRevisionContext(
+                        latest_revision, frozenset(events[record.revision:])
+                    )
         return states
 
     @staticmethod

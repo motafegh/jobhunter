@@ -29,7 +29,7 @@ from jobhunter.evidence import EvidenceStore
 from jobhunter.job_audit import JobDetailAuditor, format_job_audit
 from jobhunter.job_catalog import JobCatalog
 from jobhunter.job_detail_observations import JobDetailObservationStore
-from jobhunter.job_workflow import JobWorkflowStore, ReviewTaskConflict
+from jobhunter.job_workflow import EvidenceLinkReview, JobWorkflowStore, ReviewTaskConflict
 from jobhunter.jobinja_batch import JobinjaBatchFetchService, format_batch_fetch_summary
 from jobhunter.jobinja_detail_service import JobinjaDetailService
 from jobhunter.jobinja_discovery import (
@@ -418,6 +418,13 @@ def create_app(
         )
         return response
 
+    def task_evidence_enabled(request: Request) -> bool:
+        return (
+            source_change_enabled
+            and getattr(request.app.state, "personal_evidence_enabled", False)
+            and loopback_request(request)
+        )
+
     @app.get("/", response_class=HTMLResponse)
     def dashboard(request: Request, notice: str = ""):
         repository: WebRepository = request.app.state.web_repository
@@ -426,6 +433,15 @@ def create_app(
             row.source_job_id: row
             for row in repository.list_jobs(detail="missing", limit=500)
         }
+        task_evidence_counts = None
+        if task_evidence_enabled(request):
+            changes = JobWorkflowStore(settings.database_path).review_task_evidence_changes(
+                include_task_text=False
+            )
+            task_evidence_counts = {
+                "corrected": sum(change.change == "corrected" for change in changes),
+                "withdrawn": sum(change.change == "withdrawn" for change in changes),
+            }
         priority_preview = tuple(
             {"priority": item, "job": missing_rows.get(item.source_job_id)}
             for item in priorities
@@ -440,6 +456,7 @@ def create_app(
                 stats=repository.dashboard_stats(),
                 daily_review=repository.daily_review(),
                 evidence_review=daily_evidence_review(request, personal_evidence),
+                task_evidence_counts=task_evidence_counts,
                 intelligence=overview_intelligence(settings),
                 priority_preview=priority_preview,
                 recent_runs=repository.recent_runs(limit=6),
@@ -551,11 +568,7 @@ def create_app(
         )
         workflow_store = JobWorkflowStore(settings.database_path)
         review_tasks = workflow_store.list_review_tasks(source_job_id)
-        evidence_links_enabled = (
-            source_change_enabled
-            and getattr(request.app.state, "personal_evidence_enabled", False)
-            and loopback_request(request)
-        )
+        evidence_links_enabled = task_evidence_enabled(request)
         linked_evidence = (
             personal_evidence.linked_revision_states(
                 {task.evidence_link for task in review_tasks if task.evidence_link is not None}
@@ -778,6 +791,50 @@ def create_app(
         return RedirectResponse(
             url=f"/jobs/{quote(source_job_id, safe='')}#review-task-{task_id}", status_code=303
         )
+
+    @app.get("/task-evidence-review", response_class=HTMLResponse)
+    def task_evidence_review(request: Request):
+        require_private_checklist(request, "Task evidence review")
+        if not task_evidence_enabled(request):
+            raise HTTPException(404, "Personal evidence is disabled.")
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_task_evidence_review.html",
+            context=_template_context(
+                request,
+                page="dashboard",
+                changes=JobWorkflowStore(settings.database_path).review_task_evidence_changes(),
+            ),
+        )
+
+    @app.post("/jobs/{source_job_id}/review-tasks/{task_id}/evidence/review")
+    def review_task_evidence_link(
+        request: Request,
+        source_job_id: str,
+        task_id: int,
+        csrf_token: Annotated[str, Form()],
+        revision: Annotated[int, Form(ge=1)],
+        pinned_revision: Annotated[int, Form(ge=1)],
+        current_revision: Annotated[int, Form(ge=1)],
+        action: Annotated[Literal["move", "unlink"], Form()],
+        selected_revision: Annotated[int | None, Form(ge=1)] = None,
+    ):
+        require_task_evidence(request, task_id)
+        _csrf(request, csrf_token)
+        if action == "move" and selected_revision is None:
+            raise HTTPException(422, "Select the current corrected revision.")
+        review = EvidenceLinkReview(
+            pinned_revision, current_revision, selected_revision if action == "move" else None
+        )
+        try:
+            JobWorkflowStore(settings.database_path).set_review_task_evidence(
+                source_job_id, task_id, revision, None, review=review
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return RedirectResponse("/task-evidence-review", status_code=303)
 
     @app.get("/searches", response_class=HTMLResponse)
     def searches(request: Request):

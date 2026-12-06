@@ -2,7 +2,10 @@
 {% block title %}Private revision history · JobHunter{% endblock %}
 {% block heading %}Personal evidence history{% endblock %}
 {% block eyebrow %}Private · read-only · local only{% endblock %}
-{% block topbar_actions %}<a class="button ghost" href="/personal-evidence">Back to personal evidence</a>{% endblock %}
+{% block topbar_actions %}
+{% if from_task_evidence_review %}<a class="button ghost" href="/task-evidence-review">Back to task evidence review</a>{% endif %}
+<a class="button ghost" href="/personal-evidence">Back to personal evidence</a>
+{% endblock %}
 {% set events = {'recorded':'Recorded', 'corrected':'Corrected', 'reviewed':'Reviewed', 'withdrawn':'Withdrawn'} %}
 {% macro revision_picker(id, label, selected) %}
     <label for="{{ id }}">{{ label }}</label>

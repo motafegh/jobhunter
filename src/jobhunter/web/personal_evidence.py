@@ -142,6 +142,7 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
         first_revision: Annotated[str, Form()] = "",
         second_revision: Annotated[str, Form()] = "",
         linked_revision: Annotated[int | None, Form(ge=1)] = None,
+        from_task_evidence_review: Annotated[bool, Form()] = False,
     ):
         # POST is a read operation here, to keep even the record ID out of the URL.
         private(request)
@@ -181,6 +182,7 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
                 page="personal_evidence",
                 history=records,
                 linked_revision=linked_revision,
+                from_task_evidence_review=from_task_evidence_review,
                 comparison=comparison,
                 first_revision=first_revision,
                 second_revision=second_revision,

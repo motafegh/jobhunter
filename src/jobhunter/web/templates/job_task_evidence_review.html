@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Task evidence review · JobHunter{% endblock %}
+{% block heading %}Task evidence review{% endblock %}
+{% block eyebrow %}Private · local only{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/">Back to daily review</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Affected task links</h2>
+  {% if not changes %}
+  <p class="empty-state">No task links need review for correction or withdrawal.</p>
+  {% endif %}
+  {% for item in changes %}
+  <article class="review-task">
+    <h3 dir="auto">{{ item.task_text }}</h3>
+    <p><a href="/jobs/{{ item.job_id|urlencode }}#review-task-{{ item.task_id }}">Open checklist task</a></p>
+    <p>Linked revision {{ item.pinned_revision }} · Current revision {{ item.current_revision }}{% if item.change == 'withdrawn' %} · Withdrawn{% else %} · Corrected{% endif %}</p>
+    <form method="post" action="/personal-evidence/history">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="claim_id" value="{{ item.claim_id }}">
+      <input type="hidden" name="compare_revisions" value="true">
+      <input type="hidden" name="first_revision" value="{{ item.pinned_revision }}">
+      <input type="hidden" name="second_revision" value="{{ item.current_revision }}">
+      <input type="hidden" name="linked_revision" value="{{ item.pinned_revision }}">
+      <input type="hidden" name="from_task_evidence_review" value="true">
+      <button class="button ghost" type="submit">Compare evidence revisions</button>
+    </form>
+    <form method="post" action="/jobs/{{ item.job_id|urlencode }}/review-tasks/{{ item.task_id }}/evidence/review" class="review-task-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="revision" value="{{ item.task_revision }}">
+      <input type="hidden" name="pinned_revision" value="{{ item.pinned_revision }}">
+      <input type="hidden" name="current_revision" value="{{ item.current_revision }}">
+      {% if item.change == 'corrected' %}
+      <label for="evidence-target-{{ item.task_id }}">Move link to</label>
+      <select id="evidence-target-{{ item.task_id }}" name="selected_revision" required>
+        <option value="">Choose a revision</option>
+        <option value="{{ item.current_revision }}">Current revision {{ item.current_revision }}</option>
+      </select>
+      <div><button class="button primary" name="action" value="move" type="submit">Move link to selected revision</button></div>
+      {% else %}
+      <div><button class="button ghost" name="action" value="unlink" type="submit">Unlink withdrawn evidence</button></div>
+      {% endif %}
+    </form>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -2572,3 +2572,111 @@ def test_private_checklist_evidence_link_demo(tmp_path: Path):
         assert "Link personal evidence" not in c.get("/jobs/fa01").text
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get(route).status_code == 403
+
+
+def test_private_daily_task_evidence_review_demo(tmp_path: Path):
+    import re
+    from dataclasses import replace
+
+    from jobhunter.personal_evidence import EvidenceDescription, PersonalEvidenceStore
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    workflow = JobWorkflowStore(db)
+    corrected_task = workflow.add_review_task("fa01", "Fabricated checklist · بررسی یادداشت")
+    withdrawn_task = workflow.add_review_task("fa01", "Fabricated checklist · بررسی تمرین")
+    workflow.update_review_task("fa01", corrected_task, 1, action="done")
+    ledger = PersonalEvidenceStore(db)
+    description = EvidenceDescription(
+        "Fabricated Python notes · یادداشت پایتون",
+        "متن ساختگی قدیمی · Original sample",
+        "practice", "", "", "Synthetic limitation", "Manual exercise",
+    )
+    corrected = ledger.create(description)
+    withdrawn = ledger.create(replace(description, claim="Fabricated second note · تمرین"))
+    workflow.set_review_task_evidence("fa01", corrected_task, 2, (corrected, 1))
+    workflow.set_review_task_evidence("fa01", withdrawn_task, 1, (withdrawn, 1))
+    ledger.change(
+        corrected, 1, action="correct",
+        description=replace(description, evidence="متن اصلاحی ساختگی · Corrected sample"),
+    )
+    ledger.change(withdrawn, 1, action="withdraw", confirmed=True)
+
+    app = build_runtime_app(_settings(db))
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    destination = "/task-evidence-review"
+    move = f"/jobs/fa01/review-tasks/{corrected_task}/evidence/review"
+    unlink = f"/jobs/fa01/review-tasks/{withdrawn_task}/evidence/review"
+
+    def by_id():
+        return {task.id: task for task in workflow.list_review_tasks("fa01")}
+
+    def form_from(html, action):
+        form = html.split(f'action="{action}"', 1)[1].split("</form>", 1)[0]
+        return dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]+)"', form))
+
+    with TestClient(app, **opts) as client:
+        before = by_id()
+        dashboard = client.get("/")
+        assert "1 with corrected evidence · 1 with withdrawn evidence" in dashboard.text
+        assert f'href="{destination}"' in dashboard.text
+        assert all(
+            marker not in dashboard.text
+            for marker in (description.claim, description.evidence, before[corrected_task].text)
+        )
+        review = client.get(destination)
+        assert review.status_code == 200 and review.headers["cache-control"] == "no-store"
+        assert before[corrected_task].text in review.text
+        assert "Linked revision 1 · Current revision 2 · Corrected" in review.text
+        assert "Linked revision 1 · Current revision 2 · Withdrawn" in review.text
+        assert "Move link to selected revision" in review.text
+        assert "Unlink withdrawn evidence" in review.text
+        assert by_id() == before
+
+        history_form = form_from(review.text, "/personal-evidence/history")
+        compare = client.post("/personal-evidence/history", data=history_form)
+        assert compare.status_code == 200
+        assert 'aria-label="Selected revision comparison"' in compare.text
+        assert description.evidence in compare.text and "Corrected sample" in compare.text
+        assert f'href="{destination}"' in compare.text
+
+        stale = form_from(review.text, move) | {"action": "move", "selected_revision": "2"}
+        assert client.post(move, data=stale | {"csrf_token": "bad"}).status_code == 403
+        assert client.post(move, data=stale | {"selected_revision": ""}).status_code == 422
+        ledger.change(corrected, 2, action="review", confirmed=True)
+        assert client.post(move, data=stale).status_code == 409
+        assert by_id() == before
+
+        refreshed = client.get(destination)
+        current = form_from(refreshed.text, move) | {"action": "move", "selected_revision": "3"}
+        assert client.post(move, data=current | {"selected_revision": "2"}).status_code == 409
+        accepted = client.post(move, data=current, follow_redirects=False)
+        assert accepted.status_code == 303 and accepted.headers["location"] == destination
+        moved = by_id()[corrected_task]
+        assert moved.evidence_link == (corrected, 3) and moved.done
+        assert moved.created_source_version_id == before[corrected_task].created_source_version_id
+        assert moved.text == before[corrected_task].text
+        assert client.post(move, data=current).status_code == 409
+
+        remaining = client.get(destination)
+        withdraw_form = form_from(remaining.text, unlink) | {"action": "unlink"}
+        assert client.post(
+            unlink, data=withdraw_form | {"action": "move", "selected_revision": "2"}
+        ).status_code == 409
+        ledger_before = ledger.history(withdrawn)
+        assert client.post(unlink, data=withdraw_form, follow_redirects=False).status_code == 303
+        assert by_id()[withdrawn_task].evidence_link is None
+        assert not by_id()[withdrawn_task].done
+        assert ledger.history(withdrawn) == ledger_before
+        assert "No task links need review" in client.get(destination).text
+        assert "0 with corrected evidence · 0 with withdrawn evidence" in client.get("/").text
+
+    with TestClient(build_runtime_app(_settings(db), personal_evidence_enabled=False), **opts) as c:
+        assert c.get(destination).status_code == 404
+        assert c.post(unlink, data=withdraw_form).status_code == 404
+        assert "daily-task-evidence-heading" not in c.get("/").text
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get(destination).status_code == 403
+        assert client.post(move, data=current).status_code == 403
+        assert "daily-task-evidence-heading" not in client.get("/").text
