@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-06 private checklist evidence link.** [Fabricated demo](working-memory/2026-12-06_CHECKLIST_EVIDENCE_LINK.md). A task can pin one private ledger revision, show later correction or withdrawal, open the pinned revision in history, and unlink it.
+
 **2026-12-06 saved checklist copy.** [Fabricated demo](working-memory/2026-12-06_SAVED_CHECKLIST_COPY.md). A saved posting can preview another saved checklist and copy selected titles into new open tasks with destination source context.
 
 **2026-12-06 saved checklist source recheck.** [Fabricated demo](working-memory/2026-12-06_SAVED_CHECKLIST_SOURCE_RECHECK.md). Explicit local review records the displayed retained source on the task. Newer source revisions reopen changed context.

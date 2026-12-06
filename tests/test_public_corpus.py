@@ -2468,3 +2468,107 @@ def test_saved_checklist_copy_bilingual_demo(tmp_path: Path):
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get(route, params={"from_job": "en02"}).status_code == 403
         assert client.post(route, data=form).status_code == 403
+
+
+def test_private_checklist_evidence_link_demo(tmp_path: Path):
+    import sqlite3
+    from contextlib import closing
+    from dataclasses import replace
+
+    from jobhunter.personal_evidence import EvidenceDescription, PersonalEvidenceStore
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    workflow = JobWorkflowStore(db)
+    task_id = workflow.add_review_task("fa01", "Fabricated checklist · بررسی تمرین")
+    workflow.update_review_task("fa01", task_id, 1, action="done")
+    (original_task,) = workflow.list_review_tasks("fa01")
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("ALTER TABLE job_user_review_tasks DROP COLUMN evidence_claim_id")
+        conn.execute("ALTER TABLE job_user_review_tasks DROP COLUMN evidence_revision")
+
+    ledger = PersonalEvidenceStore(db)
+    description = EvidenceDescription(
+        "Fabricated Python notes · یادداشت پایتون",
+        "شرح ساختگی نخست · Practice only",
+        "practice",
+        "",
+        "",
+        "Synthetic limit",
+        "Manual exercise",
+    )
+    claim = ledger.create(description)
+    second = ledger.create(replace(description, claim="Fabricated separate record"))
+    ledger.change(second, 1, action="withdraw", confirmed=True)
+
+    app = build_runtime_app(_settings(db))
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    route = f"/jobs/fa01/review-tasks/{task_id}/evidence"
+    form = {
+        "csrf_token": app.state.csrf_token,
+        "revision": original_task.revision,
+        "action": "link",
+        "selected": f"{claim}:1",
+    }
+
+    def assert_task_context(task):
+        assert task.done and task.text == original_task.text
+        assert task.created_source_version_id == original_task.created_source_version_id
+        assert task.reviewed_source_version_id == original_task.reviewed_source_version_id
+
+    with TestClient(app, **opts) as client:
+        choose = client.get(route)
+        assert choose.status_code == 200 and description.claim in choose.text
+        assert "Fabricated separate record" not in choose.text
+        assert description.evidence not in choose.text
+        assert client.post(route, data=form | {"csrf_token": "bad"}).status_code == 403
+        assert client.post(route.replace("fa01", "en02"), data=form).status_code == 404
+        assert client.post(route, data=form | {"selected": f"{second}:1"}).status_code == 409
+        assert client.post(route, data=form, follow_redirects=False).status_code == 303
+        (linked,) = workflow.list_review_tasks("fa01")
+        assert linked.evidence_link == (claim, 1)
+        assert_task_context(linked)
+        assert client.get(route).status_code == 409
+        assert client.post(route, data=form | {"revision": linked.revision}).status_code == 409
+
+        history_form = {"csrf_token": app.state.csrf_token, "claim_id": claim, "linked_revision": 1}
+        history = client.post("/personal-evidence/history", data=history_form)
+        assert history.status_code == 200 and "Linked checklist revision" in history.text
+        assert 'href="#evidence-revision-1"' in history.text
+        assert description.evidence in history.text and claim not in str(history.url)
+
+        ledger.change(claim, 1, action="review", confirmed=True)
+        page = client.get("/jobs/fa01")
+        assert "A later revision corrected the description." not in page.text
+        ledger.change(
+            claim, 2, action="correct", description=replace(description, evidence="اصلاح")
+        )
+        assert "A later revision corrected the description." in client.get("/jobs/fa01").text
+        ledger.change(claim, 3, action="withdraw", confirmed=True)
+        page = client.get("/jobs/fa01")
+        assert "A later revision corrected the description." in page.text
+        assert "This evidence was withdrawn." in page.text
+        assert "Linked personal evidence · revision 1." in page.text
+        assert description.evidence not in page.text
+        assert workflow.list_review_tasks("fa01") == (linked,)
+        withdrawn = client.post("/personal-evidence/history", data=history_form)
+        assert withdrawn.status_code == 200 and "Revision 4 · Withdrawn" in withdrawn.text
+        assert "Linked checklist revision" in withdrawn.text
+
+        saved_history = ledger.history(claim)
+        unlink = form | {"action": "unlink", "revision": linked.revision}
+        assert client.post(route, data=unlink, follow_redirects=False).status_code == 303
+        (unlinked,) = workflow.list_review_tasks("fa01")
+        assert unlinked.evidence_link is None
+        assert_task_context(unlinked)
+        assert ledger.history(claim) == saved_history
+        assert "Open linked evidence" not in client.get("/jobs/fa01").text
+        assert "Link personal evidence" in client.get("/jobs/fa01").text
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(_settings(db), personal_evidence_enabled=False), **opts) as c:
+        assert c.get(route).status_code == 404 and c.post(route, data=form).status_code == 404
+        assert "Link personal evidence" not in c.get("/jobs/fa01").text
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get(route).status_code == 403

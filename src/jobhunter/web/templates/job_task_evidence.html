@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Link personal evidence · JobHunter{% endblock %}
+{% block heading %}Link personal evidence{% endblock %}
+{% block eyebrow %}Private · local only{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}#review-task-{{ task.id }}">Back to checklist task</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Checklist task</h2>
+  <p class="long-copy" dir="auto">{{ task.text }}</p>
+  {% if options %}
+  <p class="field-help">Choose one existing record. The link keeps the selected revision and leaves task completion intact.</p>
+  <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}/evidence" class="review-task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ task.revision }}">
+    <label for="linked-evidence">Personal evidence record</label>
+    <select name="selected" id="linked-evidence" required>
+      <option value="">Choose a record</option>
+      {% for record in options %}
+      <option value="{{ record.claim_id }}:{{ record.revision }}" dir="auto">{{ record.description.claim }} · Revision {{ record.revision }}</option>
+      {% endfor %}
+    </select>
+    <div><button class="button primary" name="action" value="link" type="submit">Link selected revision</button></div>
+  </form>
+  {% else %}
+  <p class="empty-state">There are no active records to link. <a href="/personal-evidence">Open your ledger</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

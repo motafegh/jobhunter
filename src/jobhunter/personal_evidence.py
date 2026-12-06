@@ -222,20 +222,48 @@ class PersonalEvidenceStore:
             raise LookupError("Personal evidence record not found.")
         with closing(self._connect_readonly()) as conn:
             conn.execute("PRAGMA query_only=ON")
-            try:
-                if not self._has_ledger(conn):
-                    raise LookupError("Personal evidence record not found.")
-                rows = conn.execute(
-                    "SELECT * FROM personal_evidence_revisions WHERE claim_id = ?"
-                    " ORDER BY revision LIMIT ?",
-                    (claim_id, MAX_REVISIONS + 1),
-                ).fetchall()
-                if not rows:
-                    raise LookupError("Personal evidence record not found.")
-                records = tuple(self._decode(row) for row in rows)
-                return tuple(zip(records, validate_history(records), strict=True))
-            except (sqlite3.DatabaseError, IndexError, TypeError) as exc:
-                raise PersonalEvidenceHistoryError("History could not be read safely.") from exc
+            return self.read_history(conn, claim_id)
+
+    @classmethod
+    def read_history(
+        cls, conn: sqlite3.Connection, claim_id: str
+    ) -> tuple[tuple[PersonalEvidenceRevision, str], ...]:
+        """Validate one ledger history within an existing read or write transaction."""
+        try:
+            if not cls._has_ledger(conn):
+                raise LookupError("Personal evidence record not found.")
+            rows = conn.execute(
+                "SELECT * FROM personal_evidence_revisions WHERE claim_id = ?"
+                " ORDER BY revision LIMIT ?",
+                (claim_id, MAX_REVISIONS + 1),
+            ).fetchall()
+            if not rows:
+                raise LookupError("Personal evidence record not found.")
+            records = tuple(cls._decode(row) for row in rows)
+            return tuple(zip(records, validate_history(records), strict=True))
+        except (sqlite3.DatabaseError, IndexError, TypeError) as exc:
+            raise PersonalEvidenceHistoryError("History could not be read safely.") from exc
+
+    def linked_revision_states(
+        self, links: set[tuple[str, int]]
+    ) -> dict[tuple[str, int], frozenset[str]]:
+        """Report events since each pinned revision. Missing entries have unavailable history."""
+        if not links or not self._database_path.is_file():
+            return {}
+        states = {}
+        with closing(self._connect_readonly()) as conn:
+            conn.execute("BEGIN")
+            for claim_id in {claim_id for claim_id, _ in links}:
+                try:
+                    history = self.read_history(conn, claim_id)
+                except (LookupError, PersonalEvidenceHistoryError):
+                    continue
+                events = tuple(event for _, event in history)
+                for record, _ in history:
+                    link = (claim_id, record.revision)
+                    if link in links:
+                        states[link] = frozenset(events[record.revision:])
+        return states
 
     @staticmethod
     def _append(

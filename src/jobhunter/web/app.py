@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 from datetime import UTC, datetime
 from pathlib import Path
@@ -548,6 +549,19 @@ def create_app(
             prompt_version=ORIGINAL_PROMPT_VERSION,
             schema_version=ORIGINAL_ANALYSIS_SCHEMA_VERSION,
         )
+        workflow_store = JobWorkflowStore(settings.database_path)
+        review_tasks = workflow_store.list_review_tasks(source_job_id)
+        evidence_links_enabled = (
+            source_change_enabled
+            and getattr(request.app.state, "personal_evidence_enabled", False)
+            and loopback_request(request)
+        )
+        linked_evidence = (
+            personal_evidence.linked_revision_states(
+                {task.evidence_link for task in review_tasks if task.evidence_link is not None}
+            )
+            if evidence_links_enabled else {}
+        )
         return _TEMPLATES.TemplateResponse(
             request=request,
             name="job_detail.html",
@@ -569,8 +583,10 @@ def create_app(
                 stored_translation=latest_any_translation,
                 english_analysis_artifact=english_analysis_artifact,
                 original_analysis_artifact=original_analysis_artifact,
-                workflow=JobWorkflowStore(settings.database_path).get_state(source_job_id),
-                review_tasks=JobWorkflowStore(settings.database_path).list_review_tasks(source_job_id),
+                workflow=workflow_store.get_state(source_job_id),
+                review_tasks=review_tasks,
+                evidence_links_enabled=evidence_links_enabled,
+                linked_evidence=linked_evidence,
                 source_change_enabled=source_change_enabled and loopback_request(request),
                 observations=_observation_store(settings).list_for_job(source_job_id, limit=20),
                 lifecycle_events=LifecycleStore(settings.database_path).list_for_job(
@@ -698,6 +714,69 @@ def create_app(
             raise HTTPException(422, str(exc)) from exc
         return RedirectResponse(
             url=f"/jobs/{quote(source_job_id, safe='')}#review-checklist", status_code=303
+        )
+
+    def require_task_evidence(request: Request, task_id: int) -> None:
+        require_private_checklist(request, "Checklist evidence links")
+        if not getattr(request.app.state, "personal_evidence_enabled", False):
+            raise HTTPException(404, "Personal evidence is disabled.")
+        if not 1 <= task_id <= 2**63 - 1:
+            raise HTTPException(404, "Review task not found.")
+
+    @app.get(
+        "/jobs/{source_job_id}/review-tasks/{task_id}/evidence", response_class=HTMLResponse
+    )
+    def choose_task_evidence(request: Request, source_job_id: str, task_id: int):
+        require_task_evidence(request, task_id)
+        try:
+            tasks = JobWorkflowStore(settings.database_path).list_review_tasks(source_job_id)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        task = next((task for task in tasks if task.id == task_id), None)
+        if task is None:
+            raise HTTPException(404, "Review task not found for this posting.")
+        if task.evidence_link is not None:
+            raise HTTPException(409, "Unlink the existing evidence first.")
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_task_evidence.html",
+            context=_template_context(
+                request,
+                page="jobs",
+                source_job_id=source_job_id,
+                task=task,
+                options=[r for r in personal_evidence.list_current() if r.status != "withdrawn"],
+            ),
+        )
+
+    @app.post("/jobs/{source_job_id}/review-tasks/{task_id}/evidence")
+    def set_task_evidence(
+        request: Request,
+        source_job_id: str,
+        task_id: int,
+        csrf_token: Annotated[str, Form()],
+        revision: Annotated[int, Form(ge=1)],
+        action: Annotated[Literal["link", "unlink"], Form()],
+        selected: Annotated[str, Form(max_length=36)] = "",
+    ):
+        require_task_evidence(request, task_id)
+        _csrf(request, csrf_token)
+        evidence = None
+        if action == "link":
+            match = re.fullmatch(r"([0-9a-f]{32}):([1-9][0-9]{0,2})", selected)
+            if match is None:
+                raise HTTPException(422, "Choose an existing evidence record.")
+            evidence = (match[1], int(match[2]))
+        try:
+            JobWorkflowStore(settings.database_path).set_review_task_evidence(
+                source_job_id, task_id, revision, evidence
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return RedirectResponse(
+            url=f"/jobs/{quote(source_job_id, safe='')}#review-task-{task_id}", status_code=303
         )
 
     @app.get("/searches", response_class=HTMLResponse)

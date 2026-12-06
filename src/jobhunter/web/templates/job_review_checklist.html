@@ -29,6 +29,35 @@
       {% if task.reviewed_source_version_id is not none %}
       <p class="field-help">Last reviewed against source #{{ task.reviewed_source_version_id }}.</p>
       {% endif %}
+      {% if evidence_links_enabled %}
+      {% if task.evidence_link %}
+      {% set events = linked_evidence.get(task.evidence_link) %}
+      <p class="field-help">Linked personal evidence · revision {{ task.evidence_revision }}.
+        {% if events is none %}Linked revision or history unavailable.
+        {% else %}
+        {% if 'corrected' in events %}A later revision corrected the description.{% endif %}
+        {% if 'withdrawn' in events %}This evidence was withdrawn.{% endif %}
+        {% endif %}
+      </p>
+      <div class="review-task-actions">
+        {% if events is not none %}
+        <form method="post" action="/personal-evidence/history">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="claim_id" value="{{ task.evidence_claim_id }}">
+          <input type="hidden" name="linked_revision" value="{{ task.evidence_revision }}">
+          <button class="button ghost" type="submit">Open linked evidence</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}/evidence">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="revision" value="{{ task.revision }}">
+          <button class="button ghost" type="submit" name="action" value="unlink">Unlink evidence</button>
+        </form>
+      </div>
+      {% else %}
+      <p><a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}/evidence">Link personal evidence</a></p>
+      {% endif %}
+      {% endif %}
       <details>
         <summary>Edit task {{ loop.index }}</summary>
         <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}" class="review-task-form">

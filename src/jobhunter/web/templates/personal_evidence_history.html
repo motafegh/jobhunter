@@ -61,10 +61,14 @@
     </table>
   </div>
   {% endif %}
+  {% if history and linked_revision is not none %}
+  <p><a href="#evidence-revision-{{ linked_revision }}">Jump to the linked revision {{ linked_revision }}</a></p>
+  {% endif %}
   {% for record, event in history %}
-  <article class="review-task">
+  <article class="review-task" id="evidence-revision-{{ record.revision }}">
     <div class="panel-header"><h3>Revision {{ record.revision }} · {{ events[event] }}</h3>
       <span class="badge">{{ review_states[record.status] }}</span></div>
+    {% if record.revision == linked_revision %}<p class="field-help">Linked checklist revision</p>{% endif %}
     <p class="field-help">{{ record.recorded_at }} · {{ 'Latest revision' if loop.last else 'Historical revision — not current' }} · Not independently verified</p>
     {% if event == 'corrected' %}<p class="muted">Description changed; any earlier review does not apply to this revision.</p>{% elif event == 'reviewed' %}<p class="muted">User confirmed the unchanged preceding description.</p>{% elif event == 'withdrawn' %}<p class="muted">Inactive record. Its private text is still retained.</p>{% endif %}
     <dl class="comparison-conditions">

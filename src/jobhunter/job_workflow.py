@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from jobhunter.personal_evidence import PersonalEvidenceHistoryError, PersonalEvidenceStore
 from jobhunter.storage import JobHunterStore
 
 _TRIAGE_STATES = {
@@ -66,6 +67,14 @@ class ReviewTask:
     current_source_version_id: int | None
     revision: int
     reviewed_source_version_id: int | None = None
+    evidence_claim_id: str | None = None
+    evidence_revision: int | None = None
+
+    @property
+    def evidence_link(self) -> tuple[str, int] | None:
+        if self.evidence_claim_id is None or self.evidence_revision is None:
+            return None
+        return (self.evidence_claim_id, self.evidence_revision)
 
     @property
     def source_changed(self) -> bool:
@@ -187,6 +196,8 @@ class JobWorkflowStore:
                     updated_at TEXT NOT NULL,
                     created_source_version_id INTEGER REFERENCES job_detail_versions(id),
                     reviewed_source_version_id INTEGER REFERENCES job_detail_versions(id),
+                    evidence_claim_id TEXT,
+                    evidence_revision INTEGER,
                     revision INTEGER NOT NULL DEFAULT 1 CHECK(revision >= 1)
                 );
                 CREATE INDEX IF NOT EXISTS idx_job_user_review_tasks_posting
@@ -200,6 +211,8 @@ class JobWorkflowStore:
                     "INTEGER REFERENCES job_detail_versions(id)",
                 ),
                 ("job_user_workflow", "checklist_copy_revision", "INTEGER NOT NULL DEFAULT 0"),
+                ("job_user_review_tasks", "evidence_claim_id", "TEXT"),
+                ("job_user_review_tasks", "evidence_revision", "INTEGER"),
             ):
                 if self._has_column(connection, table, field):
                     continue
@@ -364,8 +377,55 @@ class JobWorkflowStore:
                     current_source_version_id=posting["current_source_version_id"],
                     revision=row["revision"],
                     reviewed_source_version_id=row["reviewed_source_version_id"],
+                    evidence_claim_id=row["evidence_claim_id"],
+                    evidence_revision=row["evidence_revision"],
                 )
                 for row in rows
+            )
+
+    def set_review_task_evidence(
+        self,
+        source_job_id: str,
+        task_id: int,
+        task_revision: int,
+        evidence: tuple[str, int] | None,
+    ) -> None:
+        """Pin the selected ledger revision locally, or remove that reference."""
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            posting = self._review_posting(connection, source_job_id)
+            row = connection.execute(
+                "SELECT revision, evidence_claim_id FROM job_user_review_tasks "
+                "WHERE id = ? AND job_posting_id = ?",
+                (task_id, posting["id"]),
+            ).fetchone()
+            if row is None:
+                raise LookupError("Review task not found for this posting.")
+            if row["revision"] != task_revision:
+                raise ReviewTaskConflict("Task changed since this page was opened. Reload it.")
+            if evidence is not None:
+                if row["evidence_claim_id"] is not None:
+                    raise ReviewTaskConflict("Unlink the existing evidence first.")
+                claim_id, revision = evidence
+                try:
+                    latest = PersonalEvidenceStore.read_history(connection, claim_id)[-1][0]
+                except (LookupError, PersonalEvidenceHistoryError) as exc:
+                    raise ReviewTaskConflict(
+                        "The selected evidence history is unavailable."
+                    ) from exc
+                if latest.revision != revision or latest.status == "withdrawn":
+                    raise ReviewTaskConflict("The evidence changed or was withdrawn. Choose again.")
+            elif row["evidence_claim_id"] is None:
+                return
+            connection.execute(
+                """
+                UPDATE job_user_review_tasks
+                SET evidence_claim_id = ?, evidence_revision = ?,
+                    updated_at = ?, revision = revision + 1
+                WHERE id = ?
+                """,
+                (*(evidence or (None, None)), datetime.now(UTC).isoformat(), task_id),
             )
 
     def review_task_source_context(

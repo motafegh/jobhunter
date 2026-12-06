@@ -141,6 +141,7 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
         compare_revisions: Annotated[bool, Form()] = False,
         first_revision: Annotated[str, Form()] = "",
         second_revision: Annotated[str, Form()] = "",
+        linked_revision: Annotated[int | None, Form(ge=1)] = None,
     ):
         # POST is a read operation here, to keep even the record ID out of the URL.
         private(request)
@@ -158,6 +159,11 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
                 "History unavailable: revision lineage could not be validated.",
                 409,
             )
+        if records and linked_revision is not None and not any(
+            record.revision == linked_revision for record, _ in records
+        ):
+            records = ()
+            error, status_code = "The linked revision is unavailable.", 404
         if records and compare_revisions:
             by_number = {str(record.revision): record for record, _ in records}
             first = by_number.get(first_revision)
@@ -174,6 +180,7 @@ def register_personal_evidence_routes(app: FastAPI, settings: Settings, *, enabl
                 request,
                 page="personal_evidence",
                 history=records,
+                linked_revision=linked_revision,
                 comparison=comparison,
                 first_revision=first_revision,
                 second_revision=second_revision,
