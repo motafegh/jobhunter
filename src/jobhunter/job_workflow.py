@@ -66,14 +66,28 @@ class SavedComparisonNote:
     text: str
     revision: int
     context: tuple[tuple[str, int, str], ...]
+    revisions: tuple[int, ...]
+
+    @property
+    def latest(self) -> bool:
+        return self.revision == self.revisions[0]
 
     @property
     def current(self) -> bool:
         return all(state == "Current" for _, _, state in self.context)
 
 
-def comparison_note_token(key: bytes, sources: ComparisonSources, revision: int) -> str:
-    payload = json.dumps((sources, revision), sort_keys=True).encode()
+@dataclass(frozen=True, slots=True)
+class SavedComparisonEntry:
+    jobs: tuple[tuple[str, str], ...]
+    revision: int
+    updated_at: str
+
+
+def comparison_note_token(
+    key: bytes, sources: ComparisonSources, revision: int, *, new_revision: bool = False
+) -> str:
+    payload = json.dumps((sources, revision, new_revision), sort_keys=True).encode()
     return hmac.digest(key, payload, "sha256").hex()
 
 
@@ -255,6 +269,15 @@ class JobWorkflowStore:
                     note_text TEXT NOT NULL CHECK(length(trim(note_text)) BETWEEN 1 AND 2000),
                     revision INTEGER NOT NULL DEFAULT 1 CHECK(revision >= 1),
                     updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS job_user_comparison_note_history (
+                    selection_key TEXT NOT NULL REFERENCES job_user_comparison_notes(selection_key),
+                    revision INTEGER NOT NULL CHECK(revision >= 1),
+                    source_revisions_json TEXT NOT NULL,
+                    note_text TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY(selection_key, revision)
                 );
                 """
             )
@@ -666,7 +689,38 @@ class JobWorkflowStore:
     def _comparison_source_identity(row: sqlite3.Row) -> tuple[int, str, str]:
         return (row["id"], row["content_sha256"], row["semantic_sha256"])
 
-    def get_comparison_note(self, job_ids: tuple[str, ...]) -> SavedComparisonNote | None:
+    def list_comparison_notes(self) -> tuple[SavedComparisonEntry, ...]:
+        """Read saved selections and display labels without opening note bodies."""
+        if not self._database_path.is_file():
+            return ()
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            if not self._has_column(connection, "job_user_comparison_notes", "selection_key"):
+                return ()
+            entries = []
+            for row in connection.execute(
+                "SELECT selection_key, revision, updated_at FROM job_user_comparison_notes "
+                "ORDER BY updated_at DESC, selection_key"
+            ):
+                jobs = []
+                for job_id in json.loads(row["selection_key"]):
+                    posting = connection.execute(
+                        "SELECT title_observed FROM job_postings "
+                        "WHERE source = 'jobinja' AND source_job_id = ?",
+                        (job_id,),
+                    ).fetchone()
+                    title = posting["title_observed"] if posting else None
+                    jobs.append((job_id, title or job_id))
+                entries.append(
+                    SavedComparisonEntry(tuple(jobs), row["revision"], row["updated_at"])
+                )
+            return tuple(entries)
+
+    def get_comparison_note(
+        self, job_ids: tuple[str, ...], revision: int | None = None
+    ) -> SavedComparisonNote | None:
         selection = comparison_selection_key(job_ids)
         if not self._database_path.is_file():
             return None
@@ -681,6 +735,23 @@ class JobWorkflowStore:
             ).fetchone()
             if note is None:
                 return None
+            revisions = (note["revision"],)
+            if self._has_column(connection, "job_user_comparison_note_history", "revision"):
+                revisions += tuple(
+                    row["revision"] for row in connection.execute(
+                        "SELECT revision FROM job_user_comparison_note_history "
+                        "WHERE selection_key = ? ORDER BY revision DESC",
+                        (selection,),
+                    )
+                )
+                if revision is not None and revision in revisions[1:]:
+                    note = connection.execute(
+                        "SELECT * FROM job_user_comparison_note_history "
+                        "WHERE selection_key = ? AND revision = ?",
+                        (selection, revision),
+                    ).fetchone()
+            if revision is not None and revision not in revisions:
+                raise LookupError("Saved comparison note revision not found.")
             context = []
             for job_id, pinned in json.loads(note["source_revisions_json"]).items():
                 recorded = self._comparison_source_row(connection, job_id, pinned[0])
@@ -692,10 +763,13 @@ class JobWorkflowStore:
                 else:
                     state = "Current"
                 context.append((job_id, pinned[0], state))
-            return SavedComparisonNote(note["note_text"], note["revision"], tuple(context))
+            return SavedComparisonNote(
+                note["note_text"], note["revision"], tuple(context), revisions
+            )
 
     def save_comparison_note(
-        self, job_ids: tuple[str, ...], text: str, *, token: str, key: bytes
+        self, job_ids: tuple[str, ...], text: str, *,
+        token: str, key: bytes, new_revision: bool = False,
     ) -> None:
         selection = comparison_selection_key(job_ids)
         text = text.strip()
@@ -716,13 +790,14 @@ class JobWorkflowStore:
                 "SELECT * FROM job_user_comparison_notes WHERE selection_key = ?", (selection,)
             ).fetchone()
             revision = note["revision"] if note else 0
-            if not hmac.compare_digest(token.encode(), comparison_note_token(
-                key, sources, revision
-            ).encode()):
+            expected = comparison_note_token(key, sources, revision, new_revision=new_revision)
+            if not hmac.compare_digest(token.encode(), expected.encode()):
                 raise ReviewTaskConflict("The comparison or note changed. Reopen it before saving.")
             pinned = json.dumps(sources, sort_keys=True)
             now = datetime.now(UTC).isoformat()
             if note is None:
+                if new_revision:
+                    raise ReviewTaskConflict("No saved note exists for this comparison.")
                 connection.execute(
                     """
                     INSERT INTO job_user_comparison_notes(
@@ -731,14 +806,24 @@ class JobWorkflowStore:
                     """,
                     (selection, pinned, text, now),
                 )
-            elif json.loads(note["source_revisions_json"]) != json.loads(pinned):
+            elif not new_revision and note["source_revisions_json"] != pinned:
                 raise ReviewTaskConflict("The saved note belongs to earlier source revisions.")
-            elif note["note_text"] != text:
+            elif new_revision or note["note_text"] != text:
+                connection.execute(
+                    """
+                    INSERT INTO job_user_comparison_note_history(
+                        selection_key, revision, source_revisions_json, note_text, updated_at
+                    )
+                    SELECT selection_key, revision, source_revisions_json, note_text, updated_at
+                    FROM job_user_comparison_notes WHERE selection_key = ?
+                    """,
+                    (selection,),
+                )
                 connection.execute(
                     "UPDATE job_user_comparison_notes "
-                    "SET note_text = ?, updated_at = ?, revision = revision + 1 "
-                    "WHERE selection_key = ?",
-                    (text, now, selection),
+                    "SET source_revisions_json = ?, note_text = ?, updated_at = ?, "
+                    "revision = revision + 1 WHERE selection_key = ?",
+                    (pinned, text, now, selection),
                 )
 
     def checklist_copy_sources(

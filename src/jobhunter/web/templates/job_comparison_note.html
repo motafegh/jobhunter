@@ -1,6 +1,15 @@
 <section id="private-comparison-note" class="panel" aria-labelledby="private-comparison-note-heading">
   <h2 id="private-comparison-note-heading">Private comparison note</h2>
+  <p><a href="/compare/saved">Saved comparisons</a></p>
   {% if saved_note %}
+  <h3>Note revision {{ saved_note.revision }}{% if not saved_note.latest %} · Earlier revision{% endif %}</h3>
+  {% if note_revision_links %}
+  <nav aria-label="Saved note revisions">
+    {% for revision, url in note_revision_links %}
+    <a class="button ghost" href="{{ url }}#private-comparison-note">Open note revision {{ revision }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
   <ul class="reading-list">
     {% for job_id, revision, state in saved_note.context %}
     <li><bdi>{{ job_id }}</bdi> · Saved source revision #{{ revision }} · {{ state }}</li>
@@ -9,20 +18,36 @@
   {% if not saved_note.current %}
   <p class="notice warn-notice">Source context changed or is missing. This note still refers to its original revisions.</p>
   {% endif %}
+  {% if writing_revision or not note_token %}
+  <p class="long-copy" dir="auto">{{ saved_note.text }}</p>
+  {% endif %}
+  {% if can_write_revision and not writing_revision %}
+  <p><a class="button ghost" href="{{ note_url }}&amp;write_note_revision=1#private-comparison-note">Write new revision</a></p>
+  {% elif saved_note.latest and not can_write_revision %}
+  <p class="field-help">Each selected job must still be saved and have a current parsed source before you can write a new revision.</p>
+  {% endif %}
   {% endif %}
   {% if note_token %}
+  {% if writing_revision %}
+  <h3>Write note revision {{ saved_note.revision + 1 }}</h3>
+  <p class="field-help">The new revision will use these displayed sources. Earlier text and pins are retained.</p>
+  <ul class="reading-list">
+    {% for job_id, revision in proposed_sources %}
+    <li><bdi>{{ job_id }}</bdi> · Source revision #{{ revision }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
   <form method="post" action="/compare/note" class="review-task-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="token" value="{{ note_token }}">
+    {% if writing_revision %}<input type="hidden" name="new_revision" value="true">{% endif %}
     {% for job_id in selected_ids %}<input type="hidden" name="job" value="{{ job_id }}">{% endfor %}
     <label for="comparison-note-text">Your comparison note</label>
-    <textarea id="comparison-note-text" name="note" dir="auto" maxlength="2000" rows="4" required>{{ saved_note.text if saved_note else '' }}</textarea>
+    <textarea id="comparison-note-text" name="note" dir="auto" maxlength="2000" rows="4" required>{{ saved_note.text if saved_note and not writing_revision else '' }}</textarea>
     <p class="field-help">Saved locally for these selected jobs and the displayed source revisions.</p>
-    <div><button class="button primary" type="submit">Save note</button></div>
+    <div><button class="button primary" type="submit">{{ 'Save new revision' if writing_revision else 'Save note' }}</button></div>
   </form>
-  {% elif saved_note %}
-  <p class="long-copy" dir="auto">{{ saved_note.text }}</p>
-  {% else %}
+  {% elif not saved_note %}
   <p class="field-help">Each selected job needs a current parsed source revision before you can save a note.</p>
   {% endif %}
 </section>

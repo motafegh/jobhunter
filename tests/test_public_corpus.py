@@ -2768,3 +2768,99 @@ def test_private_saved_comparison_note_demo(tmp_path: Path):
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert "Discuss Python support" not in client.get(pair).text
         assert client.post(post, data=fields | {"note": note}).status_code == 403
+
+
+def test_private_saved_comparison_history_demo(tmp_path: Path):
+    import re
+    import sqlite3
+    from contextlib import closing
+    from html import unescape
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    workflow = JobWorkflowStore(db)
+    task_id = workflow.add_review_task("fa01", "Fabricated checklist · بررسی شرایط")
+    workflow.update_review_task("fa01", task_id, 1, action="done")
+    states = tuple(workflow.get_state(job) for job in ("fa01", "en02"))
+    settings = _settings(db)
+    app = build_runtime_app(settings)
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    pair = "/compare?from_shortlist=1&job=fa01&job=en02"
+    post = "/compare/note"
+    first_note = "یادداشت نخست · Fabricated Python comparison"
+    second_note = "بازبینی دوم · Fabricated hybrid work comparison"
+
+    def read_form(page):
+        html = page.text.split(f'action="{post}"', 1)[1].split("</form>", 1)[0]
+        return {
+            **dict(re.findall(r'name="(csrf_token|token|new_revision)" value="([^"]+)"', html)),
+            "job": re.findall(r'name="job" value="([^"]+)"', html),
+        }
+
+    def link(page, label):
+        match = re.search(r'href="([^"]+)">' + re.escape(label) + r"</a>", page.text)
+        assert match is not None
+        return unescape(match.group(1))
+
+    with TestClient(app, **opts) as client:
+        assert 'href="/compare/saved"' in client.get("/jobs?triage=review_later").text
+        assert "No comparison notes saved yet" in client.get("/compare/saved").text
+        fields = read_form(client.get(pair))
+        accepted = client.post(post, data=fields | {"note": first_note}, follow_redirects=False)
+        assert accepted.status_code == 303
+        # A note written by the previous version has no history table yet.
+        with closing(sqlite3.connect(db)) as conn, conn:
+            conn.execute("DROP TABLE job_user_comparison_note_history")
+        listing = client.get("/compare/saved")
+        assert listing.headers["cache-control"] == "no-store"
+        assert "مهندس پایتون" in listing.text and "Python Knowledge Reviewer" in listing.text
+        assert first_note not in listing.text
+        saved_url = link(listing, "Open saved comparison")
+        reopened = client.get(saved_url)
+        assert first_note in reopened.text
+        old_revision_form = read_form(client.get(link(reopened, "Write new revision")))
+        ordinary_form = read_form(reopened)
+        assert client.post(
+            post, data=ordinary_form | {"new_revision": "true", "note": second_note}
+        ).status_code == 409
+
+        _revise_source(db)
+        assert client.post(post, data=old_revision_form | {"note": second_note}).status_code == 409
+        changed = client.get(saved_url)
+        assert first_note in changed.text and "Saved source revision #1 · Changed" in changed.text
+        assert f'action="{post}"' not in changed.text
+
+        current_form = client.get(link(changed, "Write new revision"))
+        assert first_note in current_form.text and "Save new revision" in current_form.text
+        assert "Source revision #3" in current_form.text
+        form = read_form(current_form)
+        assert form["new_revision"] == "true"
+        accepted = client.post(post, data=form | {"note": second_note}, follow_redirects=False)
+        assert accepted.status_code == 303
+        assert client.post(post, data=form | {"note": "Replay"}).status_code == 409
+        latest = client.get(saved_url)
+        assert "Note revision 2" in latest.text and second_note in latest.text
+        assert "Saved source revision #3 · Current" in latest.text
+        earlier_url = link(latest, "Open note revision 1")
+        earlier = client.get(earlier_url)
+        assert first_note in earlier.text and second_note not in earlier.text
+        assert "Saved source revision #1 · Changed" in earlier.text
+        assert f'action="{post}"' not in earlier.text
+
+        with closing(sqlite3.connect(db)) as conn, conn:
+            conn.execute("DELETE FROM job_detail_versions WHERE id = 1")
+        missing = client.get(earlier_url)
+        assert first_note in missing.text and "Saved source revision #1 · Missing" in missing.text
+        assert tuple(workflow.get_state(job) for job in ("fa01", "en02")) == states
+        (task,) = workflow.list_review_tasks("fa01")
+        assert task.done and task.created_source_version_id == 1
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+        assert c.get("/compare/saved").status_code == 404
+        assert c.get(earlier_url).status_code == 404
+        assert second_note not in c.get(pair).text
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get("/compare/saved").status_code == 403
+        assert client.get(earlier_url).status_code == 403

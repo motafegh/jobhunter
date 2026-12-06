@@ -497,6 +497,7 @@ def create_app(
             context=_template_context(
                 request,
                 page="shortlist" if triage == "review_later" else "jobs",
+                saved_comparisons_enabled=source_change_enabled and loopback_request(request),
                 jobs=rows,
                 q=q,
                 detail=detail,

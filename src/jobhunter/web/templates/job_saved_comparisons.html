@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Saved comparisons · JobHunter{% endblock %}
+{% block heading %}Saved comparisons{% endblock %}
+{% block eyebrow %}Private · local only{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs?triage=review_later">Back to shortlist</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Saved comparison notes</h2>
+  {% if entries %}
+  <ul class="review-task-list">
+    {% for entry, url in entries %}
+    <li class="review-task">
+      <h3>{% for job_id, title in entry.jobs %}<bdi>{{ title }}</bdi> <small>{{ job_id }}</small>{% if not loop.last %} · {% endif %}{% endfor %}</h3>
+      <p class="field-help">Note revision {{ entry.revision }} · {{ entry.updated_at }}</p>
+      <a class="button ghost" href="{{ url }}#private-comparison-note">Open saved comparison</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">No comparison notes saved yet. Compare saved jobs from the shortlist to write one.</p>
+  {% endif %}
+</section>
+{% endblock %}

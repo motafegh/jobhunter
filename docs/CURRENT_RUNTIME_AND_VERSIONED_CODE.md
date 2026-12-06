@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-06 saved comparison history.** [Fabricated demo](working-memory/2026-12-06_SAVED_COMPARISON_HISTORY.md). Shortlist lists private saved comparisons. Deliberate new note revisions preserve earlier text and source bindings.
+
 **2026-12-06 private comparison note.** [Fabricated demo](working-memory/2026-12-06_PRIVATE_COMPARISON_NOTE.md). Shortlist comparisons can save one manual note for the selected job set and reopen it with the original retained source context.
 
 **2026-12-06 daily task evidence review.** [Fabricated demo](working-memory/2026-12-06_DAILY_TASK_EVIDENCE_REVIEW.md). The private dashboard counts affected task links and opens a review view for comparison, explicit revision moves, and withdrawal unlinking.
