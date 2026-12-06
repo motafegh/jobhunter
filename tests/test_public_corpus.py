@@ -2363,3 +2363,108 @@ def test_saved_checklist_source_recheck_demo(tmp_path: Path):
         assert c.post(route, data=current_form).status_code == 404
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.post(route, data=current_form).status_code == 403
+
+
+def test_saved_checklist_copy_bilingual_demo(tmp_path: Path):
+    import re
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_full_chain(db)
+    source_version, _ = _seed_source(db, native=True)
+    workflow = JobWorkflowStore(db)
+    workflow.set_state(("fa01",), triage_state="review_later", note="Destination private note")
+    workflow.set_state(("en02",), triage_state="review_later", note="Source private note")
+    selected = (
+        workflow.add_review_task("en02", "تمرین پایتون · Review Python examples"),
+        workflow.add_review_task("en02", "بررسی شرایط · Check schedule <fabricated>"),
+    )
+    unselected = workflow.add_review_task("en02", "Fabricated unselected reminder")
+    workflow.review_task_against_source("en02", selected[0], 1, source_version)
+    workflow.update_review_task("en02", selected[0], 2, action="done")
+    original_source = workflow.list_review_tasks("en02")
+    original_note = workflow.get_state("fa01")
+
+    # The operation upgrades an older workflow schema without altering its saved postings.
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("ALTER TABLE job_user_workflow DROP COLUMN checklist_copy_revision")
+
+    app = build_runtime_app(_settings(db))
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    route = "/jobs/fa01/review-tasks/copy"
+
+    def preview(client):
+        result = client.get(route, params={"from_job": "en02"})
+        assert result.status_code == 200 and result.headers["cache-control"] == "no-store"
+        assert "تمرین پایتون · Review Python examples" in result.text
+        assert "&lt;fabricated&gt;" in result.text and "<fabricated>" not in result.text
+        assert "Source private note" not in result.text
+        assert "Destination private note" not in result.text
+        fields = dict(
+            re.findall(r'name="(csrf_token|from_job|token)" value="([^"]+)"', result.text)
+        )
+        assert fields.keys() == {"csrf_token", "from_job", "token"}
+        return fields | {"task": list(selected)}
+
+    with TestClient(app, **opts) as client:
+        assert f'href="{route}"' in client.get("/jobs/fa01").text
+        choose_source = client.get(route)
+        assert choose_source.status_code == 200 and 'value="en02"' in choose_source.text
+        assert "Review Python examples" not in choose_source.text
+        assert client.get(route, params={"from_job": "fa01"}).status_code == 422
+
+        old = preview(client)
+        assert workflow.list_review_tasks("fa01") == ()
+        _revise_source(db)
+        stale = client.post(route, data=old)
+        assert stale.status_code == 409 and workflow.list_review_tasks("fa01") == ()
+
+        form = preview(client)
+        assert client.post(route, data=form | {"csrf_token": "bad"}).status_code == 403
+        repeated_selection = form | {"task": [selected[0], selected[0]]}
+        assert client.post(route, data=repeated_selection).status_code == 422
+        assert client.post(route, data=form | {"task": [selected[0], 99999]}).status_code == 422
+        assert workflow.list_review_tasks("fa01") == ()
+
+        accepted = client.post(route, data=form, follow_redirects=False)
+        assert accepted.status_code == 303 and accepted.headers["location"] == (
+            "/jobs/fa01#review-checklist"
+        )
+        copied = workflow.list_review_tasks("fa01")
+        assert [row.text for row in copied] == [row.text for row in original_source[:2]]
+        assert all(not row.done and row.reviewed_source_version_id is None for row in copied)
+        assert all(
+            row.created_source_version_id == row.current_source_version_id != source_version
+            and row.revision == 1
+            and row.id not in (*selected, unselected)
+            for row in copied
+        )
+        assert workflow.list_review_tasks("en02") == original_source
+        assert workflow.get_state("fa01") == original_note
+        assert client.post(route, data=form).status_code == 409
+        assert workflow.list_review_tasks("fa01") == copied
+
+        # Removing the copies does not revive the accepted preview.
+        for row in copied:
+            workflow.update_review_task(
+                "fa01", row.id, row.revision, action="remove", confirm_remove=True
+            )
+        assert client.post(route, data=form).status_code == 409
+        assert workflow.list_review_tasks("fa01") == ()
+
+        fresh = preview(client)
+        workflow.update_review_task(
+            "en02", unselected, 1, action="edit", text="Changed source task"
+        )
+        assert client.post(route, data=fresh).status_code == 409
+        assert workflow.list_review_tasks("fa01") == ()
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(_settings(db), personal_evidence_enabled=False), **opts) as c:
+        assert c.get(route, params={"from_job": "en02"}).status_code == 404
+        assert c.post(route, data=form).status_code == 404
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get(route, params={"from_job": "en02"}).status_code == 403
+        assert client.post(route, data=form).status_code == 403

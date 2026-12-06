@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Copy checklist items · JobHunter{% endblock %}
+{% block heading %}Copy checklist items{% endblock %}
+{% block eyebrow %}Private · local only{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs/{{ destination.source_job_id|urlencode }}#review-checklist">Back to destination checklist</a>{% endblock %}
+{% block content %}
+{% set copy_path = "/jobs/" ~ destination.source_job_id|urlencode ~ "/review-tasks/copy" %}
+<section class="panel">
+  <h2>Destination</h2>
+  <p><bdi>{{ destination.title_observed or destination.source_job_id }}</bdi> · {{ destination.source_job_id }}</p>
+  {% if preview %}
+  <h3>Source checklist</h3>
+  <p><bdi>{{ preview.source.title_observed or preview.source.source_job_id }}</bdi> · {{ preview.source.source_job_id }} · <a href="{{ copy_path }}">Choose a different job</a></p>
+  {% if not preview.tasks %}
+  <p class="empty-state">This saved posting has no checklist items to copy.</p>
+  {% elif preview.remaining <= 0 %}
+  <p class="empty-state">The destination checklist is full.</p>
+  {% else %}
+  <p class="field-help">Choose the titles to copy as new open tasks. The destination has room for {{ preview.remaining }} more.</p>
+  <form method="post" action="{{ copy_path }}" class="review-task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="from_job" value="{{ preview.source.source_job_id }}">
+    <input type="hidden" name="token" value="{{ preview.token }}">
+    <fieldset>
+      <legend>Checklist items to copy</legend>
+      {% for task in preview.tasks %}
+      <p><label><input type="checkbox" name="task" value="{{ task.id }}"> <bdi>{{ task.task_text }}</bdi></label></p>
+      {% endfor %}
+    </fieldset>
+    <div><button class="button primary" type="submit">Copy selected items</button></div>
+  </form>
+  {% endif %}
+  {% elif choices %}
+  <form method="get" action="{{ copy_path }}" class="review-task-form">
+    <label for="copy-source">Saved job to copy from</label>
+    <select name="from_job" id="copy-source" required>
+      <option value="">Choose a saved job</option>
+      {% for source in choices %}
+      <option value="{{ source.source_job_id }}" dir="auto">{{ source.title_observed or source.source_job_id }} · {{ source.source_job_id }}</option>
+      {% endfor %}
+    </select>
+    <div><button class="button primary" type="submit">Preview checklist</button></div>
+  </form>
+  {% else %}
+  <p class="empty-state">Save another posting before copying checklist items.</p>
+  {% endif %}
+</section>
+{% endblock %}

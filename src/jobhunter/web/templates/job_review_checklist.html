@@ -3,6 +3,9 @@
     <a class="button ghost" href="/jobs?triage=review_later">Back to shortlist</a>
   </div>
   <p class="muted">Your own tasks and questions, not employer statements or semantic evidence. Completion means you marked a reminder done, not that a requirement is satisfied. Tasks belong to this posting and remain if its source or triage changes. Nothing is sent or publicly exported.</p>
+  {% if source_change_enabled and workflow.triage_state == 'review_later' %}
+  <p><a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}/review-tasks/copy">Copy items from a saved job</a></p>
+  {% endif %}
   <p class="field-help">{{ review_tasks|rejectattr('done')|list|length }} open · {{ review_tasks|selectattr('done')|list|length }} done</p>
   <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks" class="review-task-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

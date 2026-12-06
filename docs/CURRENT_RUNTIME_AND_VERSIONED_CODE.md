@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-06 saved checklist copy.** [Fabricated demo](working-memory/2026-12-06_SAVED_CHECKLIST_COPY.md). A saved posting can preview another saved checklist and copy selected titles into new open tasks with destination source context.
+
 **2026-12-06 saved checklist source recheck.** [Fabricated demo](working-memory/2026-12-06_SAVED_CHECKLIST_SOURCE_RECHECK.md). Explicit local review records the displayed retained source on the task. Newer source revisions reopen changed context.
 
 **2026-12-05 saved posting source comparison.** [Fabricated demo](working-memory/2026-12-05_SAVED_POSTING_SOURCE_CHANGE.md). A saved posting’s checklist can compare its task creation source with the latest retained parsed source.

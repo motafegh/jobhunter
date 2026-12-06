@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import sqlite3
 from contextlib import closing
@@ -73,6 +74,15 @@ class ReviewTask:
 
 
 @dataclass(frozen=True, slots=True)
+class ReviewTaskCopyPreview:
+    source: sqlite3.Row
+    destination: sqlite3.Row
+    tasks: tuple[sqlite3.Row, ...]
+    remaining: int
+    token: str
+
+
+@dataclass(frozen=True, slots=True)
 class RetainedPostingSource:
     version_id: int
     fetched_at: str
@@ -117,6 +127,7 @@ class ReviewTaskSummary:
 
 
 REVIEW_TASK_SUMMARY_BATCH_SIZE = 500
+_MAX_REVIEW_TASKS = 100
 
 
 class ReviewTaskConflict(ValueError):
@@ -160,6 +171,7 @@ class JobWorkflowStore:
                         )
                     ),
                     note TEXT,
+                    checklist_copy_revision INTEGER NOT NULL DEFAULT 0,
                     updated_at TEXT NOT NULL,
                     FOREIGN KEY(job_posting_id) REFERENCES job_postings(id)
                 );
@@ -182,19 +194,24 @@ class JobWorkflowStore:
                 """
             )
 
-            if not self._has_reviewed_source_column(connection):
-                connection.execute("BEGIN IMMEDIATE")
-                if not self._has_reviewed_source_column(connection):
-                    connection.execute(
-                        "ALTER TABLE job_user_review_tasks ADD COLUMN "
-                        "reviewed_source_version_id INTEGER REFERENCES job_detail_versions(id)"
-                    )
+            for table, field, declaration in (
+                (
+                    "job_user_review_tasks", "reviewed_source_version_id",
+                    "INTEGER REFERENCES job_detail_versions(id)",
+                ),
+                ("job_user_workflow", "checklist_copy_revision", "INTEGER NOT NULL DEFAULT 0"),
+            ):
+                if self._has_column(connection, table, field):
+                    continue
+                if not connection.in_transaction:
+                    connection.execute("BEGIN IMMEDIATE")
+                if not self._has_column(connection, table, field):
+                    connection.execute(f"ALTER TABLE {table} ADD COLUMN {field} {declaration}")
 
     @staticmethod
-    def _has_reviewed_source_column(connection: sqlite3.Connection) -> bool:
+    def _has_column(connection: sqlite3.Connection, table: str, field: str) -> bool:
         return any(
-            row["name"] == "reviewed_source_version_id"
-            for row in connection.execute("PRAGMA table_info(job_user_review_tasks)")
+            row["name"] == field for row in connection.execute(f"PRAGMA table_info({table})")
         )
 
     def set_state(
@@ -435,6 +452,124 @@ class JobWorkflowStore:
             )
             return result.rowcount == 1
 
+    @staticmethod
+    def _saved_checklist_posting(connection: sqlite3.Connection, source_job_id: str) -> sqlite3.Row:
+        posting = connection.execute(
+            """
+            SELECT p.id, p.source_job_id, p.title_observed, w.updated_at, w.checklist_copy_revision,
+                   (SELECT MAX(v.id) FROM job_detail_versions AS v
+                    WHERE v.job_posting_id = p.id) AS current_source_version_id
+            FROM job_postings AS p
+            JOIN job_user_workflow AS w ON w.job_posting_id = p.id
+            WHERE p.source = 'jobinja' AND p.source_job_id = ? AND w.triage_state = 'review_later'
+            """,
+            (source_job_id,),
+        ).fetchone()
+        if posting is None:
+            raise LookupError("Saved posting not found.")
+        return posting
+
+    def checklist_copy_sources(
+        self, destination_id: str
+    ) -> tuple[sqlite3.Row, tuple[sqlite3.Row, ...]]:
+        self.initialize()
+        with closing(self._connect()) as connection:
+            connection.execute("BEGIN")
+            destination = self._saved_checklist_posting(connection, destination_id)
+            sources = connection.execute(
+                """
+                SELECT p.source_job_id, p.title_observed
+                FROM job_postings AS p
+                JOIN job_user_workflow AS w ON w.job_posting_id = p.id
+                WHERE p.source = 'jobinja' AND p.id != ? AND w.triage_state = 'review_later'
+                ORDER BY p.title_observed, p.source_job_id
+                """,
+                (destination["id"],),
+            ).fetchall()
+        return destination, tuple(sources)
+
+    @classmethod
+    def _checklist_copy_preview(
+        cls, connection: sqlite3.Connection, destination_id: str, source_id: str, key: bytes
+    ) -> ReviewTaskCopyPreview:
+        if source_id == destination_id:
+            raise ValueError("Choose a different saved job to copy from.")
+        source = cls._saved_checklist_posting(connection, source_id)
+        destination = cls._saved_checklist_posting(connection, destination_id)
+        tasks = connection.execute(
+            "SELECT id, revision, task_text FROM job_user_review_tasks "
+            "WHERE job_posting_id = ? ORDER BY id",
+            (source["id"],),
+        ).fetchall()
+        existing = connection.execute(
+            "SELECT id, revision FROM job_user_review_tasks WHERE job_posting_id = ? ORDER BY id",
+            (destination["id"],),
+        ).fetchall()
+        snapshot = (
+            tuple(source),
+            tuple(destination),
+            [tuple(task) for task in tasks],
+            [tuple(task) for task in existing],
+        )
+        token = hmac.digest(key, json.dumps(snapshot).encode(), "sha256").hex()
+        return ReviewTaskCopyPreview(
+            source, destination, tuple(tasks), _MAX_REVIEW_TASKS - len(existing), token
+        )
+
+    def preview_checklist_copy(
+        self, destination_id: str, source_id: str, *, key: bytes
+    ) -> ReviewTaskCopyPreview:
+        self.initialize()
+        with closing(self._connect()) as connection:
+            connection.execute("BEGIN")
+            return self._checklist_copy_preview(connection, destination_id, source_id, key)
+
+    def copy_checklist_tasks(
+        self,
+        destination_id: str,
+        source_id: str,
+        task_ids: list[int],
+        *,
+        token: str,
+        key: bytes,
+    ) -> None:
+        selected = set(task_ids)
+        if not task_ids or len(task_ids) > _MAX_REVIEW_TASKS or len(selected) != len(task_ids):
+            raise ValueError("Choose one or more distinct checklist items.")
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            preview = self._checklist_copy_preview(connection, destination_id, source_id, key)
+            if not hmac.compare_digest(token.encode(), preview.token.encode()):
+                raise ReviewTaskConflict("Preview changed or was already used. Open a new preview.")
+            chosen = [task for task in preview.tasks if task["id"] in selected]
+            if len(chosen) != len(selected):
+                raise ValueError("Choose only items from the selected saved job.")
+            if len(chosen) > preview.remaining:
+                raise ValueError("The destination would exceed the 100-item checklist limit.")
+            now = datetime.now(UTC).isoformat()
+            destination = preview.destination
+            connection.executemany(
+                """
+                INSERT INTO job_user_review_tasks(
+                    job_posting_id, task_text, created_at, updated_at, created_source_version_id
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        destination["id"], self._task_text(task["task_text"]), now, now,
+                        destination["current_source_version_id"],
+                    )
+                    for task in chosen
+                ],
+            )
+            connection.execute(
+                "UPDATE job_user_workflow "
+                "SET checklist_copy_revision = checklist_copy_revision + 1 "
+                "WHERE job_posting_id = ?",
+                (destination["id"],),
+            )
+
     def review_task_summaries(
         self, source_job_ids: tuple[str, ...]
     ) -> dict[str, ReviewTaskSummary]:
@@ -487,7 +622,7 @@ class JobWorkflowStore:
                 "SELECT COUNT(*) FROM job_user_review_tasks WHERE job_posting_id = ?",
                 (posting["id"],),
             ).fetchone()[0]
-            if count >= 100:
+            if count >= _MAX_REVIEW_TASKS:
                 raise ValueError("At most 100 review tasks may be kept per posting.")
             now = datetime.now(UTC).isoformat()
             cursor = connection.execute(

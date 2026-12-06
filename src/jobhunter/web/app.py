@@ -401,6 +401,7 @@ def create_app(
         analysis_model=settings.effective_analysis_lm_studio_model(),
     )
     personal_evidence = PersonalEvidenceStore(settings.database_path)
+    checklist_copy_key = secrets.token_bytes(32)
     app.mount("/static", StaticFiles(directory=str(_WEB_DIR / "static")), name="static")
 
     @app.middleware("http")
@@ -586,11 +587,14 @@ def create_app(
             ),
         )
 
-    def require_source_change(request: Request, task_id: int) -> None:
+    def require_private_checklist(request: Request, feature: str) -> None:
         if not source_change_enabled:
-            raise HTTPException(404, "Checklist source comparison is disabled in network mode.")
+            raise HTTPException(404, f"{feature} is disabled in network mode.")
         if not loopback_request(request):
-            raise HTTPException(403, "Checklist source comparison is available on loopback only.")
+            raise HTTPException(403, f"{feature} is available on loopback only.")
+
+    def require_source_change(request: Request, task_id: int) -> None:
+        require_private_checklist(request, "Checklist source comparison")
         if not 1 <= task_id <= 2**63 - 1:
             raise HTTPException(404, "Saved posting checklist task not found.")
 
@@ -640,6 +644,60 @@ def create_app(
             raise HTTPException(422, str(exc)) from exc
         return RedirectResponse(
             url=f"/jobs/{quote(source_job_id, safe='')}#review-task-{task_id}", status_code=303
+        )
+
+    @app.get("/jobs/{source_job_id}/review-tasks/copy", response_class=HTMLResponse)
+    def preview_checklist_copy(request: Request, source_job_id: str, from_job: str = ""):
+        require_private_checklist(request, "Checklist copy")
+        store = JobWorkflowStore(settings.database_path)
+        try:
+            if from_job:
+                preview = store.preview_checklist_copy(
+                    source_job_id, from_job, key=checklist_copy_key
+                )
+                destination, choices = preview.destination, ()
+            else:
+                destination, choices = store.checklist_copy_sources(source_job_id)
+                preview = None
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_checklist_copy.html",
+            context=_template_context(
+                request,
+                page="jobs",
+                destination=destination,
+                choices=choices,
+                preview=preview,
+            ),
+        )
+
+    @app.post("/jobs/{source_job_id}/review-tasks/copy")
+    def copy_checklist_tasks(
+        request: Request,
+        source_job_id: str,
+        csrf_token: Annotated[str, Form()],
+        from_job: Annotated[str, Form()],
+        token: Annotated[str, Form(pattern=r"^[0-9a-f]{64}$")],
+        task: Annotated[list[int], Form(max_length=100)],
+    ):
+        require_private_checklist(request, "Checklist copy")
+        _csrf(request, csrf_token)
+        try:
+            JobWorkflowStore(settings.database_path).copy_checklist_tasks(
+                source_job_id, from_job, task, token=token, key=checklist_copy_key
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return RedirectResponse(
+            url=f"/jobs/{quote(source_job_id, safe='')}#review-checklist", status_code=303
         )
 
     @app.get("/searches", response_class=HTMLResponse)
