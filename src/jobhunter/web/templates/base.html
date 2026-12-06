@@ -63,6 +63,12 @@
           {% block topbar_actions %}{% endblock %}
         </div>
       </header>
+      {% if request.app.state.first_use_demo %}
+      <p class="notice"><strong>Offline demo · fabricated postings.</strong>
+        <a href="/jobs#quick-add">Quick Add</a> accepts <code>{{ request.app.state.first_use_demo[0] }}</code> to load samples.
+        Use <code>{{ request.app.state.first_use_demo[1] }}</code> after setting aside the Persian posting.
+      </p>
+      {% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>

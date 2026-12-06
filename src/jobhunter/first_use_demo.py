@@ -1,0 +1,163 @@
+"""Start the first-use walkthrough with fabricated pages in a temporary profile."""
+
+from __future__ import annotations
+
+import json
+import socket
+from datetime import date, timedelta
+from html import escape
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import httpx
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.responses import PlainTextResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from jobhunter.config import Settings
+from jobhunter.search_registry import build_jobinja_keyword_url
+from jobhunter.sources import JobinjaClient
+from jobhunter.web.app import create_app
+from jobhunter.web.common import loopback_request
+from jobhunter.web.comparison import register_comparison_routes
+
+_SEARCH = "demo python"
+_EDIT = "demo python update"
+_COMPANY = "Fable Workshop (fabricated)"
+_EN_JOB = "/companies/fable-workshop/jobs/demo-en"
+_FA_JOB = "/companies/fable-workshop/jobs/demo-fa"
+_JOB_PATHS = ("/jobs/demo-en", "/jobs/demo-fa")
+
+
+def _posting(title: str, description: str, deadline: date | None = None) -> str:
+    fields = {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        "title": title,
+        "description": description,
+        "hiringOrganization": {"@type": "Organization", "name": _COMPANY},
+    }
+    if deadline is not None:
+        fields["validThrough"] = deadline.isoformat()
+    return (
+        '<!doctype html><meta charset="utf-8"><script type="application/ld+json">'
+        f'{json.dumps(fields, ensure_ascii=False)}</script><h1>{escape(title)}</h1>'
+    )
+
+
+def _sample_transport(today: date) -> httpx.MockTransport:
+    sunday = today + timedelta(days=6 - today.weekday())
+    original = _posting(
+        "کارشناس خودکارسازی پایتون",
+        "با پایتون گزارش‌های هفتگی تهیه کنید. کار به‌صورت حضوری است.",
+        sunday,
+    )
+    edited = _posting(
+        "کارشناس خودکارسازی پایتون",
+        "با پایتون گزارش‌های هفتگی تهیه کنید. اکنون کار به‌صورت ترکیبی است.",
+        sunday + timedelta(days=7),
+    )
+    english = _posting(
+        "Python Reporting Associate",
+        "Maintain a small Python reporting pipeline. The team works remotely.",
+    )
+    html_headers = {"Content-Type": "text/html; charset=utf-8"}
+    source_edited = False
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        nonlocal source_edited
+        url = str(request.url)
+        if url == build_jobinja_keyword_url(_SEARCH):
+            paths = (_EN_JOB, _FA_JOB)
+        elif url == build_jobinja_keyword_url(_EDIT):
+            source_edited = True
+            paths = (_FA_JOB,)
+        else:
+            body = {
+                f"https://jobinja.ir{_EN_JOB}": english,
+                f"https://jobinja.ir{_FA_JOB}": edited if source_edited else original,
+            }.get(url)
+            if body is None:
+                return httpx.Response(404, text="Unknown fabricated page.")
+            return httpx.Response(200, text=body, headers=html_headers)
+        links = "".join(f'<a href="{path}">{path.rsplit("/", 1)[-1]}</a>' for path in paths)
+        return httpx.Response(
+            200, text=f"<!doctype html><html><body>{links}</body></html>", headers=html_headers
+        )
+
+    return httpx.MockTransport(serve)
+
+
+def create_demo_app(profile: Path) -> FastAPI:
+    """Use only the supplied empty directory, with no inherited configuration."""
+    if not profile.is_dir() or any(profile.iterdir()):
+        raise ValueError("The first-use demo needs an empty directory.")
+    today = date.today()
+    settings = Settings(data_dir=profile.resolve(), jobinja_request_delay_seconds=0)
+    client = JobinjaClient(
+        user_agent="JobHunter fabricated first-use demo",
+        timeout_seconds=1,
+        max_retries=0,
+        transport=_sample_transport(today),
+    )
+    app = create_app(settings, quick_add_client=client)
+    register_comparison_routes(app, settings)
+    app.state.first_use_demo = (_SEARCH, _EDIT)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
+
+    read_paths = {
+        "/", "/jobs", "/compare", "/compare/saved", "/weekly-planning",
+        "/shortlist/set-aside", "/employer-deadlines", "/operations",
+        *_JOB_PATHS, *(f"{job}/employer-deadline" for job in _JOB_PATHS),
+    }
+    write_paths = {
+        "/actions/quick-add", "/compare/note",
+        *(f"{job}/{action}" for job in _JOB_PATHS for action in (
+            "shortlist", "review-tasks", "employer-deadline", "shortlist-planning",
+        )),
+    }
+
+    @app.middleware("http")
+    async def allow_demo_routes(request: Request, call_next):
+        path = request.url.path
+        if not loopback_request(request):
+            return PlainTextResponse("The demo runs on loopback only.", status_code=403)
+        if request.method == "GET" and (
+            path in read_paths or path.startswith(("/static/", "/operations/", "/api/operations/"))
+        ):
+            return await call_next(request)
+        if request.method == "POST" and path in write_paths:
+            if path == "/actions/quick-add":
+                await request.body()
+                async with request.form() as form:
+                    if (
+                        form.get("value") not in (_SEARCH, _EDIT)
+                        or form.get("pages") != "1"
+                        or form.get("detail_limit") != "2"
+                    ):
+                        return PlainTextResponse(
+                            f'Use "{_SEARCH}" or "{_EDIT}", with 1 page and 2 details.',
+                            status_code=422,
+                        )
+                # The normal Quick Add handles validation, acquisition, and persistence.
+            return await call_next(request)
+        return PlainTextResponse("This action is outside the offline demo.", status_code=404)
+
+    return app
+
+
+def main() -> None:
+    with TemporaryDirectory(prefix="jobhunter-first-use-") as directory, socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        print(f"JobHunter offline demo: http://127.0.0.1:{port}/", flush=True)
+        print("Press Ctrl+C to stop and discard the demo profile.", flush=True)
+        server = uvicorn.Server(uvicorn.Config(
+            create_demo_app(Path(directory)), host="127.0.0.1", port=port, access_log=False,
+        ))
+        server.run(sockets=[sock])
+
+
+if __name__ == "__main__":
+    main()

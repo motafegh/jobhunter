@@ -8,7 +8,9 @@ It is designed as more than a scraper or generic LLM wrapper. JobHunter combines
 
 The browser application is the primary repeated-use interface. The CLI exposes the same services and durable state for automation, debugging, review, and advanced workflows.
 
-**Start here:** [offline evidence walkthrough](docs/demo/README.md) (fabricated, no application install or database), then [local setup](docs/DEVELOPMENT_AND_LOCAL_SETUP.md) if you want to run the application.
+**Try JobHunter with fabricated jobs:** [Launch the offline first-use demo](docs/demo/FIRST_USE.md) in a fresh temporary profile.
+
+**Inspect the evidence format:** [offline evidence walkthrough](docs/demo/README.md) (fabricated, no application install or database), then [local setup](docs/DEVELOPMENT_AND_LOCAL_SETUP.md) if you want to run the application.
 
 **Project status:** [current runtime and versioned code](docs/CURRENT_RUNTIME_AND_VERSIONED_CODE.md), [execution tracker and gates](docs/P16_SEMANTIC_ARCHITECTURE_EVOLUTION_PLAN.md), and [latest handoff](docs/WORKING_MEMORY.md) are the durable pointers for current contracts, active work and dated evidence. Historical decisions are not instructions to restart completed work.
 

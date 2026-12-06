@@ -54,7 +54,12 @@
 </section>
 {% endif %}
 
-{% if not from_shortlist and not comparison.options %}<section class="panel empty-state">No accepted/current English analysis is available yet. Pending, rejected or stale analyses do not supply comparison facts. <a class="text-link" href="/jobs">Inspect the job catalog</a>.</section>
+{% if not from_shortlist and not comparison.options %}
+<section class="panel empty-state">
+  <p>No accepted/current English analysis is available yet. You can compare the original posting text from your shortlist.</p>
+  <p>Use <strong>Save for later</strong> on two postings in the <a href="/jobs">job catalog</a>, then select them on the shortlist.</p>
+  <a class="button ghost" href="/jobs?triage=review_later">Compare saved postings offline</a>
+</section>
 {% elif not from_shortlist and not comparison.jobs %}<section class="panel empty-state">Select jobs above to compare their requirements and work without opening separate documents. Only jobs with accepted/current claim evidence are offered.</section>{% endif %}
 
 {% if note_allowed %}

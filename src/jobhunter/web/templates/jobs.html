@@ -21,12 +21,16 @@
   <p class="muted">The shortlist is your existing Review later triage state. Saving selects that state; removing resets it to Unreviewed. Notes stay intact. These marks stay in this local runtime and do not apply, contact employers, or change job evidence.</p>
 </section>
 {% if triage != 'review_later' %}
-<section class="panel quick-add-panel">
+<section class="panel quick-add-panel" id="quick-add">
   <div class="panel-header">
     <div><p class="eyebrow">Direct intake</p><h2>Quick Add</h2></div>
     <span class="badge">Jobinja only</span>
   </div>
+  {% if request.app.state.first_use_demo %}
+  <p class="muted">Use one of the demo searches above. Search results and posting pages come from fabricated local samples.</p>
+  {% else %}
   <p class="muted">Paste a public Jobinja job URL, a Jobinja search-results URL, or type a Persian/English search phrase. JobHunter detects the input type and uses the same bounded acquisition pipeline.</p>
+  {% endif %}
   <form class="quick-add-form" method="post" action="/actions/quick-add" data-operation-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label class="quick-add-input">
@@ -35,7 +39,7 @@
       <small class="field-help">A direct job URL is saved and fetched immediately. A search URL or keyword discovers matches first.</small>
     </label>
     <label><span>Search pages</span><input name="pages" type="number" min="1" max="3" value="1"><small class="field-help">Used only for keyword/search URLs.</small></label>
-    <label><span>Full details</span><input name="detail_limit" type="number" min="0" max="20" value="5"><small class="field-help">0 means discovery only.</small></label>
+    <label><span>Full details</span><input name="detail_limit" type="number" min="0" max="20" value="{{ 2 if request.app.state.first_use_demo else 5 }}"><small class="field-help">0 means discovery only.</small></label>
     <label class="check-label">
       <input name="translate_after" type="checkbox" value="true" {% if not translation_enabled %}disabled{% endif %}>
       <span>Process fetched jobs fully</span><small class="field-help">Build/reuse English v2, then run the canonical English-projection analysis on successfully fetched jobs.</small>

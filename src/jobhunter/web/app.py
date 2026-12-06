@@ -91,9 +91,11 @@ def _observation_store(settings: Settings) -> JobDetailObservationStore:
     return JobDetailObservationStore(settings.database_path)
 
 
-def _detail_service(settings: Settings) -> JobinjaDetailService:
+def _detail_service(
+    settings: Settings, *, client: JobinjaClient | None = None
+) -> JobinjaDetailService:
     return JobinjaDetailService(
-        client=_jobinja_client(settings),
+        client=client if client is not None else _jobinja_client(settings),
         evidence_store=EvidenceStore(settings.evidence_dir),
         store=JobHunterStore(settings.database_path),
         observation_store=_observation_store(settings),
@@ -101,16 +103,20 @@ def _detail_service(settings: Settings) -> JobinjaDetailService:
     )
 
 
-def _batch_service(settings: Settings) -> JobinjaBatchFetchService:
+def _batch_service(
+    settings: Settings, *, client: JobinjaClient | None = None
+) -> JobinjaBatchFetchService:
     return JobinjaBatchFetchService(
-        detail_service=_detail_service(settings),
+        detail_service=_detail_service(settings, client=client),
         request_delay_seconds=settings.jobinja_request_delay_seconds,
     )
 
 
-def _discovery_service(settings: Settings, *, request_budget: int) -> JobinjaDiscoveryService:
+def _discovery_service(
+    settings: Settings, *, request_budget: int, client: JobinjaClient | None = None
+) -> JobinjaDiscoveryService:
     return JobinjaDiscoveryService(
-        client=_jobinja_client(settings),
+        client=client if client is not None else _jobinja_client(settings),
         evidence_store=EvidenceStore(settings.evidence_dir),
         store=JobHunterStore(settings.database_path),
         request_delay_seconds=settings.jobinja_request_delay_seconds,
@@ -395,6 +401,7 @@ def create_app(
     *,
     operations: WebOperationManager | None = None,
     source_change_enabled: bool = True,
+    quick_add_client: JobinjaClient | None = None,
 ) -> FastAPI:
     """Build the local browser application around an already validated Settings object."""
 
@@ -1287,7 +1294,9 @@ def create_app(
                 store = JobHunterStore(settings.database_path)
                 store.initialize()
                 upserted = store.upsert_job(job=target.job, observed_at=datetime.now(UTC))
-                detail_summary = _batch_service(settings).run((target.job.source_job_id,))
+                detail_summary = _batch_service(settings, client=quick_add_client).run(
+                    (target.job.source_job_id,)
+                )
                 successful_ids = tuple(item.source_job_id for item in detail_summary.results)
                 state = "new local job" if upserted.is_new else "already known locally"
                 output = "\n".join(
@@ -1317,7 +1326,9 @@ def create_app(
                 )
 
             assert target.search_url is not None
-            discovery = _discovery_service(settings, request_budget=pages).run(
+            discovery = _discovery_service(
+                settings, request_budget=pages, client=quick_add_client
+            ).run(
                 (
                     DiscoverySearch(
                         name=target.search_name(),
@@ -1348,7 +1359,7 @@ def create_app(
                         WebOperationLink(label="Open Phase-1 report", url="/report"),
                     ),
                 )
-            detail_summary = _batch_service(settings).run(selected_ids)
+            detail_summary = _batch_service(settings, client=quick_add_client).run(selected_ids)
             successful_ids = tuple(item.source_job_id for item in detail_summary.results)
             output += "\n\n" + format_batch_fetch_summary(detail_summary)
             processing = _complete_processing_result(

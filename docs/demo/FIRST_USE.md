@@ -1,0 +1,42 @@
+# Try JobHunter offline
+
+With JobHunter installed, run this command in the same Python environment.
+
+```bash
+python -m jobhunter.first_use_demo
+```
+
+Open the loopback URL printed in the terminal. The demo starts with an empty
+temporary profile and a free port. It uses built-in fabricated pages and
+discards the profile on normal shutdown with **Ctrl+C**. Your usual
+configuration and database are outside the demo.
+
+1. Open **Jobs → Quick Add**. Search for `demo python` with the default one
+   page and two details. When it finishes, return to **Jobs**. Use **Save for
+   later** on both the English and Persian postings.
+2. Open **Shortlist**, select the two postings and choose **Compare selected
+   jobs**. Read their original descriptions, then enter and save a short
+   comparison note about the different work arrangements.
+3. Open the Persian posting, **کارشناس خودکارسازی پایتون**. In **Review
+   checklist**, add a task and choose today as your private due date. Open
+   **Employer deadline** and record the date shown in **Captured valid-through
+   field**. **Weekly planning** now shows the two dates in separate sections.
+4. Choose **Set aside** on the Persian posting. From **Quick Add**, search
+   for `demo python update` to load a revised copy of that posting. It now
+   describes hybrid work and shows a later employer deadline.
+5. Open **Shortlist → Set-aside postings**. The original saved deadline shows
+   **Changed source**. Follow **Recheck deadline source** to see the new
+   posting and the original saved date. Return to the set-aside list and
+   select **Bring back**. Weekly planning shows the task and the original
+   date again, with the deadline still flagged for recheck.
+
+## Walkthrough check
+
+The implementing AI assistant walked through the rendered pages and submitted the
+local forms. The **Compare requirements** view was empty with source-only
+samples and offered no direct route to their offline comparison. Its empty
+state now explains how to save two postings and links to Shortlist.
+
+```bash
+python -m pytest -q -W error tests/test_first_use_demo.py
+```
