@@ -91,6 +91,23 @@ def comparison_note_token(
     return hmac.digest(key, payload, "sha256").hex()
 
 
+@dataclass(frozen=True, slots=True)
+class EmployerDeadline:
+    job_id: str
+    title: str
+    date: str | None
+    source_version_id: int | None
+    context: str | None
+    revision: int
+
+
+def employer_deadline_token(
+    key: bytes, job_id: str, revision: int, source: tuple[int, str, str]
+) -> str:
+    payload = json.dumps((job_id, revision, source)).encode()
+    return hmac.digest(key, payload, "sha256").hex()
+
+
 def comparison_selection_key(job_ids: tuple[str, ...]) -> str:
     if not 2 <= len(job_ids) <= 3 or len(set(job_ids)) != len(job_ids) or not all(job_ids):
         raise ValueError("Select two or three distinct saved jobs.")
@@ -211,7 +228,7 @@ def task_review_date() -> date:
     return date.today()
 
 
-def _task_due_date(value: str) -> str | None:
+def _optional_calendar_date(value: str) -> str | None:
     if not value:
         return None
     try:
@@ -219,7 +236,7 @@ def _task_due_date(value: str) -> str | None:
             return value
     except ValueError:
         pass
-    raise ValueError("Enter a valid due date in YYYY-MM-DD format, or leave it blank.")
+    raise ValueError("Enter a valid calendar date in YYYY-MM-DD format.")
 
 
 REVIEW_TASK_SUMMARY_BATCH_SIZE = 500
@@ -290,6 +307,15 @@ class JobWorkflowStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_job_user_review_tasks_posting
                 ON job_user_review_tasks(job_posting_id, id);
+
+                CREATE TABLE IF NOT EXISTS job_user_employer_deadlines (
+                    job_posting_id INTEGER PRIMARY KEY REFERENCES job_postings(id),
+                    deadline_date TEXT,
+                    source_version_id INTEGER,
+                    content_sha256 TEXT,
+                    semantic_sha256 TEXT,
+                    revision INTEGER NOT NULL CHECK(revision >= 1)
+                );
 
                 CREATE TABLE IF NOT EXISTS job_user_comparison_notes (
                     selection_key TEXT PRIMARY KEY,
@@ -683,7 +709,7 @@ class JobWorkflowStore:
             return result.rowcount == 1
 
     @staticmethod
-    def _saved_checklist_posting(connection: sqlite3.Connection, source_job_id: str) -> sqlite3.Row:
+    def _saved_workflow_posting(connection: sqlite3.Connection, source_job_id: str) -> sqlite3.Row:
         posting = connection.execute(
             """
             SELECT p.id, p.source_job_id, p.title_observed, w.updated_at, w.checklist_copy_revision,
@@ -718,6 +744,106 @@ class JobWorkflowStore:
     @staticmethod
     def _comparison_source_identity(row: sqlite3.Row) -> tuple[int, str, str]:
         return (row["id"], row["content_sha256"], row["semantic_sha256"])
+
+    def _employer_deadlines(
+        self, source_job_id: str | None = None
+    ) -> tuple[EmployerDeadline, ...]:
+        if not self._database_path.is_file():
+            return ()
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            if not self._has_column(connection, "job_user_employer_deadlines", "deadline_date"):
+                return ()
+            rows = connection.execute(
+                """
+                SELECT p.source_job_id, p.title_observed, d.*
+                FROM job_user_employer_deadlines AS d
+                JOIN job_postings AS p ON p.id = d.job_posting_id
+                JOIN job_user_workflow AS w ON w.job_posting_id = p.id
+                WHERE p.source = 'jobinja' AND w.triage_state = 'review_later'
+                  AND ((? IS NULL AND d.deadline_date IS NOT NULL) OR p.source_job_id = ?)
+                ORDER BY d.deadline_date, p.source_job_id
+                """,
+                (source_job_id, source_job_id),
+            ).fetchall()
+            deadlines = []
+            for row in rows:
+                job_id = row["source_job_id"]
+                pinned = (row["source_version_id"], row["content_sha256"], row["semantic_sha256"])
+                context = None
+                if row["deadline_date"] is not None:
+                    recorded = self._comparison_source_row(connection, job_id, pinned[0])
+                    latest = self._comparison_source_row(connection, job_id)
+                    if recorded is None or self._comparison_source_identity(recorded) != pinned:
+                        context = "Missing source"
+                    elif latest is None or self._comparison_source_identity(latest) != pinned:
+                        context = "Changed source"
+                    else:
+                        context = "Current source"
+                deadlines.append(EmployerDeadline(
+                    job_id, row["title_observed"] or job_id, row["deadline_date"],
+                    row["source_version_id"], context, row["revision"],
+                ))
+            return tuple(deadlines)
+
+    def list_employer_deadlines(self) -> tuple[EmployerDeadline, ...]:
+        return self._employer_deadlines()
+
+    def get_employer_deadline(self, source_job_id: str) -> EmployerDeadline | None:
+        return next(iter(self._employer_deadlines(source_job_id)), None)
+
+    def set_employer_deadline(
+        self,
+        source_job_id: str,
+        deadline_date: str | None,
+        *,
+        revision: int,
+        token: str,
+        key: bytes,
+    ) -> None:
+        """Store an explicit date against the displayed revision, or clear the entry."""
+        due = None if deadline_date is None else _optional_calendar_date(deadline_date)
+        if deadline_date is not None and due is None:
+            raise ValueError("Enter the employer-stated deadline.")
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            posting = self._saved_workflow_posting(connection, source_job_id)
+            existing = connection.execute(
+                "SELECT revision FROM job_user_employer_deadlines WHERE job_posting_id = ?",
+                (posting["id"],),
+            ).fetchone()
+            expected_revision = existing["revision"] if existing is not None else 0
+            if revision != expected_revision:
+                raise ReviewTaskConflict("The recorded deadline changed. Open the posting again.")
+            source = (None, None, None)
+            if due is not None:
+                latest = self._comparison_source_row(connection, source_job_id)
+                if latest is None or latest["parse_status"] != "parsed":
+                    raise ReviewTaskConflict("The current parsed source revision is unavailable.")
+                source = self._comparison_source_identity(latest)
+                expected = employer_deadline_token(key, source_job_id, revision, source)
+                if not hmac.compare_digest(token.encode(), expected.encode()):
+                    raise ReviewTaskConflict("The displayed source changed. Review it again.")
+            elif existing is None:
+                return
+            connection.execute(
+                """
+                INSERT INTO job_user_employer_deadlines(
+                    job_posting_id, deadline_date, source_version_id, content_sha256,
+                    semantic_sha256, revision
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(job_posting_id) DO UPDATE SET
+                    deadline_date = excluded.deadline_date,
+                    source_version_id = excluded.source_version_id,
+                    content_sha256 = excluded.content_sha256,
+                    semantic_sha256 = excluded.semantic_sha256,
+                    revision = excluded.revision
+                """,
+                (posting["id"], due, *source, revision + 1),
+            )
 
     def list_comparison_notes(self) -> tuple[SavedComparisonEntry, ...]:
         """Read saved selections and display labels without opening note bodies."""
@@ -862,7 +988,7 @@ class JobWorkflowStore:
         self.initialize()
         with closing(self._connect()) as connection:
             connection.execute("BEGIN")
-            destination = self._saved_checklist_posting(connection, destination_id)
+            destination = self._saved_workflow_posting(connection, destination_id)
             sources = connection.execute(
                 """
                 SELECT p.source_job_id, p.title_observed
@@ -881,8 +1007,8 @@ class JobWorkflowStore:
     ) -> ReviewTaskCopyPreview:
         if source_id == destination_id:
             raise ValueError("Choose a different saved job to copy from.")
-        source = cls._saved_checklist_posting(connection, source_id)
-        destination = cls._saved_checklist_posting(connection, destination_id)
+        source = cls._saved_workflow_posting(connection, source_id)
+        destination = cls._saved_workflow_posting(connection, destination_id)
         tasks = connection.execute(
             "SELECT id, revision, task_text FROM job_user_review_tasks "
             "WHERE job_posting_id = ? ORDER BY id",
@@ -1008,7 +1134,7 @@ class JobWorkflowStore:
 
     def add_review_task(self, source_job_id: str, text: str, *, due_date: str = "") -> int:
         value = self._task_text(text)
-        due = _task_due_date(due_date)
+        due = _optional_calendar_date(due_date)
         self.initialize()
         with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -1050,7 +1176,7 @@ class JobWorkflowStore:
         if action == "remove" and not confirm_remove:
             raise ValueError("Confirm removal of this task first.")
         value = self._task_text(text) if action == "edit" else None
-        due = _task_due_date(due_date) if action == "due_date" else None
+        due = _optional_calendar_date(due_date) if action == "due_date" else None
         self.initialize()
         with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")

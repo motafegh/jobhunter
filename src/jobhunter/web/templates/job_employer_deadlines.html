@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Employer deadlines · JobHunter{% endblock %}
+{% block heading %}Employer deadlines{% endblock %}
+{% block eyebrow %}Saved postings · private local records{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs?triage=review_later">Back to shortlist</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Recorded employer deadlines</h2>
+  <p class="field-help">Dates you recorded from retained postings. Private task due dates are managed in each checklist.</p>
+  {% if deadlines %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Posting</th><th scope="col">Recorded date</th><th scope="col">Source context</th></tr></thead>
+      <tbody>
+      {% for item in deadlines %}
+      <tr>
+        <th scope="row"><a href="/jobs/{{ item.job_id|urlencode }}/employer-deadline"><bdi>{{ item.title }}</bdi></a></th>
+        <td><time datetime="{{ item.date }}">{{ item.date }}</time></td>
+        <td>{{ item.context }}{% if item.context != 'Current source' %} · Recheck{% endif %}<br>Revision #{{ item.source_version_id }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-state">No employer deadlines recorded. Open a saved posting to record one from its source.</p>
+  {% endif %}
+</section>
+{% endblock %}

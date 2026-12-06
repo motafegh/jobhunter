@@ -2979,3 +2979,112 @@ def test_private_task_due_date_boundaries_demo(tmp_path: Path, monkeypatch):
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get("/jobs?triage=review_later&due=today").status_code == 403
         assert client.post(path, data=data).status_code == 403
+
+
+def test_private_employer_deadline_demo(tmp_path: Path):
+    import re
+    import sqlite3
+    from contextlib import closing
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    store = JobHunterStore(db)
+    workflow = JobWorkflowStore(db)
+    task_id = workflow.add_review_task(
+        "fa01", "بازبینی خصوصی · Private task", due_date="2027-01-03"
+    )
+    workflow.update_review_task("fa01", task_id, 1, action="done")
+    states = tuple(workflow.get_state(job) for job in ("fa01", "en02"))
+
+    def capture(job_id, title, source_text, due_date, version):
+        posting = store.get_job(job_id)
+        assert posting is not None
+        return store.record_job_detail(
+            job_posting_id=posting.id,
+            fetched_at=datetime(2026, 12, 31, 12, tzinfo=UTC),
+            requested_url=posting.canonical_url,
+            final_url=posting.canonical_url,
+            status_code=200,
+            content_sha256=f"fabricated-deadline-content-{version}",
+            semantic_sha256=f"fabricated-deadline-fields-{version}",
+            evidence_path=tmp_path / "unopened.html",
+            metadata_path=tmp_path / "unopened.json",
+            parser_version="jobinja-detail-v2",
+            parse_status="parsed",
+            fields={"title": title, "description": source_text, "valid_through": due_date},
+        ).version_id
+
+    fa_title = "مهندس آزمایشی · Fabricated developer"
+    en_title = "Fabricated reviewer · بازبین آزمایشی"
+    first_fa = capture("fa01", fa_title, "مهلت کارفرما 2027-01-06", "2027-01-06", "fa1")
+    first_en = capture("en02", en_title, "Apply by 2027-01-08", "2027-01-08", "en1")
+    settings = _settings(db)
+    app = build_runtime_app(settings)
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    fa_url = "/jobs/fa01/employer-deadline"
+    en_url = "/jobs/en02/employer-deadline"
+    view = "/employer-deadlines"
+
+    def read_form(page):
+        return dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]+)"', page.text))
+
+    with TestClient(app, **opts) as client:
+        shortlist = client.get("/jobs?triage=review_later")
+        assert f'href="{view}"' in shortlist.text
+        assert "No employer deadlines recorded" in client.get(view).text
+        assert f'href="{fa_url}"' in client.get("/jobs/fa01").text
+        fa = client.get(fa_url)
+        en = client.get(en_url)
+        assert fa.status_code == en.status_code == 200 and fa.headers["cache-control"] == "no-store"
+        assert "مهلت کارفرما 2027-01-06" in fa.text and "Apply by 2027-01-08" in en.text
+        assert 'name="deadline_date" id="employer-deadline" required value=""' in fa.text
+        fa_form = read_form(fa) | {"deadline_date": "2027-01-06", "action": "save"}
+        en_form = read_form(en) | {"deadline_date": "2027-01-08", "action": "save"}
+        assert client.post(fa_url, data=fa_form | {"csrf_token": "bad"}).status_code == 403
+        invalid_date = client.post(fa_url, data=fa_form | {"deadline_date": "2027-02-29"})
+        assert invalid_date.status_code == 422
+        assert client.post(fa_url, data=fa_form, follow_redirects=False).status_code == 303
+        assert client.post(en_url, data=en_form, follow_redirects=False).status_code == 303
+        listing = client.get(view)
+        assert fa_title in listing.text and en_title in listing.text
+        assert f"Revision #{first_fa}" in listing.text and f"Revision #{first_en}" in listing.text
+        assert "2027-01-03" not in listing.text
+
+        stale = read_form(client.get(fa_url)) | {"deadline_date": "2027-01-07", "action": "save"}
+        second_fa = capture(
+            "fa01", fa_title, "مهلت اصلاح‌شده 2027-01-09 · Apply by 9 Jan", "2027-01-09", "fa2"
+        )
+        assert client.post(fa_url, data=stale).status_code == 409
+        listing = client.get(view)
+        assert "Changed source · Recheck" in listing.text and "2027-01-06" in listing.text
+        assert "2027-01-09" not in listing.text
+        fresh = client.get(fa_url)
+        assert 'name="deadline_date" id="employer-deadline" required value=""' in fresh.text
+        correction = read_form(fresh) | {"deadline_date": "2027-01-09", "action": "save"}
+        assert client.post(fa_url, data=correction, follow_redirects=False).status_code == 303
+        record = workflow.get_employer_deadline("fa01")
+        assert record is not None
+        assert (record.date, record.source_version_id, record.context) == (
+            "2027-01-09", second_fa, "Current source"
+        )
+        assert client.post(fa_url, data=correction).status_code == 409
+
+        with closing(sqlite3.connect(db)) as conn, conn:
+            conn.execute("DELETE FROM job_detail_versions WHERE id = ?", (first_en,))
+        missing = client.get(view)
+        assert "Missing source · Recheck" in missing.text and "2027-01-08" in missing.text
+        clear = read_form(client.get(en_url)) | {"action": "clear"}
+        assert client.post(en_url, data=clear, follow_redirects=False).status_code == 303
+        assert en_title not in client.get(view).text
+        assert tuple(workflow.get_state(job) for job in ("fa01", "en02")) == states
+        (task,) = workflow.list_review_tasks("fa01")
+        assert task.done and task.due_date == "2027-01-03"
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+        assert c.get(view).status_code == 404 and c.post(fa_url, data=correction).status_code == 404
+        assert "Employer deadlines" not in c.get("/jobs?triage=review_later").text
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get(view).status_code == 403
+        assert client.post(fa_url, data=correction).status_code == 403

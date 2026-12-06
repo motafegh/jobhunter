@@ -29,7 +29,12 @@ from jobhunter.evidence import EvidenceStore
 from jobhunter.job_audit import JobDetailAuditor, format_job_audit
 from jobhunter.job_catalog import JobCatalog
 from jobhunter.job_detail_observations import JobDetailObservationStore
-from jobhunter.job_workflow import EvidenceLinkReview, JobWorkflowStore, ReviewTaskConflict
+from jobhunter.job_workflow import (
+    EvidenceLinkReview,
+    JobWorkflowStore,
+    ReviewTaskConflict,
+    employer_deadline_token,
+)
 from jobhunter.jobinja_batch import JobinjaBatchFetchService, format_batch_fetch_summary
 from jobhunter.jobinja_detail_service import JobinjaDetailService
 from jobhunter.jobinja_discovery import (
@@ -403,6 +408,7 @@ def create_app(
     )
     personal_evidence = PersonalEvidenceStore(settings.database_path)
     checklist_copy_key = secrets.token_bytes(32)
+    deadline_key = secrets.token_bytes(32)
     app.mount("/static", StaticFiles(directory=str(_WEB_DIR / "static")), name="static")
 
     @app.middleware("http")
@@ -632,6 +638,82 @@ def create_app(
             raise HTTPException(404, f"{feature} is disabled in network mode.")
         if not loopback_request(request):
             raise HTTPException(403, f"{feature} is available on loopback only.")
+
+    @app.get("/employer-deadlines", response_class=HTMLResponse)
+    def employer_deadlines(request: Request):
+        require_private_checklist(request, "Employer deadlines")
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_employer_deadlines.html",
+            context=_template_context(
+                request,
+                page="shortlist",
+                deadlines=JobWorkflowStore(settings.database_path).list_employer_deadlines(),
+            ),
+        )
+
+    @app.get("/jobs/{source_job_id}/employer-deadline", response_class=HTMLResponse)
+    def edit_employer_deadline(request: Request, source_job_id: str):
+        require_private_checklist(request, "Employer deadlines")
+        workflow = JobWorkflowStore(settings.database_path)
+        try:
+            state = workflow.get_state(source_job_id)
+        except LookupError as exc:
+            raise HTTPException(404, "Saved posting not found.") from exc
+        if state.triage_state != "review_later":
+            raise HTTPException(404, "Saved posting not found.")
+        store = JobHunterStore(settings.database_path)
+        detail = store.get_latest_job_detail(source_job_id)
+        deadline = workflow.get_employer_deadline(source_job_id)
+        revision = deadline.revision if deadline is not None else 0
+        token = None
+        if detail is not None and detail.parse_status == "parsed" and detail.version_id is not None:
+            token = employer_deadline_token(
+                deadline_key,
+                source_job_id,
+                revision,
+                (detail.version_id, detail.content_sha256, detail.semantic_sha256),
+            )
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_employer_deadline.html",
+            context=_template_context(
+                request,
+                page="shortlist",
+                source_job_id=source_job_id,
+                detail=detail,
+                deadline=deadline,
+                revision=revision,
+                deadline_token=token,
+            ),
+        )
+
+    @app.post("/jobs/{source_job_id}/employer-deadline")
+    def save_employer_deadline(
+        request: Request,
+        source_job_id: str,
+        csrf_token: Annotated[str, Form()],
+        revision: Annotated[int, Form(ge=0)],
+        action: Annotated[Literal["save", "clear"], Form()],
+        deadline_date: Annotated[str, Form(max_length=10)] = "",
+        token: Annotated[str, Form(max_length=64)] = "",
+    ):
+        require_private_checklist(request, "Employer deadlines")
+        _csrf(request, csrf_token)
+        try:
+            JobWorkflowStore(settings.database_path).set_employer_deadline(
+                source_job_id, deadline_date if action == "save" else None,
+                revision=revision, token=token, key=deadline_key,
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return RedirectResponse(
+            f"/jobs/{quote(source_job_id, safe='')}/employer-deadline", status_code=303
+        )
 
     def require_source_change(request: Request, task_id: int) -> None:
         require_private_checklist(request, "Checklist source comparison")

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Record employer deadline · JobHunter{% endblock %}
+{% block heading %}Employer deadline{% endblock %}
+{% block eyebrow %}Saved posting · private local record{% endblock %}
+{% block topbar_actions %}
+<a class="button ghost" href="/employer-deadlines">Back to employer deadlines</a>
+<a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}">Open posting</a>
+{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>{% if detail and detail.fields.title %}<bdi>{{ detail.fields.title }}</bdi>{% else %}Posting {{ source_job_id }}{% endif %}</h2>
+  {% if deadline and deadline.date %}
+  <p>Recorded employer deadline <time datetime="{{ deadline.date }}">{{ deadline.date }}</time> · Source revision #{{ deadline.source_version_id }}</p>
+  {% if deadline.context != 'Current source' %}
+  <p class="notice warn-notice">{{ deadline.context }} · Recheck. The recorded date remains tied to its original revision.</p>
+  {% endif %}
+  {% else %}<p>No employer deadline recorded.</p>{% endif %}
+
+  {% if deadline_token %}
+  <h3>Current retained source · revision #{{ detail.version_id }}</h3>
+  <p class="field-help">Captured {{ detail.fetched_at }}</p>
+  {% if detail.fields.valid_through %}
+  <p>Captured valid-through field · <bdi>{{ detail.fields.valid_through }}</bdi></p>
+  {% endif %}
+  {% if detail.fields.description %}
+  <p class="long-copy" dir="auto">{{ detail.fields.description }}</p>
+  {% endif %}
+  <form method="post" class="review-task-form" action="/jobs/{{ source_job_id|urlencode }}/employer-deadline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <input type="hidden" name="token" value="{{ deadline_token }}">
+    <label for="employer-deadline">Employer-stated deadline</label>
+    <input type="date" name="deadline_date" id="employer-deadline" required value="{{ deadline.date if deadline and deadline.context == 'Current source' else '' }}">
+    <p class="field-help">Enter the date stated in this revision. Private preparation dates stay in the checklist.</p>
+    <div><button name="action" value="save" class="button primary" type="submit">{% if deadline and deadline.date %}Save correction against current revision{% else %}Record deadline{% endif %}</button></div>
+  </form>
+  {% else %}
+  <p class="notice warn-notice">A current parsed source revision is required to record or correct a date.</p>
+  {% endif %}
+  {% if deadline and deadline.date %}
+  <form method="post" action="/jobs/{{ source_job_id|urlencode }}/employer-deadline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <button name="action" value="clear" class="button ghost" type="submit">Clear recorded deadline</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

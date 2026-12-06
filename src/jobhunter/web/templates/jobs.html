@@ -4,7 +4,10 @@
 {% block eyebrow %}Discovered, acquired, triaged and analyzed opportunities{% endblock %}
 {% block topbar_actions %}
 <a class="button primary" href="/compare">Compare requirements</a><a class="button ghost" href="/searches">Search coverage</a>
-{% if triage == 'review_later' and saved_comparisons_enabled %}<a class="button ghost" href="/compare/saved">Saved comparisons</a>{% endif %}
+{% if triage == 'review_later' and saved_comparisons_enabled %}
+<a class="button ghost" href="/compare/saved">Saved comparisons</a>
+<a class="button ghost" href="/employer-deadlines">Employer deadlines</a>
+{% endif %}
 {% endblock %}
 
 {% block content %}
