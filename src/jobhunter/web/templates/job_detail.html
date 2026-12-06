@@ -33,6 +33,19 @@
       <a class="button ghost" href="/jobs?triage=review_later">Open shortlist</a>
       <small class="field-help">Local Review later triage only; saving changes triage and removal resets it to Unreviewed. No application or employer contact.</small>
     </form>
+    {% if source_change_enabled and workflow.triage_state == 'review_later' %}
+    <form class="shortlist-detail" id="shortlist-planning" method="post" action="/jobs/{{ source_job_id|urlencode }}/shortlist-planning">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if workflow.set_aside %}
+      <p class="field-help"><strong>Set aside.</strong> Dates stay here, outside active planning.</p>
+      <button class="button ghost" type="submit" name="planning_action" value="bring_back">Bring back</button>
+      <a class="text-link" href="/shortlist/set-aside">Set-aside postings</a>
+      {% else %}
+      <button class="button ghost" type="submit" name="planning_action" value="set_aside">Set aside</button>
+      <small class="field-help">Keep this posting saved and pause it in active planning.</small>
+      {% endif %}
+    </form>
+    {% endif %}
     <a class="button ghost" href="#review-checklist">Review checklist</a>
     {% if source_change_enabled and workflow.triage_state == 'review_later' %}
     <a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}/employer-deadline">Employer deadline</a>

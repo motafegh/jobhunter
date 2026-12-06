@@ -7,6 +7,7 @@
 <a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}">Open posting</a>
 {% endblock %}
 {% block content %}
+{% if set_aside %}<p class="field-help"><strong>Set aside.</strong> This posting’s dates are outside active planning.</p>{% endif %}
 <section class="panel">
   <h2>{% if detail and detail.fields.title %}<bdi>{{ detail.fields.title }}</bdi>{% else %}Posting {{ source_job_id }}{% endif %}</h2>
   {% if deadline and deadline.date %}

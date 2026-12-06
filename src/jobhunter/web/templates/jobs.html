@@ -5,6 +5,7 @@
 {% block topbar_actions %}
 <a class="button primary" href="/compare">Compare requirements</a><a class="button ghost" href="/searches">Search coverage</a>
 {% if triage == 'review_later' and saved_comparisons_enabled %}
+<a class="button ghost" href="/shortlist/set-aside">Set-aside postings</a>
 <a class="button ghost" href="/compare/saved">Saved comparisons</a>
 <a class="button ghost" href="/employer-deadlines">Employer deadlines</a>
 <a class="button ghost" href="/saved-activity">Saved posting activity</a>
@@ -13,6 +14,7 @@
 
 {% block content %}
 <section class="panel compact-panel">
+  {% if triage == 'review_later' and saved_comparisons_enabled %}<p class="field-help">Active shortlist</p>{% endif %}
   <div class="panel-header"><div><p class="eyebrow">Local only</p><h2>Save jobs for later</h2></div>
     {% if triage == 'review_later' %}<a class="button ghost" href="/jobs">Browse all jobs</a>{% else %}<a class="button ghost" href="/jobs?triage=review_later">Open shortlist</a>{% endif %}
   </div>
@@ -121,6 +123,7 @@
             <td><a class="job-title" href="/jobs/{{ job.source_job_id }}" dir="auto">{{ job.title }}</a><div class="job-meta" dir="auto">Company: {{ job.company }}</div><div class="technical-ref">Jobinja reference: {{ job.source_job_id }}</div></td>
             <td><div>{{ job.location }}</div><div class="job-meta">{{ job.employment_type }}</div></td>
             <td><span class="badge {% if job.triage_state == 'interested' %}good{% elif job.triage_state == 'not_relevant' %}bad{% elif job.triage_state == 'review_later' %}warn{% endif %}">{{ job.triage_state.replace('_', ' ') }}</span>
+              {% if task_dates_enabled and job.set_aside %}<a class="badge warn" href="/shortlist/set-aside">Set aside</a>{% endif %}
               <form class="shortlist-row" method="post" action="/jobs/{{ job.source_job_id|urlencode }}/shortlist">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="return_view" value="{{ 'shortlist' if triage == 'review_later' else 'catalog' }}">

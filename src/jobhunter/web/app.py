@@ -526,6 +526,20 @@ def create_app(
             ),
         )
 
+    @app.get("/shortlist/set-aside", response_class=HTMLResponse)
+    def set_aside_shortlist(request: Request):
+        require_private_checklist(request, "Set-aside shortlist")
+        repository: WebRepository = request.app.state.web_repository
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_set_aside.html",
+            context=_template_context(
+                request,
+                page="shortlist",
+                jobs=repository.list_jobs(triage="review_later", set_aside=True),
+            ),
+        )
+
     @app.get("/report", response_class=HTMLResponse)
     def phase1_report(request: Request):
         report = build_phase1_report_service(settings).build()
@@ -692,14 +706,17 @@ def create_app(
     def posting_activity(request: Request, source_job_id: str):
         require_private_checklist(request, "Posting activity")
         try:
-            activity = JobWorkflowStore(settings.database_path).posting_activity(source_job_id)
+            workflow = JobWorkflowStore(settings.database_path)
+            activity = workflow.posting_activity(source_job_id)
+            state = workflow.get_state(source_job_id)
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from exc
         return _TEMPLATES.TemplateResponse(
             request=request,
             name="job_posting_activity.html",
             context=_template_context(
-                request, page="shortlist", source_job_id=source_job_id, activity=activity
+                request, page="shortlist", source_job_id=source_job_id,
+                activity=activity, set_aside=state.set_aside,
             ),
         )
 
@@ -772,6 +789,7 @@ def create_app(
                 source_job_id=source_job_id,
                 detail=detail,
                 deadline=deadline,
+                set_aside=state.set_aside,
                 revision=revision,
                 deadline_token=token,
             ),
@@ -1580,6 +1598,27 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return RedirectResponse(
             url=f"/jobs/{quote(source_job_id, safe='')}#review-checklist", status_code=303
+        )
+
+    @app.post("/jobs/{source_job_id}/shortlist-planning")
+    def set_job_shortlist_planning(
+        request: Request,
+        source_job_id: str,
+        csrf_token: Annotated[str, Form()],
+        planning_action: Annotated[Literal["set_aside", "bring_back"], Form()],
+    ):
+        require_private_checklist(request, "Shortlist planning")
+        _csrf(request, csrf_token)
+        try:
+            JobWorkflowStore(settings.database_path).set_shortlist_aside(
+                source_job_id, set_aside=planning_action == "set_aside"
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return RedirectResponse(
+            f"/jobs/{quote(source_job_id, safe='')}#shortlist-planning", status_code=303
         )
 
     @app.post("/jobs/{source_job_id}/shortlist")

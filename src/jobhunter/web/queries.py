@@ -57,6 +57,7 @@ class WebJobRow:
     latest_detail_at: str | None
     latest_check_at: str | None
     preparation: ReviewTaskSummary | None = None
+    set_aside: bool = False
 
     @property
     def stored_evidence_gap(self) -> bool:
@@ -240,6 +241,7 @@ class WebRepository:
         evidence: str = "all",
         due: str = "all",
         task_today: date | None = None,
+        set_aside: bool = False,
         limit: int = 500,
     ) -> tuple[WebJobRow, ...]:
         if detail not in {"all", "available", "missing"}:
@@ -264,8 +266,8 @@ class WebRepository:
             raise ValueError("unsupported evidence filter")
         if due not in {"all", "overdue", "today", "upcoming"}:
             raise ValueError("unsupported due date filter")
-        # Daily review predicates are scoped to the shortlist.
-        if triage != "review_later":
+        # Daily review predicates are scoped to the active shortlist.
+        if triage != "review_later" or set_aside:
             preparation = "all"
             evidence = "all"
             due = "all"
@@ -280,6 +282,7 @@ class WebRepository:
                     p.id AS posting_id, p.source_job_id, p.company_slug, p.title_observed,
                     p.lifecycle_state, p.last_seen_at,
                     COALESCE(w.triage_state, 'unreviewed') AS triage_state,
+                    COALESCE(w.set_aside, 0) AS set_aside,
                     v.id AS detail_version_id, v.fetched_at AS latest_detail_at,
                     v.parse_status, v.fields_json,
                     (
@@ -369,6 +372,8 @@ class WebRepository:
                 continue
             if triage != "all" and triage_state != triage:
                 continue
+            if triage == "review_later" and bool(row["set_aside"]) != set_aside:
+                continue
 
             title = str(fields.get("title") or row["title_observed"] or "Title unavailable")
             raw_company = str(fields.get("company") or "").strip()
@@ -400,6 +405,7 @@ class WebRepository:
                 source_language=source_language,
                 lifecycle_state=lifecycle_state,
                 triage_state=triage_state,
+                set_aside=bool(row["set_aside"]),
                 detail_status=str(row["parse_status"] or "missing"),
                 semantic_versions=int(row["semantic_versions"] or 0),
                 translated=translated,
@@ -418,7 +424,7 @@ class WebRepository:
             result.append(job)
             if preparation == "all" and due == "all" and len(result) >= limit:
                 break
-        if triage != "review_later":
+        if triage != "review_later" or set_aside:
             return tuple(result)
 
         workflow = JobWorkflowStore(self._database_path)

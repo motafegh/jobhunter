@@ -10,6 +10,7 @@
     <textarea id="activity-text-{{ suffix }}" name="text" dir="auto" maxlength="500" rows="3" required>{{ entry.text if entry else '' }}</textarea>
 {% endmacro %}
 {% block content %}
+{% if set_aside %}<p class="field-help"><strong>Set aside.</strong> This posting’s dates are outside active planning.</p>{% endif %}
 {% set activity_url = "/jobs/" ~ source_job_id|urlencode ~ "/activity" %}
 <section class="panel">
   <h2 dir="auto">{{ activity.title }}</h2>

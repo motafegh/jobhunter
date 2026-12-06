@@ -54,6 +54,7 @@ class JobWorkflowState:
     triage_state: str
     note: str | None
     updated_at: str | None
+    set_aside: bool = False
 
 
 # Job identity maps to the retained row ID and its raw and semantic fingerprints.
@@ -323,6 +324,7 @@ class JobWorkflowStore:
                     ),
                     note TEXT,
                     checklist_copy_revision INTEGER NOT NULL DEFAULT 0,
+                    set_aside INTEGER NOT NULL DEFAULT 0 CHECK (set_aside IN (0, 1)),
                     updated_at TEXT NOT NULL,
                     FOREIGN KEY(job_posting_id) REFERENCES job_postings(id)
                 );
@@ -396,6 +398,10 @@ class JobWorkflowStore:
                 ("job_user_review_tasks", "evidence_claim_id", "TEXT"),
                 ("job_user_review_tasks", "evidence_revision", "INTEGER"),
                 ("job_user_review_tasks", "due_date", "TEXT"),
+                (
+                    "job_user_workflow", "set_aside",
+                    "INTEGER NOT NULL DEFAULT 0 CHECK (set_aside IN (0, 1))",
+                ),
             ):
                 if self._has_column(connection, table, field):
                     continue
@@ -409,6 +415,12 @@ class JobWorkflowStore:
         return any(
             row["name"] == field for row in connection.execute(f"PRAGMA table_info({table})")
         )
+
+    def _active_shortlist_predicate(self, connection: sqlite3.Connection) -> str:
+        # Legacy profiles have no set-aside postings and can be read without migration.
+        if self._has_column(connection, "job_user_workflow", "set_aside"):
+            return "workflow.set_aside = 0"
+        return "1 = 1"
 
     def set_state(
         self,
@@ -450,6 +462,8 @@ class JobWorkflowStore:
                     ON CONFLICT(job_posting_id) DO UPDATE SET
                         triage_state = excluded.triage_state,
                         note = COALESCE(excluded.note, job_user_workflow.note),
+                        set_aside = CASE WHEN excluded.triage_state = 'review_later'
+                            THEN job_user_workflow.set_aside ELSE 0 END,
                         updated_at = excluded.updated_at
                     """,
                     (int(row["id"]), triage_state, note, timestamp),
@@ -487,6 +501,7 @@ class JobWorkflowStore:
                 VALUES (?, ?, ?)
                 ON CONFLICT(job_posting_id) DO UPDATE SET
                     triage_state = excluded.triage_state,
+                    set_aside = 0,
                     updated_at = excluded.updated_at
                 """,
                 (
@@ -497,12 +512,32 @@ class JobWorkflowStore:
             )
             return True
 
+    def set_shortlist_aside(self, source_job_id: str, *, set_aside: bool) -> None:
+        """Change private planning membership for a saved posting."""
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            posting = self._review_posting(connection, source_job_id)
+            workflow = connection.execute(
+                "SELECT triage_state FROM job_user_workflow WHERE job_posting_id = ?",
+                (posting["id"],),
+            ).fetchone()
+            if workflow is None or workflow["triage_state"] != "review_later":
+                raise ReviewTaskConflict("Save this posting before changing its planning status.")
+            connection.execute(
+                """
+                UPDATE job_user_workflow SET set_aside = ?
+                WHERE job_posting_id = ? AND set_aside <> ?
+                """,
+                (set_aside, posting["id"], set_aside),
+            )
+
     def get_state(self, source_job_id: str) -> JobWorkflowState:
         self.initialize()
         with self._connect() as connection:
             row = connection.execute(
                 """
-                SELECT p.source_job_id, w.triage_state, w.note, w.updated_at
+                SELECT p.source_job_id, w.triage_state, w.note, w.updated_at, w.set_aside
                 FROM job_postings AS p
                 LEFT JOIN job_user_workflow AS w ON w.job_posting_id = p.id
                 WHERE p.source = 'jobinja' AND p.source_job_id = ?
@@ -516,6 +551,7 @@ class JobWorkflowStore:
             triage_state=str(row["triage_state"] or "unreviewed"),
             note=str(row["note"]) if row["note"] is not None else None,
             updated_at=(str(row["updated_at"]) if row["updated_at"] is not None else None),
+            set_aside=bool(row["set_aside"]),
         )
 
     @staticmethod
@@ -828,7 +864,7 @@ class JobWorkflowStore:
     def saved_posting_activity(
         self, start_date: str, end_date: str
     ) -> tuple[SavedPostingActivity, ...]:
-        """Read the latest entry of each saved posting's correction chains."""
+        """Read the latest entry in each active saved posting's correction chains."""
         start = _optional_calendar_date(start_date)
         end = _optional_calendar_date(end_date)
         if start is not None and end is not None and start > end:
@@ -841,14 +877,16 @@ class JobWorkflowStore:
             connection.execute("BEGIN")
             if not self._has_column(connection, "job_user_posting_activity", "activity_date"):
                 return ()
+            active = self._active_shortlist_predicate(connection)
             rows = connection.execute(
-                """
+                f"""
                 SELECT p.source_job_id, p.title_observed, entry.id, entry.activity_date,
                        entry.activity_text, entry.recorded_at, entry.corrects_id
                 FROM job_user_posting_activity AS entry
                 JOIN job_postings AS p ON p.id = entry.job_posting_id
                 JOIN job_user_workflow AS workflow ON workflow.job_posting_id = p.id
                 WHERE p.source = 'jobinja' AND workflow.triage_state = 'review_later'
+                  AND {active}
                   AND NOT EXISTS (
                       SELECT 1 FROM job_user_posting_activity AS newer
                       WHERE newer.corrects_id = entry.id
@@ -922,14 +960,16 @@ class JobWorkflowStore:
             connection.execute("BEGIN")
             if not self._has_column(connection, "job_user_employer_deadlines", "deadline_date"):
                 return ()
+            active = self._active_shortlist_predicate(connection)
             rows = connection.execute(
-                """
+                f"""
                 SELECT p.source_job_id, p.title_observed, d.*
                 FROM job_user_employer_deadlines AS d
                 JOIN job_postings AS p ON p.id = d.job_posting_id
-                JOIN job_user_workflow AS w ON w.job_posting_id = p.id
-                WHERE p.source = 'jobinja' AND w.triage_state = 'review_later'
-                  AND ((? IS NULL AND d.deadline_date IS NOT NULL) OR p.source_job_id = ?)
+                JOIN job_user_workflow AS workflow ON workflow.job_posting_id = p.id
+                WHERE p.source = 'jobinja' AND workflow.triage_state = 'review_later'
+                  AND (({active} AND ? IS NULL AND d.deadline_date IS NOT NULL)
+                       OR p.source_job_id = ?)
                 ORDER BY d.deadline_date, p.source_job_id
                 """,
                 (source_job_id, source_job_id),
@@ -1252,7 +1292,7 @@ class JobWorkflowStore:
     def saved_preparation_due_dates(
         self, start: date, end: date
     ) -> tuple[SavedPreparationDueDate, ...]:
-        """Read the dated open tasks of saved postings in an inclusive range."""
+        """Read dated open tasks on active saved postings in an inclusive range."""
         if not self._database_path.is_file():
             return ()
         uri = self._database_path.resolve().as_uri() + "?mode=ro"
@@ -1261,13 +1301,15 @@ class JobWorkflowStore:
             connection.execute("BEGIN")
             if not self._has_column(connection, "job_user_review_tasks", "due_date"):
                 return ()
+            active = self._active_shortlist_predicate(connection)
             rows = connection.execute(
-                """
+                f"""
                 SELECT p.source_job_id, p.title_observed, t.id, t.task_text, t.due_date
                 FROM job_user_review_tasks AS t
                 JOIN job_postings AS p ON p.id = t.job_posting_id
                 JOIN job_user_workflow AS workflow ON workflow.job_posting_id = p.id
                 WHERE p.source = 'jobinja' AND workflow.triage_state = 'review_later'
+                  AND {active}
                   AND t.done = 0 AND t.due_date BETWEEN ? AND ?
                 ORDER BY t.due_date, p.source_job_id, t.id
                 """,

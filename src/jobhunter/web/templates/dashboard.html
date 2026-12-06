@@ -9,15 +9,15 @@
 
 <section class="panel daily-review" aria-labelledby="daily-review-heading">
   <div class="panel-header"><div><p class="eyebrow">Private · local only</p><h2 id="daily-review-heading">Daily opportunity review</h2></div>
-    {% if task_dates_enabled %}<a class="button ghost" href="/weekly-planning">Weekly planning</a>{% endif %}
+    {% if task_dates_enabled %}<a class="button ghost" href="/weekly-planning">Weekly planning</a> <a class="button ghost" href="/shortlist/set-aside">Set-aside postings</a>{% endif %}
   </div>
   <p class="muted">Pick a place to continue your review. These are counts of saved postings, not a score, ranking, eligibility or readiness assessment. Categories can overlap. No automatic action is taken.</p>
   {% if daily_review.may_be_truncated %}<p class="field-help">Counts cover the first 500 saved postings in catalog order; there may be more. Filtered lists can include other matching postings.</p>
   {% else %}<p class="field-help">Scope: your current local shortlist (up to 500 postings), not live employer availability.</p>{% endif %}
-  {% if not daily_review.saved_jobs %}<p class="empty-state">No saved opportunities yet. <a href="/jobs">Browse local jobs</a> and save one for later.</p>{% endif %}
+  {% if not daily_review.saved_jobs %}<p class="empty-state">No postings on the active shortlist. <a href="/jobs">Browse local jobs</a> and save one for later.</p>{% endif %}
   <div class="daily-review-grid">
     <article class="daily-review-item">
-      <h3>Saved opportunities</h3><strong class="daily-review-count">{{ daily_review.saved_jobs }}</strong>
+      <h3>Active saved opportunities</h3><strong class="daily-review-count">{{ daily_review.saved_jobs }}</strong>
       <p class="muted">Return to saved postings, compare them or open a detail.</p>
       <a class="button ghost" href="/jobs?triage=review_later">Open shortlist</a>
     </article>
@@ -45,7 +45,7 @@
 {% if task_dates_enabled %}
 <section class="panel" aria-labelledby="daily-task-dates-heading">
   <h2 id="daily-task-dates-heading">Preparation due dates</h2>
-  <p class="field-help">Open tasks on saved postings · Local date <time datetime="{{ daily_review.task_today }}">{{ daily_review.task_today }}</time>. Upcoming covers dates after today. Counts are by posting and can overlap.</p>
+  <p class="field-help">Open tasks on the active shortlist · Local date <time datetime="{{ daily_review.task_today }}">{{ daily_review.task_today }}</time>. Upcoming covers dates after today. Counts are by posting and can overlap.</p>
   {% if daily_review.may_be_truncated %}<p class="field-help">Counts cover the first 500 saved postings. Filtered lists can include other matching postings.</p>{% endif %}
   {% if daily_review.unknown_preparation_jobs %}<p class="field-help">Counts cover available task summaries only.</p>{% endif %}
   <div class="daily-review-grid">

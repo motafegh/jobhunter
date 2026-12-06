@@ -1537,7 +1537,7 @@ def test_daily_review_links_counts_and_private_preservation(tmp_path: Path, monk
     # Empty and unknown summaries are not interpreted as readiness.
     with TestClient(build_runtime_app(_settings(tmp_path / "empty/state.sqlite3"))) as client:
         counts, _, panel = landing(client)
-        assert counts == [0, 0, 0, 0] and "No saved opportunities yet" in panel
+        assert counts == [0, 0, 0, 0] and "No postings on the active shortlist" in panel
 
     def incomplete(self, ids, **kwargs):
         result = original(self, ids, **kwargs)
@@ -3368,3 +3368,145 @@ def test_private_weekly_planning_demo(tmp_path: Path, monkeypatch):
         assert f'href="{route}"' not in c.get("/").text
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get(route).status_code == 403
+
+
+def test_private_set_aside_round_trip_demo(tmp_path: Path, monkeypatch):
+    import sqlite3
+    from contextlib import closing
+    from datetime import date
+
+    import jobhunter.job_workflow as workflow_module
+    import jobhunter.web.app as web_app
+    from jobhunter.job_workflow import employer_deadline_token
+
+    class DemoDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2027, 1, 1)
+
+    monkeypatch.setattr(web_app, "date", DemoDate)
+    monkeypatch.setattr(workflow_module, "date", DemoDate)
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    store = JobHunterStore(db)
+    workflow = JobWorkflowStore(db)
+    workflow.set_shortlisted("new03", shortlisted=False)
+    initial_state = workflow.get_state("fa01")
+    prep = "Fabricated checklist · تمرین پایتون"
+    activity = "Fabricated preparation logged · آماده‌سازی ثبت شد"
+    workflow.add_review_task("fa01", prep, due_date="2027-01-01")
+    completed = workflow.add_review_task("fa01", "Fabricated done task")
+    workflow.update_review_task("fa01", completed, 1, action="done")
+    first = workflow.record_posting_activity("fa01", "2026-12-29", "Fabricated older activity")
+    workflow.record_posting_activity("fa01", "2027-01-02", activity, corrects_id=first)
+    workflow.add_review_task("en02", "Fabricated active preparation", due_date="2027-01-01")
+    detail = store.get_latest_job_detail("fa01")
+    assert detail is not None and detail.version_id is not None
+    pin = detail.version_id
+    key = b"fabricated-set-aside-key"
+    token = employer_deadline_token(
+        key, "fa01", 0, (pin, detail.content_sha256, detail.semantic_sha256)
+    )
+    workflow.set_employer_deadline("fa01", "2027-01-03", revision=0, token=token, key=key)
+    original_deadline = workflow.get_employer_deadline("fa01")
+
+    def private_rows():
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            return tuple(
+                conn.execute(f'SELECT * FROM "{table}"').fetchall()
+                for table in (
+                    "job_user_review_tasks", "job_user_employer_deadlines",
+                    "job_user_posting_activity",
+                )
+            )
+
+    original_rows = private_rows()
+    original_lifecycle = store.get_job("fa01").lifecycle_state
+
+    # A previous-version profile can still render date views without applying the migration.
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("ALTER TABLE job_user_workflow DROP COLUMN set_aside")
+    assert workflow.saved_preparation_due_dates(DemoDate.today(), DemoDate.today())
+    assert workflow.list_employer_deadlines() == (original_deadline,)
+    assert workflow.saved_posting_activity("", "")[0].entry.text == activity
+    with closing(sqlite3.connect(db)) as conn, conn:
+        assert "set_aside" not in {
+            row[1] for row in conn.execute("PRAGMA table_info(job_user_workflow)")
+        }
+
+    settings = _settings(db)
+    app = build_runtime_app(settings)
+    opts = {"base_url": "http://127.0.0.1", "client": ("127.0.0.1", 50000)}
+    set_aside = "/shortlist/set-aside"
+    shortlist = "/jobs?triage=review_later"
+    action = "/jobs/fa01/shortlist-planning"
+    dates = ("2026-12-28", "2027-01-03")
+    with TestClient(app, **opts) as client:
+        csrf = app.state.csrf_token
+
+        def move(intent):
+            return client.post(
+                action, data={"csrf_token": csrf, "planning_action": intent},
+                follow_redirects=False,
+            )
+
+        assert "No set-aside postings" in client.get(set_aside).text
+        posting_page = client.get("/jobs/fa01").text
+        assert 'value="set_aside">Set aside' in posting_page
+        assert client.post(action, data={"csrf_token": "invalid", "planning_action": "set_aside"}
+                           ).status_code == 403
+        assert client.post("/jobs/new03/shortlist-planning", data={
+            "csrf_token": csrf, "planning_action": "set_aside",
+        }).status_code == 409
+        assert not workflow.get_state("fa01").set_aside
+        assert prep in client.get("/weekly-planning").text
+
+        assert move("set_aside").status_code == 303
+        assert move("set_aside").status_code == 303
+        assert workflow.get_state("fa01").set_aside
+        assert private_rows() == original_rows
+        _revise_source(db)
+
+        aside = client.get(set_aside)
+        assert aside.status_code == 200 and aside.headers["cache-control"] == "no-store"
+        assert "مهندس ارشد پایتون" in aside.text
+        assert "Python Knowledge Reviewer" not in aside.text
+        assert 'value="bring_back"' in aside.text
+        assert 'href="/jobs/fa01"' not in client.get(shortlist).text
+        assert 'href="/jobs/fa01"' not in client.get(shortlist + "&due=today").text
+
+        week = client.get("/weekly-planning").text
+        assert "Fabricated active preparation" in week
+        assert prep not in week and activity not in week and 'href="/jobs/fa01/' not in week
+        assert not workflow.saved_posting_activity(*dates)
+        assert "مهندس ارشد پایتون" not in client.get("/employer-deadlines").text
+        assert activity not in client.get("/saved-activity").text
+        page = client.get("/jobs/fa01").text
+        assert "Dates stay here, outside active planning" in page and prep in page
+        deadline = client.get("/jobs/fa01/employer-deadline").text
+        assert "Changed source · Recheck" in deadline and f"Source revision #{pin}" in deadline
+        history = client.get("/jobs/fa01/activity").text
+        assert "outside active planning" in history and activity in history
+        assert "Fabricated older activity" in history
+        assert private_rows() == original_rows
+
+        assert move("bring_back").status_code == 303
+        assert workflow.get_state("fa01") == initial_state
+        assert private_rows() == original_rows
+        assert store.get_job("fa01").lifecycle_state == original_lifecycle
+        assert "No set-aside postings" in client.get(set_aside).text
+        assert 'href="/jobs/fa01"' in client.get(shortlist + "&due=today").text
+        week = client.get("/weekly-planning").text
+        assert prep in week and activity in week
+        assert f"Changed source · Recheck · Source revision #{pin}" in week
+        assert "Fabricated older activity" not in week
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+        assert c.get(set_aside).status_code == 404
+        assert c.post(action, data={"csrf_token": csrf, "planning_action": "set_aside"}
+                      ).status_code == 404
+    with TestClient(app, base_url=opts["base_url"], client=("192.0.2.1", 50000)) as c:
+        assert c.get(set_aside).status_code == 403
+        assert c.post(action, data={"csrf_token": csrf, "planning_action": "set_aside"}
+                      ).status_code == 403

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Set-aside postings · JobHunter{% endblock %}
+{% block heading %}Set-aside postings{% endblock %}
+{% block eyebrow %}Private · Shortlist{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs?triage=review_later">Active shortlist</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="muted">These postings stay saved. Their task due dates, employer deadlines and activity stay on each posting and are outside active planning.</p>
+  {% if jobs %}
+  {% if jobs|length == 500 %}<p class="field-help">Showing up to 500 postings in catalog order.</p>{% endif %}
+  <ul class="review-task-list">
+    {% for job in jobs %}
+    <li class="review-task">
+      <h2><a href="/jobs/{{ job.source_job_id|urlencode }}"><bdi>{{ job.title }}</bdi></a></h2>
+      <p class="muted"><bdi>{{ job.company }}</bdi></p>
+      <div class="run-action-row">
+        <a href="/jobs/{{ job.source_job_id|urlencode }}#review-checklist">Preparation checklist</a>
+        <a href="/jobs/{{ job.source_job_id|urlencode }}/employer-deadline">Employer deadline</a>
+        <a href="/jobs/{{ job.source_job_id|urlencode }}/activity">Activity history</a>
+      </div>
+      <form method="post" action="/jobs/{{ job.source_job_id|urlencode }}/shortlist-planning">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="button ghost" type="submit" name="planning_action" value="bring_back" aria-label="Bring back: {{ job.title }}">Bring back</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">No set-aside postings. You can set aside a posting from its detail page.</p>
+  {% endif %}
+</section>
+{% endblock %}
