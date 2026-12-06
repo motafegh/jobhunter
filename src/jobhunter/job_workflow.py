@@ -109,6 +109,20 @@ class PostingActivityEntry:
     recorded_at: str
     corrects_id: int | None
 
+    @classmethod
+    def from_row(cls, row: sqlite3.Row) -> PostingActivityEntry:
+        return cls(
+            row["id"], row["activity_date"], row["activity_text"],
+            row["recorded_at"], row["corrects_id"],
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SavedPostingActivity:
+    source_job_id: str
+    title: str
+    entry: PostingActivityEntry
+
 
 @dataclass(frozen=True, slots=True)
 class PostingActivityLog:
@@ -790,10 +804,7 @@ class JobWorkflowStore:
         roots: dict[int, int] = {}
         histories: dict[int, list[PostingActivityEntry]] = {}
         for row in rows:
-            entry = PostingActivityEntry(
-                row["id"], row["activity_date"], row["activity_text"],
-                row["recorded_at"], row["corrects_id"],
-            )
+            entry = PostingActivityEntry.from_row(row)
             root = entry.id if entry.corrects_id is None else roots[entry.corrects_id]
             roots[entry.id] = root
             histories.setdefault(root, []).append(entry)
@@ -803,6 +814,48 @@ class JobWorkflowStore:
         )
         return PostingActivityLog(
             posting["title_observed"] or source_job_id, tuple(tuple(item) for item in ordered)
+        )
+
+    def saved_posting_activity(
+        self, start_date: str, end_date: str
+    ) -> tuple[SavedPostingActivity, ...]:
+        """Read the latest entry of each saved posting's correction chains."""
+        start = _optional_calendar_date(start_date)
+        end = _optional_calendar_date(end_date)
+        if start is not None and end is not None and start > end:
+            raise ValueError("The start date must be on or before the end date.")
+        if not self._database_path.is_file():
+            return ()
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            if not self._has_column(connection, "job_user_posting_activity", "activity_date"):
+                return ()
+            rows = connection.execute(
+                """
+                SELECT p.source_job_id, p.title_observed, entry.id, entry.activity_date,
+                       entry.activity_text, entry.recorded_at, entry.corrects_id
+                FROM job_user_posting_activity AS entry
+                JOIN job_postings AS p ON p.id = entry.job_posting_id
+                JOIN job_user_workflow AS workflow ON workflow.job_posting_id = p.id
+                WHERE p.source = 'jobinja' AND workflow.triage_state = 'review_later'
+                  AND NOT EXISTS (
+                      SELECT 1 FROM job_user_posting_activity AS newer
+                      WHERE newer.corrects_id = entry.id
+                  )
+                  AND (? IS NULL OR entry.activity_date >= ?)
+                  AND (? IS NULL OR entry.activity_date <= ?)
+                ORDER BY entry.activity_date DESC, entry.id DESC
+                """,
+                (start, start, end, end),
+            ).fetchall()
+        return tuple(
+            SavedPostingActivity(
+                row["source_job_id"], row["title_observed"] or row["source_job_id"],
+                PostingActivityEntry.from_row(row),
+            )
+            for row in rows
         )
 
     def record_posting_activity(

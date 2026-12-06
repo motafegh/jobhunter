@@ -3173,3 +3173,92 @@ def test_private_posting_activity_history_demo(tmp_path: Path):
     with TestClient(app, base_url="http://127.0.0.1", client=("192.0.2.1", 50000)) as client:
         assert client.get(route).status_code == 403
         assert client.post(route, data=change).status_code == 403
+
+
+def test_private_saved_posting_activity_demo(tmp_path: Path, monkeypatch):
+    from datetime import date
+
+    import jobhunter.web.app as web_app
+
+    class DemoDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2027, 1, 1)
+
+    monkeypatch.setattr(web_app, "date", DemoDate)
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    workflow = JobWorkflowStore(db)
+    original = workflow.record_posting_activity(
+        "fa01", "2026-12-27", "تاریخ اولیه · Fabricated previous date"
+    )
+    corrected_id = workflow.record_posting_activity(
+        "fa01", "2026-12-28", "تاریخ اصلاح شد · Fabricated corrected date", corrects_id=original
+    )
+    moved_out = workflow.record_posting_activity(
+        "fa01", "2027-01-02", "زمان اولیه · Fabricated old interview day"
+    )
+    workflow.record_posting_activity(
+        "fa01", "2027-01-04", "زمان جدید · Fabricated new interview day", corrects_id=moved_out
+    )
+    english_id = workflow.record_posting_activity(
+        "en02", "2027-01-03", "Prepared examples · نمونه‌های تمرینی"
+    )
+    workflow.record_posting_activity("new03", "2027-01-01", "Fabricated unsaved activity")
+    workflow.set_shortlisted("new03", shortlisted=False)
+    initial = workflow.posting_activity("fa01")
+
+    app = build_runtime_app(_settings(db))
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    route = "/saved-activity"
+    with TestClient(app, **opts) as client:
+        assert f'href="{route}"' in client.get("/jobs?triage=review_later").text
+
+        def no_initialize(*args, **kwargs):
+            pytest.fail("The activity overview must not initialize or write storage.")
+
+        with monkeypatch.context() as guard:
+            guard.setattr(JobWorkflowStore, "initialize", no_initialize)
+            weekly = client.get(route)
+            assert weekly.status_code == 200 and weekly.headers["cache-control"] == "no-store"
+            assert 'name="start" type="date" value="2026-12-28"' in weekly.text
+            assert 'name="end" type="date" value="2027-01-03"' in weekly.text
+            assert "تاریخ اصلاح شد · Fabricated corrected date" in weekly.text
+            assert "Prepared examples · نمونه‌های تمرینی" in weekly.text
+            assert weekly.text.index("Prepared examples") < weekly.text.index(
+                "Fabricated corrected"
+            )
+            assert f'href="/jobs/fa01/activity#activity-{corrected_id}"' in weekly.text
+            assert f'href="/jobs/en02/activity#activity-{english_id}"' in weekly.text
+            assert "Recorded <time" in weekly.text and "Corrected entry" in weekly.text
+            for excluded in (
+                "Fabricated previous date", "Fabricated old interview day",
+                "Fabricated new interview day", "Fabricated unsaved activity",
+            ):
+                assert excluded not in weekly.text
+
+            future = client.get(route, params={"start": "2027-01-04", "end": "2027-01-04"})
+            assert future.status_code == 200 and "Fabricated new interview day" in future.text
+            assert "Prepared examples" not in future.text
+            older = client.get(route, params={"end": "2026-12-27"})
+            assert "No recorded activity on saved postings in this date range." in older.text
+            assert "Fabricated previous date" not in older.text
+            assert client.get(route, params={"start": "2027-02-29"}).status_code == 422
+            assert client.get(
+                route, params={"start": "2027-01-04", "end": "2027-01-03"}
+            ).status_code == 422
+            assert client.post(route).status_code == 405
+
+        history = client.get("/jobs/fa01/activity")
+        assert "Fabricated previous date" in history.text
+        assert "Fabricated old interview day" in history.text
+        assert workflow.posting_activity("fa01") == initial
+        assert not app.state.operations.recent()
+
+    settings = _settings(db)
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as client:
+        assert client.get(route).status_code == 404
+        assert f'href="{route}"' not in client.get("/jobs?triage=review_later").text
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get(route).status_code == 403

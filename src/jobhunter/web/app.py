@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import secrets
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
@@ -638,6 +638,29 @@ def create_app(
             raise HTTPException(404, f"{feature} is disabled in network mode.")
         if not loopback_request(request):
             raise HTTPException(403, f"{feature} is available on loopback only.")
+
+    @app.get("/saved-activity", response_class=HTMLResponse)
+    def saved_posting_activity(request: Request, start: str = "", end: str = ""):
+        require_private_checklist(request, "Saved posting activity")
+        if not start and not end:
+            today = date.today()
+            monday = today - timedelta(days=today.weekday())
+            start = monday.isoformat()
+            end = (monday + timedelta(days=6)).isoformat()
+        error = ""
+        entries = ()
+        try:
+            entries = JobWorkflowStore(settings.database_path).saved_posting_activity(start, end)
+        except ValueError as exc:
+            error = str(exc)
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_saved_activity.html",
+            status_code=422 if error else 200,
+            context=_template_context(
+                request, page="shortlist", start=start, end=end, entries=entries, error=error
+            ),
+        )
 
     @app.get("/jobs/{source_job_id}/activity", response_class=HTMLResponse)
     def posting_activity(request: Request, source_job_id: str):

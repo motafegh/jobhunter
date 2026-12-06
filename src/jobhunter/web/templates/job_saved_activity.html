@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Saved posting activity · JobHunter{% endblock %}
+{% block heading %}Saved posting activity{% endblock %}
+{% block eyebrow %}Private · user-entered records{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs?triage=review_later">Back to shortlist</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Filter by activity date</h2>
+  <form method="get" action="/saved-activity" class="review-task-form">
+    <label for="activity-start">From</label>
+    <input id="activity-start" name="start" type="date" value="{{ start }}">
+    <label for="activity-end">Through</label>
+    <input id="activity-end" name="end" type="date" value="{{ end }}">
+    <div><button class="button primary" type="submit">Show activity</button> <a class="button ghost" href="/saved-activity">This week</a></div>
+  </form>
+  <p class="field-help">Dates are inclusive. This week runs Monday through Sunday in the local calendar. Leave one bound blank for an open-ended range.</p>
+  {% if error %}<p role="alert" class="notice warn-notice">{{ error }}</p>{% endif %}
+</section>
+{% if not error %}
+<section class="panel">
+  <h2>Recorded updates</h2>
+  <p class="muted">These updates are written by you. JobHunter stores them locally and takes no action on them. Employer deadlines and preparation tasks have their own views. Open a posting’s history to see earlier versions of an update.</p>
+  {% if entries %}
+  {% for item in entries %}
+  <article class="review-task">
+    <h3><time datetime="{{ item.entry.activity_date }}">{{ item.entry.activity_date }}</time> · <a href="/jobs/{{ item.source_job_id|urlencode }}/activity#activity-{{ item.entry.id }}"><bdi>{{ item.title }}</bdi></a></h3>
+    <p class="long-copy" dir="auto">{{ item.entry.text }}</p>
+    <p class="field-help">Recorded <time datetime="{{ item.entry.recorded_at }}">{{ item.entry.recorded_at[:10] }}</time> UTC{% if item.entry.corrects_id %} · Corrected entry{% endif %}</p>
+  </article>
+  {% endfor %}
+  {% else %}
+  <p class="empty-state">No recorded activity on saved postings in this date range.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
