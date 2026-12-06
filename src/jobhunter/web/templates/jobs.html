@@ -54,6 +54,14 @@
       <option value="changed" {% if preparation == 'changed' %}selected{% endif %}>Has changed task context</option>
       <option value="open_changed" {% if preparation == 'open_changed' %}selected{% endif %}>Open + changed (same posting)</option>
     </select></label>
+    {% if task_dates_enabled %}
+    <label class="preparation-filter"><span>Private task due date</span><select name="due">
+      <option value="all"{% if due == 'all' %} selected{% endif %}>Any date or no date</option>
+      <option value="overdue"{% if due == 'overdue' %} selected{% endif %}>Overdue</option>
+      <option value="today"{% if due == 'today' %} selected{% endif %}>Due today</option>
+      <option value="upcoming"{% if due == 'upcoming' %} selected{% endif %}>Upcoming</option>
+    </select></label>
+    {% endif %}
     <label class="preparation-filter"><span>Latest-source evidence</span><select name="evidence">
       <option value="all" {% if evidence == 'all' %}selected{% endif %}>All stored evidence states</option>
       <option value="missing" {% if evidence == 'missing' %}selected{% endif %}>Missing latest-source evidence</option>
@@ -121,6 +129,11 @@
                 <p class="job-meta">Task summary unavailable</p>
               {% else %}
                 <div>{{ job.preparation.open_count }} open · {{ job.preparation.done_count }} done</div>
+                {% if task_dates_enabled %}
+                {% for label, count in [('overdue', job.preparation.overdue_count), ('due today', job.preparation.due_today_count), ('upcoming', job.preparation.upcoming_count)] %}
+                {% if count %}<div class="job-meta">{{ count }} {{ label }}</div>{% endif %}
+                {% endfor %}
+                {% endif %}
                 {% if not job.preparation.open_count and not job.preparation.done_count %}<div class="job-meta">No tasks recorded</div>{% endif %}
                 {% if job.preparation.changed_context_count %}
                   <div class="badge warn">{{ job.preparation.changed_context_count }} task(s) with changed source context</div>

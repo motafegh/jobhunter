@@ -11,6 +11,11 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="new-review-task">New task or question</label>
     <textarea id="new-review-task" name="task_text" dir="auto" rows="2" required maxlength="500" placeholder="What do I want to clarify or prepare?"></textarea>
+    {% if task_dates_enabled %}
+    <label for="new-review-due-date">Private due date (optional)</label>
+    <input id="new-review-due-date" name="due_date" type="date">
+    <p class="field-help">Choose your own preparation date. Employer deadlines stay in the posting’s source evidence.</p>
+    {% endif %}
     <div><button class="button primary" type="submit">Add task</button></div>
   </form>
   {% if not review_tasks %}<div class="empty-state">No review tasks yet. Add a private reminder above.</div>{% endif %}
@@ -19,6 +24,20 @@
     <li class="review-task" id="review-task-{{ task.id }}">
       <div class="panel-header"><h3>Task {{ loop.index }}</h3><span class="badge {{ 'good' if task.done else '' }}">{{ 'Done' if task.done else 'Open' }}</span></div>
       <p class="long-copy" dir="auto">{{ task.text }}</p>
+      {% if task_dates_enabled %}
+      {% if task.due_date %}<p class="field-help">Private due date · <time datetime="{{ task.due_date }}">{{ task.due_date }}</time></p>{% endif %}
+      <details>
+        <summary>{% if task.due_date %}Change or clear due date{% else %}Set due date{% endif %}</summary>
+        <form method="post" action="/jobs/{{ source_job_id|urlencode }}/review-tasks/{{ task.id }}" class="review-task-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="revision" value="{{ task.revision }}">
+          <label for="due-task-{{ task.id }}">Private due date</label>
+          <input id="due-task-{{ task.id }}" name="due_date" type="date" value="{{ task.due_date or '' }}">
+          <p class="field-help">Leave blank and save to clear the date.</p>
+          <div><button class="button ghost" type="submit" name="task_action" value="due_date">Save due date</button></div>
+        </form>
+      </details>
+      {% endif %}
       {% if task.source_changed %}
       <p class="notice warn-notice">{% if task.reviewed_source_version_id is not none %}Source changed since your last review of this task.{% else %}Source changed since this task was created.{% endif %} Recheck the latest posting before relying on your reminder.</p>
       {% if source_change_enabled and workflow.triage_state == 'review_later' %}

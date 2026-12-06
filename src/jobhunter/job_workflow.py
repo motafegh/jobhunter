@@ -7,7 +7,7 @@ import json
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -110,6 +110,7 @@ class ReviewTask:
     reviewed_source_version_id: int | None = None
     evidence_claim_id: str | None = None
     evidence_revision: int | None = None
+    due_date: str | None = None
 
     @property
     def evidence_link(self) -> tuple[str, int] | None:
@@ -193,6 +194,32 @@ class ReviewTaskSummary:
     done_count: int
     changed_context_count: int
     current_source_version_id: int | None
+    overdue_count: int = 0
+    due_today_count: int = 0
+    upcoming_count: int = 0
+
+    def due_count(self, bucket: str) -> int:
+        return {
+            "overdue": self.overdue_count,
+            "today": self.due_today_count,
+            "upcoming": self.upcoming_count,
+        }[bucket]
+
+
+def task_review_date() -> date:
+    """Use the host's local calendar day for private date-only tasks."""
+    return date.today()
+
+
+def _task_due_date(value: str) -> str | None:
+    if not value:
+        return None
+    try:
+        if date.fromisoformat(value).isoformat() == value:
+            return value
+    except ValueError:
+        pass
+    raise ValueError("Enter a valid due date in YYYY-MM-DD format, or leave it blank.")
 
 
 REVIEW_TASK_SUMMARY_BATCH_SIZE = 500
@@ -258,6 +285,7 @@ class JobWorkflowStore:
                     reviewed_source_version_id INTEGER REFERENCES job_detail_versions(id),
                     evidence_claim_id TEXT,
                     evidence_revision INTEGER,
+                    due_date TEXT,
                     revision INTEGER NOT NULL DEFAULT 1 CHECK(revision >= 1)
                 );
                 CREATE INDEX IF NOT EXISTS idx_job_user_review_tasks_posting
@@ -290,6 +318,7 @@ class JobWorkflowStore:
                 ("job_user_workflow", "checklist_copy_revision", "INTEGER NOT NULL DEFAULT 0"),
                 ("job_user_review_tasks", "evidence_claim_id", "TEXT"),
                 ("job_user_review_tasks", "evidence_revision", "INTEGER"),
+                ("job_user_review_tasks", "due_date", "TEXT"),
             ):
                 if self._has_column(connection, table, field):
                     continue
@@ -456,6 +485,7 @@ class JobWorkflowStore:
                     reviewed_source_version_id=row["reviewed_source_version_id"],
                     evidence_claim_id=row["evidence_claim_id"],
                     evidence_revision=row["evidence_revision"],
+                    due_date=row["due_date"],
                 )
                 for row in rows
             )
@@ -928,7 +958,7 @@ class JobWorkflowStore:
             )
 
     def review_task_summaries(
-        self, source_job_ids: tuple[str, ...]
+        self, source_job_ids: tuple[str, ...], *, today: date | None = None
     ) -> dict[str, ReviewTaskSummary]:
         """Aggregate one bounded batch; absent IDs are unknown, not zero tasks."""
         ids = tuple(dict.fromkeys(source_job_ids))
@@ -937,6 +967,7 @@ class JobWorkflowStore:
         if len(ids) > REVIEW_TASK_SUMMARY_BATCH_SIZE:
             raise ValueError("Too many postings for one review task summary batch")
         self.initialize()
+        day = (today or task_review_date()).isoformat()
         placeholders = ",".join("?" for _ in ids)
         with closing(self._connect()) as connection:
             rows = connection.execute(
@@ -947,7 +978,10 @@ class JobWorkflowStore:
                        COUNT(CASE WHEN t.id IS NOT NULL AND
                             COALESCE(t.reviewed_source_version_id, t.created_source_version_id)
                                 IS NOT v.id THEN 1 END)
-                           AS changed_context_count
+                           AS changed_context_count,
+                       COUNT(CASE WHEN t.done = 0 AND t.due_date < ? THEN 1 END) AS overdue_count,
+                       COUNT(CASE WHEN t.done = 0 AND t.due_date = ? THEN 1 END) AS due_today_count,
+                       COUNT(CASE WHEN t.done = 0 AND t.due_date > ? THEN 1 END) AS upcoming_count
                 FROM job_postings AS p
                 LEFT JOIN job_detail_versions AS v ON v.id = (
                     SELECT MAX(v2.id) FROM job_detail_versions AS v2
@@ -957,7 +991,7 @@ class JobWorkflowStore:
                 WHERE p.source = 'jobinja' AND p.source_job_id IN ({placeholders})
                 GROUP BY p.id, p.source_job_id, v.id
                 """,
-                ids,
+                (day, day, day, *ids),
             ).fetchall()
         return {
             row["source_job_id"]: ReviewTaskSummary(
@@ -965,12 +999,16 @@ class JobWorkflowStore:
                 done_count=row["done_count"],
                 changed_context_count=row["changed_context_count"],
                 current_source_version_id=row["current_source_version_id"],
+                overdue_count=row["overdue_count"],
+                due_today_count=row["due_today_count"],
+                upcoming_count=row["upcoming_count"],
             )
             for row in rows
         }
 
-    def add_review_task(self, source_job_id: str, text: str) -> int:
+    def add_review_task(self, source_job_id: str, text: str, *, due_date: str = "") -> int:
         value = self._task_text(text)
+        due = _task_due_date(due_date)
         self.initialize()
         with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -985,10 +1023,11 @@ class JobWorkflowStore:
             cursor = connection.execute(
                 """
                 INSERT INTO job_user_review_tasks(
-                    job_posting_id, task_text, created_at, updated_at, created_source_version_id
-                ) VALUES (?, ?, ?, ?, ?)
+                    job_posting_id, task_text, created_at, updated_at, created_source_version_id,
+                    due_date
+                ) VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (posting["id"], value, now, now, posting["current_source_version_id"]),
+                (posting["id"], value, now, now, posting["current_source_version_id"], due),
             )
             return int(cursor.lastrowid)
 
@@ -1001,15 +1040,17 @@ class JobWorkflowStore:
         action: str,
         text: str = "",
         confirm_remove: bool = False,
+        due_date: str = "",
     ) -> bool:
         """Scope mutations to posting and task revision; never rebind source context."""
-        if action not in {"edit", "done", "reopen", "remove"}:
+        if action not in {"edit", "done", "reopen", "remove", "due_date"}:
             raise ValueError("Unsupported review task action.")
         if task_id < 1 or revision < 1:
             raise ValueError("Invalid task identity or revision.")
         if action == "remove" and not confirm_remove:
             raise ValueError("Confirm removal of this task first.")
         value = self._task_text(text) if action == "edit" else None
+        due = _task_due_date(due_date) if action == "due_date" else None
         self.initialize()
         with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -1031,16 +1072,20 @@ class JobWorkflowStore:
                 )
                 return True
             new_text = value if action == "edit" else row["task_text"]
-            new_done = row["done"] if action == "edit" else int(action == "done")
-            if new_text == row["task_text"] and new_done == row["done"]:
+            new_done = int(action == "done") if action in {"done", "reopen"} else row["done"]
+            new_due = due if action == "due_date" else row["due_date"]
+            if (new_text, new_done, new_due) == (row["task_text"], row["done"], row["due_date"]):
                 return False
             connection.execute(
                 """
                 UPDATE job_user_review_tasks
-                SET task_text = ?, done = ?, updated_at = ?, revision = revision + 1
+                SET task_text = ?, done = ?, due_date = ?, updated_at = ?, revision = revision + 1
                 WHERE id = ? AND job_posting_id = ?
                 """,
-                (new_text, new_done, datetime.now(UTC).isoformat(), task_id, posting["id"]),
+                (
+                    new_text, new_done, new_due, datetime.now(UTC).isoformat(),
+                    task_id, posting["id"],
+                ),
             )
             return True
 

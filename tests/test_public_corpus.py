@@ -1292,9 +1292,9 @@ def test_private_preparation_overview_filters_and_preservation(tmp_path: Path, m
     original = JobWorkflowStore.review_task_summaries
     batches = []
 
-    def counted(self, ids):
+    def counted(self, ids, **kwargs):
         batches.append(ids)
-        return original(self, ids)
+        return original(self, ids, **kwargs)
 
     monkeypatch.setattr(JobWorkflowStore, "review_task_summaries", counted)
 
@@ -1444,9 +1444,9 @@ def test_daily_review_links_counts_and_private_preservation(tmp_path: Path, monk
     original = JobWorkflowStore.review_task_summaries
     batches = []
 
-    def counted(self, ids):
+    def counted(self, ids, **kwargs):
         batches.append(ids)
-        return original(self, ids)
+        return original(self, ids, **kwargs)
 
     monkeypatch.setattr(JobWorkflowStore, "review_task_summaries", counted)
 
@@ -1539,8 +1539,8 @@ def test_daily_review_links_counts_and_private_preservation(tmp_path: Path, monk
         counts, _, panel = landing(client)
         assert counts == [0, 0, 0, 0] and "No saved opportunities yet" in panel
 
-    def incomplete(self, ids):
-        result = original(self, ids)
+    def incomplete(self, ids, **kwargs):
+        result = original(self, ids, **kwargs)
         result.pop("fa01", None)
         return result
 
@@ -2377,7 +2377,9 @@ def test_saved_checklist_copy_bilingual_demo(tmp_path: Path):
     workflow.set_state(("fa01",), triage_state="review_later", note="Destination private note")
     workflow.set_state(("en02",), triage_state="review_later", note="Source private note")
     selected = (
-        workflow.add_review_task("en02", "تمرین پایتون · Review Python examples"),
+        workflow.add_review_task(
+            "en02", "تمرین پایتون · Review Python examples", due_date="2027-01-01"
+        ),
         workflow.add_review_task("en02", "بررسی شرایط · Check schedule <fabricated>"),
     )
     unselected = workflow.add_review_task("en02", "Fabricated unselected reminder")
@@ -2435,6 +2437,7 @@ def test_saved_checklist_copy_bilingual_demo(tmp_path: Path):
         copied = workflow.list_review_tasks("fa01")
         assert [row.text for row in copied] == [row.text for row in original_source[:2]]
         assert all(not row.done and row.reviewed_source_version_id is None for row in copied)
+        assert all(row.due_date is None for row in copied)
         assert all(
             row.created_source_version_id == row.current_source_version_id != source_version
             and row.revision == 1
@@ -2864,3 +2867,115 @@ def test_private_saved_comparison_history_demo(tmp_path: Path):
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get("/compare/saved").status_code == 403
         assert client.get(earlier_url).status_code == 403
+
+
+def test_private_task_due_date_boundaries_demo(tmp_path: Path, monkeypatch):
+    import re
+    import sqlite3
+    from contextlib import closing
+    from dataclasses import replace
+    from datetime import date
+
+    import jobhunter.web.queries as queries
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    workflow = JobWorkflowStore(db)
+    inherited = workflow.add_review_task("fa01", "Fabricated legacy task")
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("ALTER TABLE job_user_review_tasks DROP COLUMN due_date")
+
+    store = JobHunterStore(db)
+    posting = store.get_job("new03")
+    assert posting is not None
+    store.record_job_detail(
+        job_posting_id=posting.id,
+        fetched_at=datetime(2026, 12, 31, 12, tzinfo=UTC),
+        requested_url=posting.canonical_url,
+        final_url=posting.canonical_url,
+        status_code=200,
+        content_sha256="fabricated-deadline-content",
+        semantic_sha256="fabricated-deadline-fields",
+        evidence_path=tmp_path / "unopened.html",
+        metadata_path=tmp_path / "unopened.json",
+        parser_version="jobinja-detail-v2",
+        parse_status="parsed",
+        fields={"title": "Fabricated deadline · مهلت نمونه", "valid_through": "2027-01-01"},
+    )
+    day = date(2027, 1, 1)
+    monkeypatch.setattr(queries, "task_review_date", lambda: day)
+    settings = _settings(db)
+    app = build_runtime_app(settings)
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    token = {"csrf_token": app.state.csrf_token}
+
+    def add(client, job, text, due_date):
+        return client.post(
+            f"/jobs/{job}/review-tasks",
+            data=token | {"task_text": text, "due_date": due_date},
+            follow_redirects=False,
+        )
+
+    def task_rows(job):
+        return {task.id: task for task in workflow.list_review_tasks(job)}
+
+    def due_jobs(client, bucket):
+        result = client.get(f"/jobs?triage=review_later&due={bucket}")
+        assert result.status_code == 200
+        return re.findall(
+            r'form="shortlist-compare" name="job" value="([^"]+)"', result.text
+        )
+
+    with TestClient(app, **opts) as client:
+        assert task_rows("fa01")[inherited].due_date is None
+        old_date = add(client, "fa01", "بازبینی کد · Review the example", "2026-12-31")
+        next_date = add(client, "fa01", "تمرین پایتون · Practice Python", "2027-01-02")
+        assert old_date.status_code == next_date.status_code == 303
+        assert add(client, "en02", "Review SQL · بررسی شرایط", "2027-01-01").status_code == 303
+        assert add(client, "new03", "Keep undated", "").status_code == 303
+        assert add(client, "new03", "Completed old task", "2026-12-30").status_code == 303
+        undated, completed = tuple(task_rows("new03").values())
+        assert undated.due_date is None
+        workflow.update_review_task("new03", completed.id, completed.revision, action="done")
+        assert add(client, "new03", "Bad calendar date", "2027-02-29").status_code == 422
+        assert add(client, "new03", "Bad date format", "20270101").status_code == 422
+        assert len(task_rows("new03")) == 2
+
+        dashboard = client.get("/")
+        panel = dashboard.text.split('aria-labelledby="daily-task-dates-heading"', 1)[1]
+        panel = panel.split("</section>", 1)[0]
+        assert "2027-01-01" in panel
+        assert re.findall(r'class="daily-review-count">(\d+)</strong>', panel) == ["1", "1", "1"]
+        assert due_jobs(client, "overdue") == ["fa01"]
+        assert due_jobs(client, "today") == ["en02"]
+        assert due_jobs(client, "upcoming") == ["fa01"]
+
+        future = next(task for task in task_rows("fa01").values() if task.due_date == "2027-01-02")
+        source_version = future.current_source_version_id
+        assert source_version is not None
+        workflow.review_task_against_source("fa01", future.id, future.revision, source_version)
+        before = task_rows("fa01")[future.id]
+        path = f"/jobs/fa01/review-tasks/{future.id}"
+        assert "Change or clear due date" in client.get("/jobs/fa01").text
+        data = token | {"revision": before.revision, "task_action": "due_date", "due_date": ""}
+        assert client.post(path, data=data, follow_redirects=False).status_code == 303
+        after = task_rows("fa01")[future.id]
+        assert after == replace(
+            before, due_date=None, revision=before.revision + 1, updated_at=after.updated_at
+        )
+        assert client.post(path, data=data | {"due_date": "2027-01-04"}).status_code == 409
+        assert due_jobs(client, "upcoming") == []
+
+        day = date(2027, 1, 2)
+        assert set(due_jobs(client, "overdue")) == {"fa01", "en02"}
+        assert due_jobs(client, "today") == []
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+        assert "daily-task-dates-heading" not in c.get("/").text
+        assert c.get("/jobs?triage=review_later&due=today").status_code == 404
+        assert c.post(path, data=data).status_code == 404
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get("/jobs?triage=review_later&due=today").status_code == 403
+        assert client.post(path, data=data).status_code == 403

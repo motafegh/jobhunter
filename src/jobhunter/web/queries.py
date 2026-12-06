@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from jobhunter.job_workflow import (
     REVIEW_TASK_SUMMARY_BATCH_SIZE,
     JobWorkflowStore,
     ReviewTaskSummary,
+    task_review_date,
 )
 from jobhunter.storage import JobHunterStore
 from jobhunter.translation.projection import TRANSLATION_SCHEMA_VERSION
@@ -72,6 +74,10 @@ class DailyReview:
     evidence_gap_jobs: int
     unknown_preparation_jobs: int
     may_be_truncated: bool
+    task_today: date
+    overdue_jobs: int
+    due_today_jobs: int
+    upcoming_jobs: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,6 +238,8 @@ class WebRepository:
         analysis: str = "all",
         preparation: str = "all",
         evidence: str = "all",
+        due: str = "all",
+        task_today: date | None = None,
         limit: int = 500,
     ) -> tuple[WebJobRow, ...]:
         if detail not in {"all", "available", "missing"}:
@@ -254,10 +262,13 @@ class WebRepository:
             raise ValueError("unsupported preparation filter")
         if evidence not in {"all", "missing"}:
             raise ValueError("unsupported evidence filter")
+        if due not in {"all", "overdue", "today", "upcoming"}:
+            raise ValueError("unsupported due date filter")
         # Daily review predicates are scoped to the shortlist.
         if triage != "review_later":
             preparation = "all"
             evidence = "all"
+            due = "all"
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
 
@@ -405,18 +416,21 @@ class WebRepository:
             if evidence == "missing" and not job.stored_evidence_gap:
                 continue
             result.append(job)
-            if preparation == "all" and len(result) >= limit:
+            if preparation == "all" and due == "all" and len(result) >= limit:
                 break
         if triage != "review_later":
             return tuple(result)
 
         workflow = JobWorkflowStore(self._database_path)
         prepared: list[WebJobRow] = []
+        today = task_today or task_review_date()
         # Apply preparation predicates before the result cap, retaining catalog order.
         # The catalog's existing scan is unchanged; each task read is bounded.
         for offset in range(0, len(result), REVIEW_TASK_SUMMARY_BATCH_SIZE):
             batch = result[offset : offset + REVIEW_TASK_SUMMARY_BATCH_SIZE]
-            summaries = workflow.review_task_summaries(tuple(row.source_job_id for row in batch))
+            summaries = workflow.review_task_summaries(
+                tuple(row.source_job_id for row in batch), today=today
+            )
             for row in batch:
                 summary = summaries.get(row.source_job_id)
                 if preparation != "all":
@@ -429,6 +443,8 @@ class WebRepository:
                         and not summary.changed_context_count
                     ):
                         continue
+                if due != "all" and (summary is None or not summary.due_count(due)):
+                    continue
                 prepared.append(replace(row, preparation=summary))
                 if len(prepared) >= limit:
                     return tuple(prepared)
@@ -436,7 +452,8 @@ class WebRepository:
 
     def daily_review(self) -> DailyReview:
         """Summarize the same bounded, ordered shortlist displayed to the user."""
-        jobs = self.list_jobs(triage="review_later", limit=500)
+        today = task_review_date()
+        jobs = self.list_jobs(triage="review_later", task_today=today, limit=500)
         return DailyReview(
             saved_jobs=len(jobs),
             open_jobs=sum(j.preparation is not None and j.preparation.open_count > 0 for j in jobs),
@@ -446,6 +463,10 @@ class WebRepository:
             evidence_gap_jobs=sum(j.stored_evidence_gap for j in jobs),
             unknown_preparation_jobs=sum(j.preparation is None for j in jobs),
             may_be_truncated=len(jobs) == 500,
+            task_today=today,
+            overdue_jobs=sum(bool(j.preparation and j.preparation.overdue_count) for j in jobs),
+            due_today_jobs=sum(bool(j.preparation and j.preparation.due_today_count) for j in jobs),
+            upcoming_jobs=sum(bool(j.preparation and j.preparation.upcoming_count) for j in jobs),
         )
 
     def recent_runs(self, *, limit: int = 8) -> tuple[RecentRun, ...]:

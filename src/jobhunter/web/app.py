@@ -455,6 +455,7 @@ def create_app(
                 notice=notice,
                 stats=repository.dashboard_stats(),
                 daily_review=repository.daily_review(),
+                task_dates_enabled=source_change_enabled and loopback_request(request),
                 evidence_review=daily_evidence_review(request, personal_evidence),
                 task_evidence_counts=task_evidence_counts,
                 intelligence=overview_intelligence(settings),
@@ -476,11 +477,16 @@ def create_app(
         analysis: str = "all",
         preparation: Literal["all", "open", "changed", "open_changed"] = "all",
         evidence: Literal["all", "missing"] = "all",
+        due: Literal["all", "overdue", "today", "upcoming"] = "all",
     ):
         repository: WebRepository = request.app.state.web_repository
+        task_dates_enabled = source_change_enabled and loopback_request(request)
+        if due != "all":
+            require_private_checklist(request, "Task due dates")
         if triage != "review_later":
             preparation = "all"
             evidence = "all"
+            due = "all"
         rows = repository.list_jobs(
             query=q,
             detail=detail,
@@ -490,6 +496,7 @@ def create_app(
             analysis=analysis,
             preparation=preparation,
             evidence=evidence,
+            due=due,
         )
         return _TEMPLATES.TemplateResponse(
             request=request,
@@ -507,6 +514,8 @@ def create_app(
                 analysis=analysis,
                 preparation=preparation,
                 evidence=evidence,
+                due=due,
+                task_dates_enabled=task_dates_enabled,
                 translation_enabled=settings.translation_enabled,
             ),
         )
@@ -599,6 +608,7 @@ def create_app(
                 original_analysis_artifact=original_analysis_artifact,
                 workflow=workflow_store.get_state(source_job_id),
                 review_tasks=review_tasks,
+                task_dates_enabled=source_change_enabled and loopback_request(request),
                 evidence_links_enabled=evidence_links_enabled,
                 linked_evidence=linked_evidence,
                 source_change_enabled=source_change_enabled and loopback_request(request),
@@ -1354,10 +1364,15 @@ def create_app(
         source_job_id: str,
         csrf_token: Annotated[str, Form()],
         task_text: Annotated[str, Form(max_length=500)],
+        due_date: Annotated[str, Form(max_length=10)] = "",
     ):
+        if due_date:
+            require_private_checklist(request, "Task due dates")
         _csrf(request, csrf_token)
         try:
-            JobWorkflowStore(settings.database_path).add_review_task(source_job_id, task_text)
+            JobWorkflowStore(settings.database_path).add_review_task(
+                source_job_id, task_text, due_date=due_date
+            )
         except LookupError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except ValueError as exc:
@@ -1373,15 +1388,18 @@ def create_app(
         task_id: int,
         csrf_token: Annotated[str, Form()],
         revision: Annotated[int, Form(ge=1)],
-        task_action: Annotated[Literal["edit", "done", "reopen", "remove"], Form()],
+        task_action: Annotated[Literal["edit", "done", "reopen", "remove", "due_date"], Form()],
         task_text: Annotated[str, Form(max_length=500)] = "",
         confirm_remove: Annotated[bool, Form()] = False,
+        due_date: Annotated[str, Form(max_length=10)] = "",
     ):
+        if task_action == "due_date":
+            require_private_checklist(request, "Task due dates")
         _csrf(request, csrf_token)
         try:
             JobWorkflowStore(settings.database_path).update_review_task(
                 source_job_id, task_id, revision, action=task_action, text=task_text,
-                confirm_remove=confirm_remove,
+                confirm_remove=confirm_remove, due_date=due_date,
             )
         except LookupError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc

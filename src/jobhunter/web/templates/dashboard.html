@@ -40,6 +40,24 @@
 </section>
 
 
+{% if task_dates_enabled %}
+<section class="panel" aria-labelledby="daily-task-dates-heading">
+  <h2 id="daily-task-dates-heading">Preparation due dates</h2>
+  <p class="field-help">Open tasks on saved postings · Local date <time datetime="{{ daily_review.task_today }}">{{ daily_review.task_today }}</time>. Upcoming covers dates after today. Counts are by posting and can overlap.</p>
+  {% if daily_review.may_be_truncated %}<p class="field-help">Counts cover the first 500 saved postings. Filtered lists can include other matching postings.</p>{% endif %}
+  {% if daily_review.unknown_preparation_jobs %}<p class="field-help">Counts cover available task summaries only.</p>{% endif %}
+  <div class="daily-review-grid">
+    {% for bucket, label, count in [('overdue', 'Overdue', daily_review.overdue_jobs), ('today', 'Due today', daily_review.due_today_jobs), ('upcoming', 'Upcoming', daily_review.upcoming_jobs)] %}
+    <article class="daily-review-item">
+      <h3>{{ label }}</h3>
+      <strong class="daily-review-count">{{ count }}</strong>
+      <a class="button ghost" href="/jobs?triage=review_later&amp;due={{ bucket }}">View {{ label|lower }} postings</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 {% if task_evidence_counts is not none %}
 <section class="panel" aria-labelledby="daily-task-evidence-heading">
   <h2 id="daily-task-evidence-heading">Task evidence review</h2>

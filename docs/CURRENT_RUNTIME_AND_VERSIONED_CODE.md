@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-06 private preparation due dates.** [Fabricated demo](working-memory/2026-12-06_PRIVATE_PREPARATION_DUE_DATES.md). Optional checklist due dates and Shortlist filters distinguish overdue, today and future open tasks using the local calendar day.
+
 **2026-12-06 saved comparison history.** [Fabricated demo](working-memory/2026-12-06_SAVED_COMPARISON_HISTORY.md). Shortlist lists private saved comparisons. Deliberate new note revisions preserve earlier text and source bindings.
 
 **2026-12-06 private comparison note.** [Fabricated demo](working-memory/2026-12-06_PRIVATE_COMPARISON_NOTE.md). Shortlist comparisons can save one manual note for the selected job set and reopen it with the original retained source context.
