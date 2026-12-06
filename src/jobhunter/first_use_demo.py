@@ -27,10 +27,16 @@ _EDIT = "demo python update"
 _COMPANY = "Fable Workshop (fabricated)"
 _EN_JOB = "/companies/fable-workshop/jobs/demo-en"
 _FA_JOB = "/companies/fable-workshop/jobs/demo-fa"
-_JOB_PATHS = ("/jobs/demo-en", "/jobs/demo-fa")
+_EXTRA_POSTINGS = {
+    "demo-support": ("Support Associate", "Remote work is unavailable. Cover the service desk."),
+    "demo-lab": ("Lab Coordinator", "Track equipment in the workshop."),
+    "demo-analyst": ("تحلیلگر داده", "این شغل به‌صورت حضوری است. با پایتون گزارش تهیه کنید."),
+    "demo-archive": ("دستیار بایگانی", None),
+}
+_JOB_PATHS = ("/jobs/demo-en", "/jobs/demo-fa", *(f"/jobs/{job}" for job in _EXTRA_POSTINGS))
 
 
-def _posting(title: str, description: str, deadline: date | None = None) -> str:
+def _posting(title: str, description: str | None, deadline: date | None = None) -> str:
     fields = {
         "@context": "https://schema.org",
         "@type": "JobPosting",
@@ -62,6 +68,10 @@ def _sample_transport(today: date) -> httpx.MockTransport:
         "Python Reporting Associate",
         "Maintain a small Python reporting pipeline. The team works remotely.",
     )
+    extras = {
+        f"/companies/fable-workshop/jobs/{job}": _posting(title, description)
+        for job, (title, description) in _EXTRA_POSTINGS.items()
+    }
     html_headers = {"Content-Type": "text/html; charset=utf-8"}
     source_edited = False
 
@@ -69,12 +79,13 @@ def _sample_transport(today: date) -> httpx.MockTransport:
         nonlocal source_edited
         url = str(request.url)
         if url == build_jobinja_keyword_url(_SEARCH):
-            paths = (_EN_JOB, _FA_JOB)
+            paths = (_EN_JOB, _FA_JOB, *extras)
         elif url == build_jobinja_keyword_url(_EDIT):
             source_edited = True
             paths = (_FA_JOB,)
         else:
             body = {
+                **{f"https://jobinja.ir{path}": html for path, html in extras.items()},
                 f"https://jobinja.ir{_EN_JOB}": english,
                 f"https://jobinja.ir{_FA_JOB}": edited if source_edited else original,
             }.get(url)
@@ -134,10 +145,10 @@ def create_demo_app(profile: Path) -> FastAPI:
                     if (
                         form.get("value") not in (_SEARCH, _EDIT)
                         or form.get("pages") != "1"
-                        or form.get("detail_limit") != "2"
+                        or form.get("detail_limit") not in ("2", "6")
                     ):
                         return PlainTextResponse(
-                            f'Use "{_SEARCH}" or "{_EDIT}", with 1 page and 2 details.',
+                            f'Use "{_SEARCH}" or "{_EDIT}", with 1 page and 2 or 6 details.',
                             status_code=422,
                         )
                 # The normal Quick Add handles validation, acquisition, and persistence.

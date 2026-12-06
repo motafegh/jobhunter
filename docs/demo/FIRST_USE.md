@@ -30,6 +30,20 @@ configuration and database are outside the demo.
    select **Bring back**. Weekly planning shows the task and the original
    date again, with the deadline still flagged for recheck.
 
+## Search the original posting text
+
+In **Quick Add**, search for `demo python` with **Full details** set to **6**
+to load the complete fabricated catalog. In **Jobs**, enter `remote` in
+**Original posting text** and choose **Filter**. The excerpt shows why the
+remote role and the support role appear together. The support description
+says remote work is unavailable.
+
+Search `به صورت حضوري` to match the original Persian wording
+`به‌صورت حضوری`, including its saved spelling and spacing. After the
+source update in step 4, search `ترکیبی` to find the revised posting.
+The archive sample has no stored description and is skipped in phrase
+searches. Open **Read original description** to see a match in full context.
+
 ## Walkthrough check
 
 The implementing AI assistant walked through the rendered pages and submitted the

@@ -278,7 +278,7 @@ Neither projection becomes runtime authority.
 - dashboard/coverage metrics;
 - guided bounded operations;
 - Quick Add intake for approved Jobinja inputs;
-- filtered job catalog;
+- filtered job catalog with offline English and Persian phrase search in retained original descriptions;
 - source/English/P1.6 job detail views;
 - Capability Intelligence views;
 - experimental Blueprint review views clearly separated from authority;

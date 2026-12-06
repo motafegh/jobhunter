@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -72,7 +72,7 @@ from jobhunter.web.operations import (
 )
 from jobhunter.web.personal_evidence import daily_evidence_review
 from jobhunter.web.presentation import format_web_sync_summary
-from jobhunter.web.queries import WebRepository
+from jobhunter.web.queries import WebRepository, clean_source_description_query
 from jobhunter.web.quick_add import parse_quick_add_input
 
 _WEB_DIR = Path(__file__).resolve().parent
@@ -483,6 +483,7 @@ def create_app(
     def jobs(
         request: Request,
         q: str = "",
+        source_q: Annotated[str, Query(max_length=160)] = "",
         detail: str = "all",
         translation: str = "all",
         lifecycle: str = "all",
@@ -502,6 +503,7 @@ def create_app(
             due = "all"
         rows = repository.list_jobs(
             query=q,
+            source_query=source_q,
             detail=detail,
             translation=translation,
             lifecycle=lifecycle,
@@ -520,6 +522,8 @@ def create_app(
                 saved_comparisons_enabled=source_change_enabled and loopback_request(request),
                 jobs=rows,
                 q=q,
+                source_q=source_q,
+                source_search_active=bool(clean_source_description_query(source_q)),
                 detail=detail,
                 translation=translation,
                 lifecycle=lifecycle,

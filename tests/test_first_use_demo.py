@@ -32,8 +32,8 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
         def submit(path, **fields):
             return client.post(path, data={"csrf_token": csrf, **fields}, follow_redirects=False)
 
-        def quick_add(term):
-            response = submit("/actions/quick-add", value=term, pages=1, detail_limit=2)
+        def quick_add(term, detail_limit=2):
+            response = submit("/actions/quick-add", value=term, pages=1, detail_limit=detail_limit)
             assert response.status_code == 303, response.text
             path = urlsplit(response.headers["location"]).path
             until = monotonic() + 5
@@ -48,9 +48,27 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
         assert submit("/actions/quick-add", value="real job", pages=1, detail_limit=2
                       ).status_code == 422
         assert submit("/actions/sync").status_code == 404
-        quick_add("demo python")
+        quick_add("demo python", detail_limit=6)
         jobs = client.get("/jobs").text
         assert "Python Reporting Associate" in jobs and "کارشناس خودکارسازی پایتون" in jobs
+        assert "6 matching jobs" in jobs
+        assert "دستیار بایگانی" in jobs and "No stored original description" in jobs
+        english = client.get("/jobs", params={"source_q": "remote"}).text
+        assert "2 matching jobs" in english and "<mark>remote</mark>ly" in english
+        assert "<mark>Remote</mark> work is unavailable." in english
+        assert "Lab Coordinator" not in english and "دستیار بایگانی" not in english
+        assert "No stored original descriptions match" in client.get(
+            "/jobs", params={"source_q": "Fable Workshop"},
+        ).text
+        persian = client.get("/jobs", params={"source_q": "به صورت حضوري", "q": "تحلیلگر"}).text
+        # The Arabic Yeh variant in the query highlights the original spelling, including ZWNJ.
+        assert "1 matching jobs" in persian and "<mark>به‌صورت حضوری</mark>" in persian
+        assert "تحلیلگر داده" in persian and "کارشناس خودکارسازی پایتون" not in persian
+        assert "No stored original descriptions match" in client.get(
+            "/jobs", params={"source_q": ".*"},
+        ).text
+        assert "6 matching jobs" in client.get("/jobs", params={"source_q": "  ‌ "}).text
+        assert client.get("/jobs", params={"source_q": "x" * 161}).status_code == 422
 
         ordinary_compare = client.get("/compare").text
         assert 'href="/jobs?triage=review_later">Compare saved postings offline' in ordinary_compare
@@ -85,6 +103,13 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
 
         assert submit(f"{fa}/shortlist-planning", planning_action="set_aside").status_code == 303
         quick_add("demo python update")
+        search = client.get("/jobs", params={"source_q": "تركيبي"}).text
+        assert "1 matching jobs" in search and "<mark>ترکیبی</mark>" in search
+        assert f'href="{fa}#original-job-description"' in search
+        assert 'id="original-job-description"' in client.get(fa).text
+        old_search = client.get("/jobs", params={"source_q": "حضوری", "q": "demo-fa"}).text
+        assert "No stored original descriptions match" in old_search
+
         aside = client.get("/shortlist/set-aside").text
         assert f'Saved employer deadline <time datetime="{saved_date}"' in aside
         assert "Changed source" in aside and "Recheck deadline source" in aside

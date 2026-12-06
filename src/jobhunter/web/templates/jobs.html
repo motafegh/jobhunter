@@ -51,7 +51,10 @@
 
 <section class="panel compact-panel">
   <form class="filter-bar extended-filter" method="get" action="/jobs">
-    <label class="search-field"><span class="sr-only">Search jobs</span><input type="search" name="q" value="{{ q }}" placeholder="Search title, company, location, or Jobinja reference…"></label>
+    <div class="catalog-search-fields">
+      <label>Job details<input type="search" name="q" value="{{ q }}" placeholder="Title, company, location, or Jobinja reference" dir="auto"></label>
+      <label>Original posting text<input type="search" name="source_q" value="{{ source_q }}" placeholder="Search an English or Persian phrase" maxlength="160" dir="auto"></label>
+    </div>
     <label><span class="sr-only">Detail status</span><select name="detail"><option value="all" {% if detail == 'all' %}selected{% endif %}>All source details</option><option value="available" {% if detail == 'available' %}selected{% endif %}>Source complete</option><option value="missing" {% if detail == 'missing' %}selected{% endif %}>Source not fetched</option></select></label>
     <label><span class="sr-only">English status</span><select name="translation"><option value="all" {% if translation == 'all' %}selected{% endif %}>All English states</option><option value="available" {% if translation == 'available' %}selected{% endif %}>Stored English v2 present</option><option value="missing" {% if translation == 'missing' %}selected{% endif %}>No stored English v2</option></select></label>
     <label><span class="sr-only">English analysis status</span><select name="analysis"><option value="all" {% if analysis == 'all' %}selected{% endif %}>All English analysis states</option><option value="available" {% if analysis == 'available' %}selected{% endif %}>Stored accepted English present</option><option value="missing" {% if analysis == 'missing' %}selected{% endif %}>No stored accepted English</option></select></label>
@@ -83,6 +86,9 @@
 
 <section class="panel">
   <div class="panel-header"><div><p class="eyebrow">Local catalog</p><h2>{{ jobs|length }} matching jobs{% if triage == "review_later" %} in shortlist{% endif %}</h2></div></div>
+  {% if source_search_active %}
+  <p class="field-help">Search uses the latest stored original description. Postings without a stored description are skipped.</p>
+  {% endif %}
   <p class="muted">English filters and badges show stored artifacts for the latest source, not configured readiness. Accepted analysis is counted independently of its projection match. Check a job detail or the <a href="/report">Phase-1 report</a> before selecting processing actions.</p>
   {% if triage == 'review_later' %}
   <p class="field-help"><a href="/">Daily opportunity review</a> · {% if evidence == 'missing' %}Showing saved postings with missing parsed source, stored English v2 or stored accepted English analysis for the latest source. Older artifacts are not counted. This is not a configured-dependency check; inspect job detail or the <a href="/report">configured report</a>.{% else %}Use the latest-source evidence filter to find stored inventory gaps.{% endif %}</p>
@@ -124,7 +130,18 @@
           <tr>
             <td><input type="checkbox" form="jobs-bulk" name="source_job_ids" value="{{ job.source_job_id }}" aria-label="Select {{ job.title }}"></td>
             {% if triage == 'review_later' %}<td><input type="checkbox" form="shortlist-compare" name="job" value="{{ job.source_job_id }}" aria-label="Compare {{ job.title }}"></td>{% endif %}
-            <td><a class="job-title" href="/jobs/{{ job.source_job_id }}" dir="auto">{{ job.title }}</a><div class="job-meta" dir="auto">Company: {{ job.company }}</div><div class="technical-ref">Jobinja reference: {{ job.source_job_id }}</div></td>
+            <td>
+              <a class="job-title" href="/jobs/{{ job.source_job_id|urlencode }}" dir="auto">{{ job.title }}</a>
+              <div class="job-meta" dir="auto">Company: {{ job.company }}</div>
+              <div class="technical-ref">Jobinja reference: {{ job.source_job_id }}</div>
+              {% if job.source_description_match %}
+                {% set excerpt = job.source_description_match %}
+                <blockquote class="source-excerpt" dir="auto">{% if excerpt.clipped_start %}…{% endif %}{{ excerpt.before }}<mark>{{ excerpt.matched }}</mark>{{ excerpt.after }}{% if excerpt.clipped_end %}…{% endif %}</blockquote>
+                <a class="text-link" href="/jobs/{{ job.source_job_id|urlencode }}#original-job-description">Read original description</a>
+              {% elif not job.has_source_description %}
+                <div class="job-meta">No stored original description</div>
+              {% endif %}
+            </td>
             <td><div>{{ job.location }}</div><div class="job-meta">{{ job.employment_type }}</div></td>
             <td><span class="badge {% if job.triage_state == 'interested' %}good{% elif job.triage_state == 'not_relevant' %}bad{% elif job.triage_state == 'review_later' %}warn{% endif %}">{{ job.triage_state.replace('_', ' ') }}</span>
               {% if task_dates_enabled and job.set_aside %}<a class="badge warn" href="/shortlist/set-aside">Set aside</a>{% endif %}
@@ -168,7 +185,8 @@
       </table>
     </div>
   {% else %}
-    {% if triage == 'review_later' %}<div class="empty-state">No saved jobs match these filters. {% if preparation != "all" %}No matching preparation tasks in this filtered shortlist. {% endif %}{% if evidence == "missing" %}No matching stored evidence gaps in this filtered shortlist; configured admission is not assessed. {% endif %}<a href="/jobs?triage=review_later">Clear shortlist filters</a> or <a href="/jobs">browse local jobs</a> to save one for later.</div>
+    {% if source_search_active %}<div class="empty-state">No stored original descriptions match this phrase and the selected filters.</div>
+    {% elif triage == 'review_later' %}<div class="empty-state">No saved jobs match these filters. {% if preparation != "all" %}No matching preparation tasks in this filtered shortlist. {% endif %}{% if evidence == "missing" %}No matching stored evidence gaps in this filtered shortlist; configured admission is not assessed. {% endif %}<a href="/jobs?triage=review_later">Clear shortlist filters</a> or <a href="/jobs">browse local jobs</a> to save one for later.</div>
     {% else %}<div class="empty-state">No jobs match the current filters.</div>{% endif %}
   {% endif %}
 </section>

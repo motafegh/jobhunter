@@ -114,7 +114,7 @@
       <div><dt>Company</dt><dd>{{ detail.fields.company or '—' }}</dd></div><div><dt>Category</dt><dd>{{ detail.fields.job_category or '—' }}</dd></div><div><dt>Location</dt><dd>{{ detail.fields.location or '—' }}</dd></div><div><dt>Employment</dt><dd>{{ detail.fields.employment_type or '—' }}</dd></div><div><dt>Experience</dt><dd>{{ detail.fields.minimum_experience or '—' }}</dd></div><div><dt>Education</dt><dd>{{ detail.fields.education or '—' }}</dd></div><div><dt>Salary</dt><dd>{{ detail.fields.salary or '—' }}</dd></div><div><dt>Gender</dt><dd>{{ detail.fields.gender or '—' }}</dd></div><div><dt>Military service</dt><dd>{{ detail.fields.military_service or '—' }}</dd></div><div><dt>Date posted</dt><dd>{{ detail.fields.date_posted or '—' }}</dd></div>
     </dl>
     <div class="document-section"><h3>Source skill tags</h3><div class="tag-list">{% for skill in detail.fields.skills or [] %}<span class="tag">{{ skill }}</span>{% else %}<span class="muted">No source tags</span>{% endfor %}</div></div>
-    <div class="document-section"><h3>Job description</h3><p class="long-copy" dir="auto">{{ detail.fields.description or '—' }}</p></div>
+    <div class="document-section" id="original-job-description"><h3>Job description</h3><p class="long-copy" dir="auto">{{ detail.fields.description or '—' }}</p></div>
     {% if detail.fields.company_description %}<div class="document-section"><h3>Company description</h3><p class="long-copy" dir="auto">{{ detail.fields.company_description }}</p></div>{% endif %}
   </section>
 

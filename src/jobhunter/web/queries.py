@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass, replace
 from datetime import date
@@ -38,6 +39,28 @@ class DashboardStats:
 
 
 @dataclass(frozen=True, slots=True)
+class SourceDescriptionMatch:
+    before: str
+    matched: str
+    after: str
+    clipped_start: bool
+    clipped_end: bool
+
+    @classmethod
+    def from_match(cls, description: str, match: re.Match[str]) -> SourceDescriptionMatch:
+        start, end = match.span()
+        excerpt_start = max(0, start - 96)
+        excerpt_end = min(len(description), end + 96)
+        return cls(
+            description[excerpt_start:start],
+            description[start:end],
+            description[end:excerpt_end],
+            clipped_start=excerpt_start > 0,
+            clipped_end=excerpt_end < len(description),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class WebJobRow:
     source_job_id: str
     title: str
@@ -58,6 +81,8 @@ class WebJobRow:
     latest_check_at: str | None
     preparation: ReviewTaskSummary | None = None
     set_aside: bool = False
+    has_source_description: bool = False
+    source_description_match: SourceDescriptionMatch | None = None
 
     @property
     def stored_evidence_gap(self) -> bool:
@@ -98,6 +123,24 @@ class RecentRun:
 def _humanize_company_slug(value: str) -> str:
     words = value.replace("_", "-").split("-")
     return " ".join(word[:1].upper() + word[1:] for word in words if word) or value
+
+
+def clean_source_description_query(query: str) -> str:
+    """Fold Persian spacing and letter variants while keeping literal query spelling."""
+    return " ".join(query.translate(_SOURCE_QUERY_CHARACTERS).split())
+
+
+_SOURCE_QUERY_CHARACTERS = str.maketrans({"ي": "ی", "ك": "ک", "\u200c": " ", "\u200f": None})
+
+
+def _source_description_pattern(query: str) -> re.Pattern[str] | None:
+    phrase = clean_source_description_query(query)
+    if not phrase:
+        return None
+    # Match the raw field so the excerpt preserves the employer’s spelling and punctuation.
+    equivalents = {"ی": "[یي]", "ک": "[کك]", " ": r"[\s\u200c\u200f]++"}
+    pattern = r"\u200f*+".join(equivalents.get(char, re.escape(char)) for char in phrase)
+    return re.compile(pattern, re.IGNORECASE)
 
 
 class WebRepository:
@@ -232,6 +275,7 @@ class WebRepository:
         self,
         *,
         query: str = "",
+        source_query: str = "",
         detail: str = "all",
         translation: str = "all",
         lifecycle: str = "all",
@@ -346,6 +390,7 @@ class WebRepository:
             ).fetchall()
 
         needle = " ".join(query.casefold().split())
+        source_pattern = _source_description_pattern(source_query)
         result: list[WebJobRow] = []
         for row in rows:
             fields: dict[str, Any] = {}
@@ -395,6 +440,14 @@ class WebRepository:
             if needle and needle not in haystack:
                 continue
 
+            description = fields.get("description")
+            has_description = isinstance(description, str) and bool(description.strip())
+            source_match = None
+            if source_pattern is not None:
+                if not has_description or (match := source_pattern.search(description)) is None:
+                    continue
+                source_match = SourceDescriptionMatch.from_match(description, match)
+
             job = WebJobRow(
                 source_job_id=str(row["source_job_id"]),
                 title=title,
@@ -406,6 +459,8 @@ class WebRepository:
                 lifecycle_state=lifecycle_state,
                 triage_state=triage_state,
                 set_aside=bool(row["set_aside"]),
+                has_source_description=has_description,
+                source_description_match=source_match,
                 detail_status=str(row["parse_status"] or "missing"),
                 semantic_versions=int(row["semantic_versions"] or 0),
                 translated=translated,

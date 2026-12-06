@@ -118,6 +118,19 @@ code, pre, .mono-small { font-family: "SFMono-Regular", Consolas, "Liberation Mo
 .form-action .button { width: 100%; }
 .filter-bar { display: grid; grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(140px, .35fr)) auto auto; gap: 10px; align-items: center; }
 .extended-filter { grid-template-columns: minmax(240px, 1.2fr) repeat(5, minmax(125px, .42fr)) auto auto; }
+.catalog-search-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 12px;
+}
+.source-excerpt {
+  max-inline-size: 46ch;
+  margin: 8px 0 4px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.source-excerpt mark { border-radius: 2px; padding: 0 .1em; }
 .search-field { min-width: 0; }
 
 .quick-actions { display: grid; gap: 10px; }
