@@ -5,7 +5,7 @@
 {% block topbar_actions %}<a class="button ghost" href="/jobs?triage=review_later">Active shortlist</a>{% endblock %}
 {% block content %}
 <section class="panel">
-  <p class="muted">These postings stay saved. Their task due dates, employer deadlines and activity stay on each posting and are outside active planning.</p>
+  <p class="muted">These postings stay saved. Their dates and activity are outside active planning.</p>
   {% if jobs %}
   {% if jobs|length == 500 %}<p class="field-help">Showing up to 500 postings in catalog order.</p>{% endif %}
   <ul class="review-task-list">
@@ -15,13 +15,25 @@
       <p class="muted"><bdi>{{ job.company }}</bdi></p>
       <div class="run-action-row">
         <a href="/jobs/{{ job.source_job_id|urlencode }}#review-checklist">Preparation checklist</a>
-        <a href="/jobs/{{ job.source_job_id|urlencode }}/employer-deadline">Employer deadline</a>
         <a href="/jobs/{{ job.source_job_id|urlencode }}/activity">Activity history</a>
       </div>
-      <form method="post" action="/jobs/{{ job.source_job_id|urlencode }}/shortlist-planning">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="button ghost" type="submit" name="planning_action" value="bring_back" aria-label="Bring back: {{ job.title }}">Bring back</button>
-      </form>
+      {% set deadline = deadlines.get(job.source_job_id) %}
+      <div class="run-action-row">
+        <p>
+          {% if deadline %}
+          Saved employer deadline <time datetime="{{ deadline.date }}">{{ deadline.date }}</time>
+          · {{ deadline.context }} ·
+          <a href="/jobs/{{ job.source_job_id|urlencode }}/employer-deadline">{{ 'Open deadline' if deadline.context == 'Current source' else 'Recheck deadline source' }}</a>
+          {% else %}
+          No employer deadline recorded.
+          <a href="/jobs/{{ job.source_job_id|urlencode }}/employer-deadline">Record deadline</a>
+          {% endif %}
+        </p>
+        <form method="post" action="/jobs/{{ job.source_job_id|urlencode }}/shortlist-planning">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="button ghost" type="submit" name="planning_action" value="bring_back" aria-label="Bring back: {{ job.title }}">Bring back</button>
+        </form>
+      </div>
     </li>
     {% endfor %}
   </ul>

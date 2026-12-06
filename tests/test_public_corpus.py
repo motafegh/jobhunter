@@ -3510,3 +3510,71 @@ def test_private_set_aside_round_trip_demo(tmp_path: Path, monkeypatch):
         assert c.get(set_aside).status_code == 403
         assert c.post(action, data={"csrf_token": csrf, "planning_action": "set_aside"}
                       ).status_code == 403
+
+
+def test_set_aside_deadline_context_demo(tmp_path: Path, monkeypatch):
+    import sqlite3
+    from contextlib import closing
+    from datetime import date
+
+    import jobhunter.web.app as web_app
+    from jobhunter.job_workflow import employer_deadline_token
+
+    class DemoDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2027, 1, 1)
+
+    monkeypatch.setattr(web_app, "date", DemoDate)
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    store = JobHunterStore(db)
+    workflow = JobWorkflowStore(db)
+    key = b"fabricated-set-aside-deadline-key"
+    pins = {}
+    for job, day in (("fa01", "2027-01-02"), ("en02", "2027-01-03")):
+        detail = store.get_latest_job_detail(job)
+        assert detail is not None and detail.version_id is not None
+        pins[job] = detail.version_id
+        token = employer_deadline_token(
+            key, job, 0, (detail.version_id, detail.content_sha256, detail.semantic_sha256)
+        )
+        workflow.set_employer_deadline(job, day, revision=0, token=token, key=key)
+    for job in ("fa01", "en02", "new03"):
+        workflow.set_shortlist_aside(job, set_aside=True)
+    _revise_source(db)
+
+    def posting_card(html, job):
+        return html.split(f'<h2><a href="/jobs/{job}">', 1)[1].split("</li>", 1)[0]
+
+    app = build_runtime_app(_settings(db))
+    with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
+        route = "/shortlist/set-aside"
+        response = client.get(route)
+        assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+        stale = posting_card(response.text, "fa01")
+        assert "مهندس ارشد پایتون" in stale
+        assert 'Saved employer deadline <time datetime="2027-01-02">2027-01-02</time>' in stale
+        assert "Changed source" in stale
+        assert 'href="/jobs/fa01/employer-deadline">Recheck deadline source</a>' in stale
+        assert 'value="bring_back"' in stale
+        current = posting_card(response.text, "en02")
+        assert "Python Knowledge Reviewer" in current
+        assert 'Saved employer deadline <time datetime="2027-01-03">2027-01-03</time>' in current
+        assert "Current source" in current and "Recheck deadline source" not in current
+        absent = posting_card(response.text, "new03")
+        assert "No employer deadline recorded." in absent and "<time" not in absent
+
+        old = client.get("/jobs/fa01/employer-deadline").text
+        assert f"Source revision #{pins['fa01']}" in old and "Changed source · Recheck" in old
+        with closing(sqlite3.connect(db)) as conn, conn:
+            conn.execute("DELETE FROM job_detail_versions WHERE id = ?", (pins["en02"],))
+        missing = posting_card(client.get(route).text, "en02")
+        assert 'datetime="2027-01-03"' in missing and "Missing source" in missing
+        assert 'href="/jobs/en02/employer-deadline">Recheck deadline source</a>' in missing
+
+        for active_route in ("/employer-deadlines", "/weekly-planning"):
+            html = client.get(active_route).text
+            assert 'href="/jobs/fa01/employer-deadline"' not in html
+            assert 'href="/jobs/en02/employer-deadline"' not in html
+        assert not app.state.operations.recent()

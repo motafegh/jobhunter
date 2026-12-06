@@ -530,13 +530,17 @@ def create_app(
     def set_aside_shortlist(request: Request):
         require_private_checklist(request, "Set-aside shortlist")
         repository: WebRepository = request.app.state.web_repository
+        jobs = repository.list_jobs(triage="review_later", set_aside=True)
+        workflow = JobWorkflowStore(settings.database_path)
+        deadlines = workflow.list_set_aside_employer_deadlines() if jobs else ()
         return _TEMPLATES.TemplateResponse(
             request=request,
             name="job_set_aside.html",
             context=_template_context(
                 request,
                 page="shortlist",
-                jobs=repository.list_jobs(triage="review_later", set_aside=True),
+                jobs=jobs,
+                deadlines={item.job_id: item for item in deadlines},
             ),
         )
 

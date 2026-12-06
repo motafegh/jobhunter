@@ -950,7 +950,7 @@ class JobWorkflowStore:
             return int(result.lastrowid)
 
     def _employer_deadlines(
-        self, source_job_id: str | None = None
+        self, source_job_id: str | None = None, *, set_aside: bool = False
     ) -> tuple[EmployerDeadline, ...]:
         if not self._database_path.is_file():
             return ()
@@ -961,6 +961,7 @@ class JobWorkflowStore:
             if not self._has_column(connection, "job_user_employer_deadlines", "deadline_date"):
                 return ()
             active = self._active_shortlist_predicate(connection)
+            membership = f"NOT ({active})" if set_aside else active
             rows = connection.execute(
                 f"""
                 SELECT p.source_job_id, p.title_observed, d.*
@@ -968,7 +969,7 @@ class JobWorkflowStore:
                 JOIN job_postings AS p ON p.id = d.job_posting_id
                 JOIN job_user_workflow AS workflow ON workflow.job_posting_id = p.id
                 WHERE p.source = 'jobinja' AND workflow.triage_state = 'review_later'
-                  AND (({active} AND ? IS NULL AND d.deadline_date IS NOT NULL)
+                  AND (({membership} AND ? IS NULL AND d.deadline_date IS NOT NULL)
                        OR p.source_job_id = ?)
                 ORDER BY d.deadline_date, p.source_job_id
                 """,
@@ -996,6 +997,9 @@ class JobWorkflowStore:
 
     def list_employer_deadlines(self) -> tuple[EmployerDeadline, ...]:
         return self._employer_deadlines()
+
+    def list_set_aside_employer_deadlines(self) -> tuple[EmployerDeadline, ...]:
+        return self._employer_deadlines(set_aside=True)
 
     def get_employer_deadline(self, source_job_id: str) -> EmployerDeadline | None:
         return next(iter(self._employer_deadlines(source_job_id)), None)
