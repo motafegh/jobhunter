@@ -101,6 +101,21 @@ class EmployerDeadline:
     revision: int
 
 
+@dataclass(frozen=True, slots=True)
+class PostingActivityEntry:
+    id: int
+    activity_date: str
+    text: str
+    recorded_at: str
+    corrects_id: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class PostingActivityLog:
+    title: str
+    histories: tuple[tuple[PostingActivityEntry, ...], ...]
+
+
 def employer_deadline_token(
     key: bytes, job_id: str, revision: int, source: tuple[int, str, str]
 ) -> str:
@@ -307,6 +322,19 @@ class JobWorkflowStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_job_user_review_tasks_posting
                 ON job_user_review_tasks(job_posting_id, id);
+
+                CREATE TABLE IF NOT EXISTS job_user_posting_activity (
+                    id INTEGER PRIMARY KEY,
+                    job_posting_id INTEGER NOT NULL REFERENCES job_postings(id),
+                    activity_date TEXT NOT NULL,
+                    activity_text TEXT NOT NULL
+                        CHECK(length(trim(activity_text)) BETWEEN 1 AND 500),
+                    recorded_at TEXT NOT NULL,
+                    corrects_id INTEGER UNIQUE REFERENCES job_user_posting_activity(id)
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_job_user_posting_activity_posting
+                ON job_user_posting_activity(job_posting_id, id);
 
                 CREATE TABLE IF NOT EXISTS job_user_employer_deadlines (
                     job_posting_id INTEGER PRIMARY KEY REFERENCES job_postings(id),
@@ -744,6 +772,82 @@ class JobWorkflowStore:
     @staticmethod
     def _comparison_source_identity(row: sqlite3.Row) -> tuple[int, str, str]:
         return (row["id"], row["content_sha256"], row["semantic_sha256"])
+
+    def posting_activity(self, source_job_id: str) -> PostingActivityLog:
+        """Read only the selected saved posting's user-entered activity."""
+        self.initialize()
+        with closing(self._connect()) as connection:
+            connection.execute("BEGIN")
+            posting = self._saved_workflow_posting(connection, source_job_id)
+            rows = connection.execute(
+                """
+                SELECT id, activity_date, activity_text, recorded_at, corrects_id
+                FROM job_user_posting_activity WHERE job_posting_id = ? ORDER BY id
+                """,
+                (posting["id"],),
+            ).fetchall()
+
+        roots: dict[int, int] = {}
+        histories: dict[int, list[PostingActivityEntry]] = {}
+        for row in rows:
+            entry = PostingActivityEntry(
+                row["id"], row["activity_date"], row["activity_text"],
+                row["recorded_at"], row["corrects_id"],
+            )
+            root = entry.id if entry.corrects_id is None else roots[entry.corrects_id]
+            roots[entry.id] = root
+            histories.setdefault(root, []).append(entry)
+        ordered = sorted(
+            histories.values(), key=lambda history: (history[-1].activity_date, history[-1].id),
+            reverse=True,
+        )
+        return PostingActivityLog(
+            posting["title_observed"] or source_job_id, tuple(tuple(item) for item in ordered)
+        )
+
+    def record_posting_activity(
+        self, source_job_id: str, activity_date: str, text: str, *, corrects_id: int | None = None
+    ) -> int:
+        """Append a user entry, optionally superseding one current entry for the same posting."""
+        day = _optional_calendar_date(activity_date)
+        if day is None:
+            raise ValueError("Choose a date for the activity entry.")
+        text = text.strip()
+        if not 1 <= len(text) <= 500 or "\x00" in text:
+            raise ValueError("Enter an activity update of 1–500 characters.")
+        self.initialize()
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            posting = self._saved_workflow_posting(connection, source_job_id)
+            if corrects_id is not None:
+                if not 1 <= corrects_id <= 2**63 - 1:
+                    raise LookupError("Activity entry not found for this posting.")
+                previous = connection.execute(
+                    """
+                    SELECT EXISTS(
+                        SELECT 1 FROM job_user_posting_activity AS newer
+                        WHERE newer.corrects_id = entry.id
+                    ) AS superseded
+                    FROM job_user_posting_activity AS entry
+                    WHERE entry.job_posting_id = ? AND entry.id = ?
+                    """,
+                    (posting["id"], corrects_id),
+                ).fetchone()
+                if previous is None:
+                    raise LookupError("Activity entry not found for this posting.")
+                if previous["superseded"]:
+                    raise ReviewTaskConflict(
+                        "This entry was already corrected. Reload the history."
+                    )
+            result = connection.execute(
+                """
+                INSERT INTO job_user_posting_activity(
+                    job_posting_id, activity_date, activity_text, recorded_at, corrects_id
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                (posting["id"], day, text, datetime.now(UTC).isoformat(), corrects_id),
+            )
+            return int(result.lastrowid)
 
     def _employer_deadlines(
         self, source_job_id: str | None = None

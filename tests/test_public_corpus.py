@@ -3088,3 +3088,88 @@ def test_private_employer_deadline_demo(tmp_path: Path):
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get(view).status_code == 403
         assert client.post(fa_url, data=correction).status_code == 403
+
+
+def test_private_posting_activity_history_demo(tmp_path: Path):
+    from jobhunter.job_workflow import employer_deadline_token
+
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    store = JobHunterStore(db)
+    workflow = JobWorkflowStore(db)
+    task_id = workflow.add_review_task(
+        "fa01", "بازبینی خصوصی · Private task", due_date="2027-01-03"
+    )
+    workflow.update_review_task("fa01", task_id, 1, action="done")
+    detail = store.get_latest_job_detail("fa01")
+    assert detail is not None and detail.version_id is not None
+    key = b"fabricated-activity-test-key"
+    deadline_token = employer_deadline_token(
+        key, "fa01", 0, (detail.version_id, detail.content_sha256, detail.semantic_sha256)
+    )
+    workflow.set_employer_deadline(
+        "fa01", "2027-01-09", revision=0, token=deadline_token, key=key
+    )
+    original_state = workflow.get_state("fa01")
+    original_tasks = workflow.list_review_tasks("fa01")
+    original_deadline = workflow.get_employer_deadline("fa01")
+    settings = _settings(db)
+    app = build_runtime_app(settings)
+    opts = {"base_url": "http://127.0.0.1", "client": ("127.0.0.1", 50000)}
+    route = "/jobs/fa01/activity"
+    other = "/jobs/en02/activity"
+    auth = {"csrf_token": app.state.csrf_token}
+    first = {"activity_date": "2027-01-03", "text": "آماده‌سازی انجام شد · Prepared <fabricated>"}
+    second = {"activity_date": "2027-01-04", "text": "مصاحبه هماهنگ شد · Interview scheduled"}
+    correction = {"activity_date": "2027-01-05", "text": "زمان اصلاح شد · Interview rescheduled"}
+
+    with TestClient(app, **opts) as client:
+        assert f'href="{route}"' in client.get("/jobs/fa01").text
+        empty = client.get(route)
+        assert empty.status_code == 200 and empty.headers["cache-control"] == "no-store"
+        assert "No activity recorded" in empty.text and "takes no action on them" in empty.text
+        assert 'name="activity_date" type="date" value="" required' in empty.text
+        assert client.post(route, data=first | {"csrf_token": "bad"}).status_code == 403
+        assert client.post(
+            route, data=auth | first | {"activity_date": "2027-02-29"}
+        ).status_code == 422
+        assert client.post(route, data=auth | first | {"text": " "}).status_code == 422
+        assert workflow.posting_activity("fa01").histories == ()
+
+        prepared = client.post(route, data=auth | first, follow_redirects=False)
+        scheduled = client.post(route, data=auth | second, follow_redirects=False)
+        assert prepared.status_code == scheduled.status_code == 303
+        assert scheduled.headers["location"].startswith(f"{route}#activity-")
+        scheduled_id = int(scheduled.headers["location"].rsplit("-", 1)[1])
+        page = client.get(route)
+        assert "آماده‌سازی انجام شد · Prepared &lt;fabricated&gt;" in page.text
+        assert "<fabricated>" not in page.text
+        assert page.text.index(second["text"]) < page.text.index("Prepared &lt;fabricated&gt;")
+        assert "No activity recorded" in client.get(other).text
+
+        change = auth | correction | {"corrects_id": scheduled_id}
+        assert client.post(other, data=change).status_code == 404
+        assert client.post(route, data=change, follow_redirects=False).status_code == 303
+        assert client.post(route, data=change).status_code == 409
+        corrected = client.get(route)
+        assert "2027-01-05</time> · Corrected entry" in corrected.text
+        assert "2027-01-04</time> · Original entry" in corrected.text
+        assert correction["text"] in corrected.text and second["text"] in corrected.text
+        assert corrected.text.count("Earlier versions (1)") == 1
+        latest, earlier = workflow.posting_activity("fa01").histories
+        assert [(row.activity_date, row.text) for row in latest] == [
+            (second["activity_date"], second["text"]),
+            (correction["activity_date"], correction["text"]),
+        ]
+        assert latest[-1].corrects_id == scheduled_id and earlier[0].text == first["text"]
+        assert workflow.get_state("fa01") == original_state
+        assert workflow.list_review_tasks("fa01") == original_tasks
+        assert workflow.get_employer_deadline("fa01") == original_deadline
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+        assert c.get(route).status_code == 404 and c.post(route, data=change).status_code == 404
+        assert "Activity history" not in c.get("/jobs/fa01").text
+    with TestClient(app, base_url="http://127.0.0.1", client=("192.0.2.1", 50000)) as client:
+        assert client.get(route).status_code == 403
+        assert client.post(route, data=change).status_code == 403

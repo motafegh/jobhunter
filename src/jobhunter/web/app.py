@@ -639,6 +639,46 @@ def create_app(
         if not loopback_request(request):
             raise HTTPException(403, f"{feature} is available on loopback only.")
 
+    @app.get("/jobs/{source_job_id}/activity", response_class=HTMLResponse)
+    def posting_activity(request: Request, source_job_id: str):
+        require_private_checklist(request, "Posting activity")
+        try:
+            activity = JobWorkflowStore(settings.database_path).posting_activity(source_job_id)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_posting_activity.html",
+            context=_template_context(
+                request, page="shortlist", source_job_id=source_job_id, activity=activity
+            ),
+        )
+
+    @app.post("/jobs/{source_job_id}/activity")
+    def record_posting_activity(
+        request: Request,
+        source_job_id: str,
+        csrf_token: Annotated[str, Form()],
+        activity_date: Annotated[str, Form(max_length=10)],
+        text: Annotated[str, Form(max_length=500)],
+        corrects_id: Annotated[int | None, Form(ge=1)] = None,
+    ):
+        require_private_checklist(request, "Posting activity")
+        _csrf(request, csrf_token)
+        try:
+            entry_id = JobWorkflowStore(settings.database_path).record_posting_activity(
+                source_job_id, activity_date, text, corrects_id=corrects_id
+            )
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ReviewTaskConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return RedirectResponse(
+            f"/jobs/{quote(source_job_id, safe='')}/activity#activity-{entry_id}", status_code=303
+        )
+
     @app.get("/employer-deadlines", response_class=HTMLResponse)
     def employer_deadlines(request: Request):
         require_private_checklist(request, "Employer deadlines")

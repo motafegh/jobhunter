@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Posting activity · JobHunter{% endblock %}
+{% block heading %}Posting activity{% endblock %}
+{% block eyebrow %}Private · user-entered records{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}">Back to saved posting</a>{% endblock %}
+{% macro activity_fields(suffix, entry=none) %}
+    <label for="activity-date-{{ suffix }}">Activity date</label>
+    <input id="activity-date-{{ suffix }}" name="activity_date" type="date" value="{{ entry.activity_date if entry else '' }}" required>
+    <label for="activity-text-{{ suffix }}">Your update</label>
+    <textarea id="activity-text-{{ suffix }}" name="text" dir="auto" maxlength="500" rows="3" required>{{ entry.text if entry else '' }}</textarea>
+{% endmacro %}
+{% block content %}
+{% set activity_url = "/jobs/" ~ source_job_id|urlencode ~ "/activity" %}
+<section class="panel">
+  <h2 dir="auto">{{ activity.title }}</h2>
+  <p class="muted">Record your own dated updates, such as “Prepared” or “Interview scheduled.” JobHunter stores your entries locally and takes no action on them. Shortlist status, checklist completion, and employer deadlines are managed separately.</p>
+  <form method="post" action="{{ activity_url }}" class="review-task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {{ activity_fields("new") }}
+    <div><button class="button primary" type="submit">Record activity</button></div>
+  </form>
+</section>
+<section class="panel">
+  <h2>Activity history</h2>
+  {% if not activity.histories %}
+  <p class="empty-state">No activity recorded for this posting.</p>
+  {% endif %}
+  {% for history in activity.histories %}
+  {% set entry = history[-1] %}
+  <article class="review-task" id="activity-{{ entry.id }}">
+    <h3><time datetime="{{ entry.activity_date }}">{{ entry.activity_date }}</time>{% if entry.corrects_id %} · Corrected entry{% endif %}</h3>
+    <p class="long-copy" dir="auto">{{ entry.text }}</p>
+    {% if history|length > 1 %}
+    <details>
+      <summary>Earlier versions ({{ history|length - 1 }})</summary>
+      <ul class="reading-list">
+        {% for previous in history[:-1]|reverse %}
+        <li id="activity-{{ previous.id }}"><time datetime="{{ previous.activity_date }}">{{ previous.activity_date }}</time> · {{ 'Original entry' if not previous.corrects_id else 'Earlier correction' }}
+          <p class="long-copy" dir="auto">{{ previous.text }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    <details>
+      <summary>Correct this entry</summary>
+      <form method="post" action="{{ activity_url }}" class="review-task-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="corrects_id" value="{{ entry.id }}">
+        {{ activity_fields(entry.id, entry) }}
+        <p class="field-help">Saving a correction keeps the earlier versions in this history.</p>
+        <div><button class="button ghost" type="submit">Save correction</button></div>
+      </form>
+    </details>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
