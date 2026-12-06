@@ -233,6 +233,15 @@ class ReviewTaskSourceContext:
 
 
 @dataclass(frozen=True, slots=True)
+class SavedPreparationDueDate:
+    source_job_id: str
+    title: str
+    task_id: int
+    task_text: str
+    due_date: str
+
+
+@dataclass(frozen=True, slots=True)
 class ReviewTaskSummary:
     """Private counts and stored context only; no task text or readiness judgment."""
 
@@ -1239,6 +1248,38 @@ class JobWorkflowStore:
                 "WHERE job_posting_id = ?",
                 (destination["id"],),
             )
+
+    def saved_preparation_due_dates(
+        self, start: date, end: date
+    ) -> tuple[SavedPreparationDueDate, ...]:
+        """Read the dated open tasks of saved postings in an inclusive range."""
+        if not self._database_path.is_file():
+            return ()
+        uri = self._database_path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            if not self._has_column(connection, "job_user_review_tasks", "due_date"):
+                return ()
+            rows = connection.execute(
+                """
+                SELECT p.source_job_id, p.title_observed, t.id, t.task_text, t.due_date
+                FROM job_user_review_tasks AS t
+                JOIN job_postings AS p ON p.id = t.job_posting_id
+                JOIN job_user_workflow AS workflow ON workflow.job_posting_id = p.id
+                WHERE p.source = 'jobinja' AND workflow.triage_state = 'review_later'
+                  AND t.done = 0 AND t.due_date BETWEEN ? AND ?
+                ORDER BY t.due_date, p.source_job_id, t.id
+                """,
+                (start.isoformat(), end.isoformat()),
+            ).fetchall()
+        return tuple(
+            SavedPreparationDueDate(
+                row["source_job_id"], row["title_observed"] or row["source_job_id"],
+                row["id"], row["task_text"], row["due_date"],
+            )
+            for row in rows
+        )
 
     def review_task_summaries(
         self, source_job_ids: tuple[str, ...], *, today: date | None = None

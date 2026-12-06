@@ -8,7 +8,9 @@
 {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
 
 <section class="panel daily-review" aria-labelledby="daily-review-heading">
-  <div class="panel-header"><div><p class="eyebrow">Private · local only</p><h2 id="daily-review-heading">Daily opportunity review</h2></div></div>
+  <div class="panel-header"><div><p class="eyebrow">Private · local only</p><h2 id="daily-review-heading">Daily opportunity review</h2></div>
+    {% if task_dates_enabled %}<a class="button ghost" href="/weekly-planning">Weekly planning</a>{% endif %}
+  </div>
   <p class="muted">Pick a place to continue your review. These are counts of saved postings, not a score, ranking, eligibility or readiness assessment. Categories can overlap. No automatic action is taken.</p>
   {% if daily_review.may_be_truncated %}<p class="field-help">Counts cover the first 500 saved postings in catalog order; there may be more. Filtered lists can include other matching postings.</p>
   {% else %}<p class="field-help">Scope: your current local shortlist (up to 500 postings), not live employer availability.</p>{% endif %}

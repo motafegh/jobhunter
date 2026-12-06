@@ -3262,3 +3262,109 @@ def test_private_saved_posting_activity_demo(tmp_path: Path, monkeypatch):
         assert f'href="{route}"' not in client.get("/jobs?triage=review_later").text
     with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
         assert client.get(route).status_code == 403
+
+
+def test_private_weekly_planning_demo(tmp_path: Path, monkeypatch):
+    import sqlite3
+    from contextlib import closing
+    from datetime import date
+
+    import jobhunter.web.app as web_app
+    from jobhunter.job_workflow import employer_deadline_token
+
+    class DemoDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2027, 1, 1)
+
+    monkeypatch.setattr(web_app, "date", DemoDate)
+    db = tmp_path / "fabricated.sqlite3"
+    _seed_shortlist_comparison(db)
+    store = JobHunterStore(db)
+    workflow = JobWorkflowStore(db)
+    prep_id = workflow.add_review_task(
+        "fa01", "تمرین پایتون · Fabricated preparation", due_date="2026-12-28"
+    )
+    completed = workflow.add_review_task("fa01", "Fabricated completed", due_date="2027-01-01")
+    workflow.update_review_task("fa01", completed, 1, action="done")
+    workflow.add_review_task("en02", "Fabricated outside week", due_date="2027-01-04")
+    workflow.add_review_task("en02", "Fabricated without date")
+    workflow.add_review_task("new03", "Fabricated unsaved prep", due_date="2027-01-01")
+
+    key = b"fabricated-weekly-planning-key"
+    pins = {}
+    for job, day in (("fa01", "2027-01-03"), ("en02", "2027-01-01")):
+        detail = store.get_latest_job_detail(job)
+        assert detail is not None and detail.version_id is not None
+        pins[job] = detail.version_id
+        token = employer_deadline_token(
+            key, job, 0, (detail.version_id, detail.content_sha256, detail.semantic_sha256)
+        )
+        workflow.set_employer_deadline(job, day, revision=0, token=token, key=key)
+    _revise_source(db)
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("DELETE FROM job_detail_versions WHERE id = ?", (pins["en02"],))
+
+    original = workflow.record_posting_activity("en02", "2027-01-01", "Fabricated earlier version")
+    updated = workflow.record_posting_activity(
+        "en02", "2027-01-03", "Interview scheduled · زمان ثبت شد", corrects_id=original
+    )
+    workflow.record_posting_activity("new03", "2027-01-02", "Fabricated unsaved activity")
+    workflow.set_shortlisted("new03", shortlisted=False)
+    initial = workflow.posting_activity("en02")
+
+    settings = _settings(db)
+    app = build_runtime_app(settings)
+    base = "http://127.0.0.1"
+    opts = {"base_url": base, "client": ("127.0.0.1", 50000)}
+    route = "/weekly-planning"
+    with TestClient(app, **opts) as client:
+        assert f'href="{route}">Weekly planning' in client.get("/").text
+
+        def no_initialize(*args, **kwargs):
+            pytest.fail("Weekly planning must not initialize or write storage.")
+
+        with monkeypatch.context() as guard:
+            guard.setattr(JobWorkflowStore, "initialize", no_initialize)
+            response = client.get(route)
+            assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+            assert "2026-12-28</time> through" in response.text
+            assert "2027-01-03</time> · Local calendar week" in response.text
+
+            def section(marker):
+                return response.text.split(f'aria-labelledby="{marker}"', 1)[1].split(
+                    "</section>", 1
+                )[0]
+
+            prep = section("weekly-preparation")
+            deadlines = section("weekly-deadlines")
+            activity = section("weekly-activity")
+            assert "تمرین پایتون · Fabricated preparation" in prep
+            assert f'href="/jobs/fa01#review-task-{prep_id}"' in prep
+            assert f"Changed source · Recheck · Source revision #{pins['fa01']}" in deadlines
+            assert f"Missing source · Recheck · Source revision #{pins['en02']}" in deadlines
+            assert 'href="/jobs/fa01/employer-deadline"' in deadlines
+            assert "Interview scheduled · زمان ثبت شد" in activity
+            assert f'href="/jobs/en02/activity#activity-{updated}"' in activity
+            assert "2027-01-01" not in activity
+            for excluded in (
+                "Fabricated completed", "Fabricated outside week", "Fabricated without date",
+                "Fabricated unsaved prep", "Fabricated earlier version",
+                "Fabricated unsaved activity",
+            ):
+                assert excluded not in response.text
+            assert client.post(route).status_code == 405
+        assert workflow.posting_activity("en02") == initial
+        assert not app.state.operations.recent()
+
+    with TestClient(build_runtime_app(_settings(tmp_path / "empty.sqlite3")), **opts) as client:
+        empty = client.get(route)
+        assert empty.status_code == 200
+        assert "No open preparation tasks are due this week." in empty.text
+        assert "No employer deadlines are recorded for this week." in empty.text
+        assert "No activity is recorded for this week." in empty.text
+    with TestClient(build_runtime_app(settings, personal_evidence_enabled=False), **opts) as c:
+        assert c.get(route).status_code == 404
+        assert f'href="{route}"' not in c.get("/").text
+    with TestClient(app, base_url=base, client=("192.0.2.1", 50000)) as client:
+        assert client.get(route).status_code == 403

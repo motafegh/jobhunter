@@ -639,14 +639,40 @@ def create_app(
         if not loopback_request(request):
             raise HTTPException(403, f"{feature} is available on loopback only.")
 
+    def local_calendar_week() -> tuple[date, date]:
+        today = date.today()
+        monday = today - timedelta(days=today.weekday())
+        return monday, monday + timedelta(days=6)
+
+    @app.get("/weekly-planning", response_class=HTMLResponse)
+    def weekly_planning(request: Request):
+        require_private_checklist(request, "Weekly planning")
+        monday, sunday = local_calendar_week()
+        start, end = monday.isoformat(), sunday.isoformat()
+        workflow = JobWorkflowStore(settings.database_path)
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_weekly_planning.html",
+            context=_template_context(
+                request,
+                page="dashboard",
+                start=start,
+                end=end,
+                preparation=workflow.saved_preparation_due_dates(monday, sunday),
+                deadlines=tuple(
+                    item for item in workflow.list_employer_deadlines()
+                    if item.date is not None and start <= item.date <= end
+                ),
+                activity=workflow.saved_posting_activity(start, end),
+            ),
+        )
+
     @app.get("/saved-activity", response_class=HTMLResponse)
     def saved_posting_activity(request: Request, start: str = "", end: str = ""):
         require_private_checklist(request, "Saved posting activity")
         if not start and not end:
-            today = date.today()
-            monday = today - timedelta(days=today.weekday())
-            start = monday.isoformat()
-            end = (monday + timedelta(days=6)).isoformat()
+            monday, sunday = local_calendar_week()
+            start, end = monday.isoformat(), sunday.isoformat()
         error = ""
         entries = ()
         try:

@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-06 private weekly planning.** [Fabricated demo](working-memory/2026-12-06_PRIVATE_WEEKLY_PLANNING.md). Daily review links to a read-only weekly view with separate preparation, employer deadline, and activity sections.
+
 **2026-12-06 saved posting activity view.** [Fabricated demo](working-memory/2026-12-06_SAVED_POSTING_ACTIVITY_VIEW.md). Shortlist can display current user-entered activity across saved postings, with an inclusive date filter and a link to each posting’s history.
 
 **2026-12-06 private posting activity.** [Fabricated demo](working-memory/2026-12-06_PRIVATE_POSTING_ACTIVITY.md). Saved postings have a local history of dated user entries. Corrections retain the original date and text.

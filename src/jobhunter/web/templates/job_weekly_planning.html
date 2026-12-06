@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Weekly planning · JobHunter{% endblock %}
+{% block heading %}Weekly planning{% endblock %}
+{% block eyebrow %}Private · read-only{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/">Back to daily review</a>{% endblock %}
+{% block content %}
+<p class="lead-copy">Saved postings · <time datetime="{{ start }}">{{ start }}</time> through <time datetime="{{ end }}">{{ end }}</time> · Local calendar week</p>
+
+<section class="panel" aria-labelledby="weekly-preparation">
+  <h2 id="weekly-preparation">Personal preparation due dates</h2>
+  <p class="field-help">Dates you entered for open checklist tasks. <a href="/jobs?triage=review_later&amp;due=overdue">View all overdue tasks</a></p>
+  {% if preparation %}
+  <ul class="review-task-list">
+    {% for item in preparation %}
+    <li class="review-task">
+      <h3><time datetime="{{ item.due_date }}">{{ item.due_date }}</time> · <a href="/jobs/{{ item.source_job_id|urlencode }}#review-task-{{ item.task_id }}"><bdi>{{ item.title }}</bdi></a></h3>
+      <p class="long-copy" dir="auto">{{ item.task_text }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty-state">No open preparation tasks are due this week.</p>{% endif %}
+</section>
+
+<section class="panel" aria-labelledby="weekly-deadlines">
+  <h2 id="weekly-deadlines">Employer-stated deadlines</h2>
+  <p class="field-help">Dates you transcribed from retained postings. <a href="/employer-deadlines">View all recorded employer deadlines</a></p>
+  {% if deadlines %}
+  <ul class="review-task-list">
+    {% for item in deadlines %}
+    <li class="review-task">
+      <h3><time datetime="{{ item.date }}">{{ item.date }}</time> · <a href="/jobs/{{ item.job_id|urlencode }}/employer-deadline"><bdi>{{ item.title }}</bdi></a></h3>
+      <p class="field-help">{{ item.context }}{% if item.context != 'Current source' %} · Recheck{% endif %} · Source revision #{{ item.source_version_id }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty-state">No employer deadlines are recorded for this week.</p>{% endif %}
+</section>
+
+<section class="panel" aria-labelledby="weekly-activity">
+  <h2 id="weekly-activity">User-entered activity</h2>
+  <p class="field-help">Your dated updates, with the latest version of each entry. JobHunter takes no action on them. <a href="/saved-activity">Browse activity dates</a></p>
+  {% if activity %}
+  <ul class="review-task-list">
+    {% for item in activity %}
+    <li class="review-task">
+      <h3><time datetime="{{ item.entry.activity_date }}">{{ item.entry.activity_date }}</time> · <a href="/jobs/{{ item.source_job_id|urlencode }}/activity#activity-{{ item.entry.id }}"><bdi>{{ item.title }}</bdi></a></h3>
+      <p class="long-copy" dir="auto">{{ item.entry.text }}</p>
+      {% if item.entry.corrects_id %}<p class="field-help">Corrected entry</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty-state">No activity is recorded for this week.</p>{% endif %}
+</section>
+{% endblock %}
