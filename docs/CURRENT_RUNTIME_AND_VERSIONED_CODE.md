@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-08 original-source job brief.** The opt-in `jobs source-brief` command shows revision-bound headings, source wording for alternatives, and separate board fields and prose waivers. [Usage and exposed replay](working-memory/2026-12-08_P16_TEN_AD_SOURCE_BRIEF_RECEIPT.md).
+
 **2026-12-06 private saved catalog searches.** The loopback UI saves named Jobs filters and compares the current local results with the last explicitly reviewed results. [Fabricated walkthrough](demo/FIRST_USE.md#reopen-and-review-a-saved-search).
 
 **2026-12-06 private set-aside shortlist.** [Fabricated demo](working-memory/2026-12-06_PRIVATE_SET_ASIDE_SHORTLIST.md). Saved postings can be set aside from active planning and brought back with their notes, tasks, deadlines and activity intact.

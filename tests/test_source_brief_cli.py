@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,13 +15,17 @@ import pytest
 from jobhunter import app_entrypoint, source_brief_cli
 from jobhunter.jobinja_details import _strip_html
 from jobhunter.source_brief_cli import format_source_brief, source_brief
+from jobhunter.source_span_identity import OriginalSourceAnchor, verify_original_source_anchor
 from jobhunter.sources import DiscoveredJobLink
 from jobhunter.storage import JobHunterStore
+from jobhunter.translation_store import TranslationSourceVersion
 
 
-def _original_job(tmp_path: Path) -> tuple[Path, Path]:
+def _original_job(
+    tmp_path: Path, *, body: str | None = None, board: dict | None = None, language: str = "en"
+) -> tuple[Path, Path]:
     db = tmp_path / "trial.sqlite3"
-    body = (
+    body = body or (
         "<p><strong>Responsibilities</strong></p>"
         "<ul><li>Build Python services.</li><li>Maintain production APIs.</li></ul>"
         "<p><strong>Must Have</strong></p>"
@@ -62,7 +67,8 @@ def _original_job(tmp_path: Path) -> tuple[Path, Path]:
             "company": "Example Incorporated",
             "minimum_experience": "Less than 3 years",
             "description": _strip_html(body),
-            "language": "en",
+            "language": language,
+            **(board or {}),
         },
     )
     with sqlite3.connect(db) as conn:
@@ -132,3 +138,87 @@ def test_missing_source_brief_refuses_implicit_fetch(tmp_path):
     db, _ = _original_job(tmp_path)
     with pytest.raises(ValueError, match="No currently parsed source"):
         source_brief(db, "unknown")
+
+
+def test_source_brief_pins_bilingual_options_to_their_own_sections(tmp_path):
+    body = (
+        "<p><b>| شرح مسئولیت‌ها:</b></p><p>• ساخت ابزارهای تست با Python</p>"
+        "<p><b>| مهارت‌های مورد نیاز:</b></p><p>• تجربه یا آشنایی با pytest</p>"
+        "<p><b>| مهارت‌هایی که مزیت محسوب میشود:</b></p><p>• آشنایی با pytest</p>"
+        "<p>• آشنایی با NATS یا سایر ابزارهای صف</p>"
+        "<p>• تسلط بر روش‌های تست (مانند unit یا integration testing)</p>"
+    )
+    db, _ = _original_job(tmp_path, body=body, board={"education": "مهم نیست"}, language="fa")
+    result = source_brief(db, "demo123", all_evidence=True)
+    groups = {g["category"]: g["visible"] for g in result["groups"]}
+    assert len(groups["work_duty"]) == 1
+    required, = groups["qualification_required"]
+    assert required["original_text"] == "• تجربه یا آشنایی با pytest"
+    assert required["option_wording"] == "alternatives_in_original_wording"
+    assert required["section_anchor"]["exact_text"] == "| مهارت‌های مورد نیاز:"
+    familiar, broker, examples = groups["qualification_preferred"]
+    assert familiar["original_text"] == "• آشنایی با pytest"
+    assert familiar["section_anchor"]["exact_text"] == "| مهارت‌هایی که مزیت محسوب میشود:"
+    assert broker["option_wording"] == "alternatives_in_original_wording"
+    assert examples["option_wording"] == "illustrative_examples"
+    education = result["board_eligibility_evidence"]["education"]
+    assert education["value_state"] == "explicitly_unrestricted"
+    compact = source_brief(db, "demo123", preview_per_group=1)
+    assert "NATS یا سایر ابزارهای صف" in format_source_brief(compact)
+
+    # Offsets and source identities survive mixed-script UTF-8. Invalid or
+    # stale evidence cannot be reused as a citation for the current posting.
+    src = TranslationSourceVersion(
+        "demo123", result["source_version_id"], "c" * 64, "fa", {"description": _strip_html(body)}
+    )
+    anchor = OriginalSourceAnchor(**required["original_anchor"])
+    verify_original_source_anchor(anchor, src)
+    with pytest.raises(ValueError, match="in range"):
+        verify_original_source_anchor(replace(anchor, char_end=10000), src)
+    with pytest.raises(ValueError, match="stale"):
+        verify_original_source_anchor(anchor, replace(src, job_detail_version_id=999))
+    with pytest.raises(ValueError, match="revision changed"):
+        source_brief(db, "demo123", expected_source_version=999)
+
+
+def test_source_brief_keeps_education_waiver_board_value_and_prose_minimum_separate(tmp_path):
+    db, _ = _original_job(
+        tmp_path,
+        body=(
+            "<h2>Must Have</h2><ul><li>At least 4 years of engineering experience.</li></ul>"
+            "<h2>Education</h2><p>A degree is not required.</p>"
+        ),
+        board={"education": "Bachelor's degree", "minimum_experience": "1–3 years"},
+    )
+    result = source_brief(db, "demo123", all_evidence=True)
+    assert result["education_context_state"] == "different_board_and_prose"
+    waiver, = result["prose_education_waivers"]
+    assert waiver["original_text"] == "A degree is not required."
+    assert waiver["obligation_candidate"] == "unresolved"
+    assert result["board_eligibility_evidence"]["education"]["selector"] == "/education"
+    assert result["board_eligibility_evidence"]["minimum_experience"]["value"] == "1–3 years"
+    displayed = format_source_brief(result)
+    assert "At least 4 years" in displayed
+    assert "Assigned duties are unspecified" in displayed
+
+
+def test_source_brief_holds_ambiguous_context_without_losing_other_evidence(tmp_path):
+    db, path = _original_job(
+        tmp_path,
+        body=(
+            "<h2>Responsibilities</h2><ul><li>Maintain the test harness.</li></ul>"
+            "<h2>Must Have</h2><ul><li>Proficiency in Python.</li></ul>"
+            "<h2>Other notes</h2><ul><li>Familiarity with TOML.</li></ul>"
+        ),
+    )
+    result = source_brief(db, "demo123", all_evidence=True)
+    all_items = [item for group in result["groups"] for item in group["visible"]]
+    by_text = {v["original_text"]: v for v in all_items}
+    assert by_text["Maintain the test harness."]["role_candidate"] == "work_duty"
+    assert by_text["Proficiency in Python."]["obligation_candidate"] == "required"
+    assert by_text["Familiarity with TOML."]["obligation_candidate"] == "unresolved"
+    assert by_text["Familiarity with TOML."]["section_anchor"]["exact_text"] == "Other notes"
+    assert result["board_eligibility_evidence"]["education"]["value_state"] == "unspecified"
+    path.unlink()
+    with pytest.raises(ValueError, match="HTML is unavailable"):
+        source_brief(db, "demo123")

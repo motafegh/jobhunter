@@ -1,7 +1,6 @@
 """Local, read-only, original-source job brief when model analysis is unavailable.
 
-Not a v30/v9 replacement. Uses only source-fingerprinted B2v7 candidate
-classification and retains original evidence for inspectable drilldown.
+Uses source-fingerprinted B2v7 evidence and a brief-only section overlay.
 No model calls, external requests, inferred employer facts or promotion.
 """
 
@@ -12,9 +11,17 @@ import hashlib
 import json
 import sqlite3
 from collections import defaultdict
+from dataclasses import asdict
 from pathlib import Path
 
 from jobhunter.config import Settings
+from jobhunter.source_brief_evidence import (
+    alternative_wording,
+    board_value_state,
+    brief_items,
+    education_waiver,
+)
+from jobhunter.source_item_candidate_b2_v4_dom import exact_dom_groups
 from jobhunter.source_item_candidate_b2_v7_dom import (
     B2V7_DOM_CONTRACT,
     interpret_original_source_candidate_v7,
@@ -43,6 +50,7 @@ def source_brief(
     *,
     all_evidence: bool = False,
     preview_per_group: int = _MAX_PREVIEW_EACH,
+    expected_source_version: int | None = None,
 ) -> dict:
     """Create a candidate-only source inventory with an explicit uncertainty boundary."""
     if not 1 <= preview_per_group <= 12:
@@ -51,7 +59,7 @@ def source_brief(
         raise ValueError("Invalid source job ID")
     # Use SQLite read-only from the FIRST operation: TranslationStore's usual
     # initialization opens writable connections and may change journal mode.
-    with sqlite3.connect(f"file:{database_path.resolve()}?mode=ro", uri=True) as db:
+    with sqlite3.connect(f"{database_path.resolve().as_uri()}?mode=ro", uri=True) as db:
         rec = db.execute(
             "SELECT p.source_job_id, v.id, v.semantic_sha256, v.fields_json, "
             "v.evidence_path, v.content_sha256 "
@@ -65,6 +73,8 @@ def source_brief(
         ).fetchone()
     if rec is None:
         raise ValueError("No currently parsed source exists for this job ID")
+    if expected_source_version is not None and rec[1] != expected_source_version:
+        raise ValueError("Retained source revision changed; reopen the brief before reviewing")
     fields = json.loads(rec[3])
     source = TranslationSourceVersion(
         source_job_id=str(rec[0]),
@@ -74,14 +84,30 @@ def source_brief(
         fields=fields,
     )
     expected_sha256 = str(rec[5])
-    raw = Path(rec[4]).read_bytes()
+    try:
+        raw = Path(rec[4]).read_bytes()
+    except (OSError, TypeError) as exc:
+        raise ValueError("Retained original HTML is unavailable for this source revision") from exc
     if hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("Original source HTML integrity mismatch")
     candidate = interpret_original_source_candidate_v7(
         source, raw_job_page=raw, expected_html_sha256=expected_sha256
     )
+    dom = exact_dom_groups(source, raw_job_page=raw, expected_html_sha256=expected_sha256)
     grouped = defaultdict(list)
-    for item in candidate.items:
+    eligibility = {
+        field: {"selector": f"/{field}", "value_state": "unspecified", "value": None}
+        for field in ("education", "minimum_experience")
+    }
+    for board in candidate.board_values:
+        if board.selector in {"/education", "/minimum_experience"} and isinstance(board.value, str):
+            eligibility[board.field_path] = {
+                **asdict(board), "value_state": board_value_state(board.value),
+            }
+    waivers = []
+    option_count = 0
+    items = brief_items(source, candidate, dom)
+    for item, heading in items:
         group = item.category
         if group == "candidate_qualification":
             group = (
@@ -91,22 +117,33 @@ def source_brief(
                 if item.employer_strength == "preferred"
                 else "qualification_other"
             )
-        grouped[group].append(
-            {
-                "source_anchor_id": item.anchor.anchor_id,
-                "original_text": item.anchor.exact_text,
-                "original_text_sha256": hashlib.sha256(
-                    item.anchor.exact_text.encode("utf-8")
-                ).hexdigest(),
-                "role_candidate": item.category,
-                "obligation_candidate": item.employer_strength,
-                "evidence_basis": item.evidence_basis,
-            }
+        option = alternative_wording(item)
+        option_count += (
+            group.startswith("qualification_") and option == "alternatives_in_original_wording"
         )
+        evidence = {
+            "source_anchor_id": item.anchor.anchor_id,
+            "original_text": item.anchor.exact_text,
+            "original_text_sha256": item.anchor.text_sha256,
+            "original_anchor": asdict(item.anchor),
+            "section_anchor": asdict(heading) if heading else None,
+            "role_candidate": item.category,
+            "obligation_candidate": item.employer_strength,
+            "qualifier": item.qualifier,
+            "evidence_basis": item.evidence_basis,
+            "option_wording": option,
+        }
+        grouped[group].append(evidence)
+        if education_waiver(item):
+            waivers.append(evidence)
+    if grouped.keys() - {name for name, _ in _GROUPS}:
+        raise AssertionError("Unknown source inventory grouping")
     groups = []
     for category, heading in _GROUPS:
         evidence = grouped[category]
-        visible = evidence if all_evidence else evidence[:preview_per_group]
+        visible = evidence if all_evidence else sorted(
+            evidence, key=lambda item: item["option_wording"] != "alternatives_in_original_wording"
+        )[:preview_per_group]
         groups.append(
             {
                 "category": category,
@@ -116,10 +153,8 @@ def source_brief(
                 "requires_drilldown": len(evidence) - len(visible),
             }
         )
-    if len(groups) != len(_GROUPS):
-        raise AssertionError("Unknown source inventory grouping")
     return {
-        "contract": "jobhunter-source-brief-opt-in-candidate-v1",
+        "contract": "jobhunter-source-brief-opt-in-candidate-v2",
         "source_role_contract": B2V7_DOM_CONTRACT,
         "source_job_id": source.source_job_id,
         "original_source_semantic_sha256": source.semantic_sha256,
@@ -147,8 +182,13 @@ def source_brief(
             and len(value) <= 300
         },
         "groups": groups,
-        "extracted_source_item_count": len(candidate.items),
-        "candidate_eligibility_alternatives_unreviewed": len(candidate.alternatives),
+        "board_eligibility_evidence": eligibility,
+        "prose_education_waivers": waivers,
+        "education_context_state": "different_board_and_prose" if (
+            waivers and eligibility["education"]["value_state"] == "listed_value"
+        ) else "separate_source_fields",
+        "extracted_source_item_count": len(items),
+        "candidate_eligibility_alternatives_unreviewed": option_count,
         "no_explicit_work_items_is_not_no_real_duties": True,
         "no_inference_requests": True,
         "source_authority": "exact_source_evidence_only",
@@ -162,13 +202,27 @@ def format_source_brief(result: dict) -> str:
     lines = [
         "JobHunter — ORIGINAL-SOURCE job brief (candidate-only, NOT accepted analysis)",
         f"Source job: {result['source_job_id']}",
+        f"Source revision: {result['source_version_id']}",
         f"Original evidence SHA-256: {result['original_source_semantic_sha256']}",
         "All labels and strengths are provisional; verify each employer statement.",
         "This view works independently of failed English v30 or original v9.",
         "Structured job-board fields can contradict the narrative; neither wins automatically.",
     ]
     for field, value in result["source_metadata_verbatim"].items():
-        lines.append(f"Original board field {field}: {value}")
+        if field not in result["board_eligibility_evidence"]:
+            lines.append(f"Original board field {field}: {value}")
+    for field, evidence in result["board_eligibility_evidence"].items():
+        value = evidence["value"] or "—"
+        state = evidence["value_state"].replace("_", " ")
+        lines.append(f"Board {field} [{evidence['selector']}, {state}]: {value}")
+    if result["education_context_state"] == "different_board_and_prose":
+        lines.append(
+            "Education needs a source check. The board lists a value and the prose waives it."
+        )
+    for item in result["prose_education_waivers"]:
+        lines.append(
+            f"Prose education waiver [{item['source_anchor_id']}]: {item['original_text']}"
+        )
     for section in result["groups"]:
         if not section["candidate_count"]:
             continue
@@ -180,6 +234,12 @@ def format_source_brief(result: dict) -> str:
                 f"source={item['source_anchor_id']}"
             )
             lines.append("  " + item["original_text"].replace("\n", "\n  "))
+            if item["section_anchor"]:
+                lines.append("  Original section: " + item["section_anchor"]["exact_text"])
+            if item["option_wording"] == "alternatives_in_original_wording":
+                lines.append("  Alternative wording retained above. Scope is unreviewed.")
+            elif item["option_wording"] == "illustrative_examples":
+                lines.append("  The source uses examples here.")
         if section["requires_drilldown"]:
             lines.append(
                 f"  {section['requires_drilldown']} more source items omitted from "
@@ -189,13 +249,12 @@ def format_source_brief(result: dict) -> str:
         group["candidate_count"] for group in result["groups"] if group["category"] == "work_duty"
     ):
         lines.append(
-            "No separate explicit duty items classified. This does NOT "
-            "establish that the job has no real responsibilities."
+            "Assigned duties are unspecified in the extracted evidence."
         )
     lines.append(
         "\nUnreviewed options/alternatives: "
         + str(result["candidate_eligibility_alternatives_unreviewed"])
-        + " candidate structures, not employer-certified eligibility."
+        + " candidate passages with alternative wording."
     )
     lines.append("No model, translation, accepted-fact, or production write occurred.")
     return "\n".join(lines)
@@ -207,6 +266,7 @@ def main(argv: list[str] | None = None, *, config_path: Path | None = None) -> i
     parser.add_argument("--all", action="store_true", help="Show all exact-source items")
     parser.add_argument("--max-per-section", type=int, default=_MAX_PREVIEW_EACH)
     parser.add_argument("--json", action="store_true", help="Print candidate-only JSON")
+    parser.add_argument("--expect-source-version", type=int, help="Refuse a different revision")
     args = parser.parse_args(argv)
     settings = Settings.load(config_path)
     result = source_brief(
@@ -214,6 +274,7 @@ def main(argv: list[str] | None = None, *, config_path: Path | None = None) -> i
         args.job_id,
         all_evidence=args.all,
         preview_per_group=args.max_per_section,
+        expected_source_version=args.expect_source_version,
     )
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
