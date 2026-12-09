@@ -1,5 +1,7 @@
 # P1.6 Semantic Architecture Evolution and Reliability — execution checklist
 
+**2026-12-09 conditions and context follow-up.** The original-source brief separates explicit working conditions, recruiting invitations and company context on fabricated bilingual controls. Exact exposed replay is pending before an independent cohort decision. [Scoped result](working-memory/2026-12-09_P16_SOURCE_BRIEF_CONDITIONS_AND_CONTEXT.md).
+
 **2026-12-08 ten-ad audit follow-up.** [Source-first job brief execution plan](working-memory/2026-12-08_P16_TEN_AD_SOURCE_BRIEF_EXECUTION_PLAN.md) specifies the three-case offline implementation and the subsequent ten-ad regression. Existing Stage B and E3 gates govern evaluation and promotion.
 
 **2026-12-04 public onboarding and offline reproducibility:** [Onboarding receipt](working-memory/2026-12-04_PUBLIC_ONBOARDING_OFFLINE_REPRODUCIBILITY.md) — current-status pointers, explicit fresh/existing/corpus/fixture routes, existing fabricated demo; exact unchanged archive and checkout-shaped Node entrypoint executed twice each, identical mechanical result. Full checkout/install/browser unavailable; no candidate, CI or production changes, independent review open, live E3 HOLD; 28/45.

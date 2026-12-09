@@ -24,7 +24,20 @@ _PREFERRED_HEADING = re.compile(
 _DUTIES_HEADING = re.compile(r"شرح مسئولیت[‌ ]*ها")
 _EDUCATION_HEADING = re.compile(r"(?:تحصیلات|education)", re.I)
 _BENEFITS_HEADING = re.compile(r"مزایای همکاری با .{1,60}")
+_COMPANY_HEADING = re.compile(r"معرفی (?:شرکت|سازمان)")
+_CONDITIONS_HEADING = re.compile(r"(?:شرایط کاری|شرایط همکاری(?: و محل فعالیت)?)")
 _BULLET = re.compile(r"^\s*[•●▪◦*–-]\s+")
+_WORK_FIELD = re.compile(
+    r"(?:location|work location|working (?:hours|days)|work schedule|"
+    r"محل (?:کار|فعالیت|شرکت)|موقعیت مکانی(?: شرکت)?|ساعات? کاری)\s*[:：]\s*\S",
+    re.I,
+)
+_INVITATION = re.compile(
+    r"(?:if you (?:enjoy|are interested in) [^.!?;]+,\s*we(?: would|['’]d) love to hear from you"
+    r"|اگر (?:از|به) [^.!؟؛]+ (?:لذت می[‌ ]*برید|علاقه[‌ ]*مند)[^.!؟؛]*"
+    r"،\s*خوشحال می[‌ ]*شویم با شما همکاری کنیم)[.!؟]?",
+    re.I,
+)
 _UNRESTRICTED = re.compile(
     r"(?:مهم نیست|اهمیت ندارد|فرقی ندارد|بدون محدودیت|"
     r"does not matter|not required|any|no (?:restriction|requirement))",
@@ -48,7 +61,7 @@ _QUALIFICATION_SECTIONS = {"required_qualification", "preferred_qualification"}
 
 
 def _section_role(group: DomOriginalGroup, following: DomOriginalGroup | None) -> str | None:
-    if group.in_list:
+    if group.in_list or _is_work_field(group.exact_text):
         return None
     title = group.exact_text.strip().lstrip("|").strip().rstrip(":：").strip()
     title = title.replace("ي", "ی").replace("ك", "ک")
@@ -67,6 +80,8 @@ def _section_role(group: DomOriginalGroup, following: DomOriginalGroup | None) -
         ("work_duty", _DUTIES_HEADING),
         ("education", _EDUCATION_HEADING),
         ("benefit", _BENEFITS_HEADING),
+        ("context", _COMPANY_HEADING),
+        ("work_arrangement", _CONDITIONS_HEADING),
     ):
         if pattern.fullmatch(title):
             return role
@@ -82,12 +97,37 @@ def _section_role(group: DomOriginalGroup, following: DomOriginalGroup | None) -
     return None
 
 
-def _in_section(item: SourceItemCandidate, role: str) -> SourceItemCandidate:
+def _in_section(
+    item: SourceItemCandidate, role: str, *, full_group: DomOriginalGroup | None
+) -> SourceItemCandidate:
     text = _BULLET.sub("", item.anchor.exact_text).strip()
     if education_waiver(item):
         return replace(
             item, category="candidate_qualification", employer_strength="unresolved",
             qualifier="negative_explicit", evidence_basis="explicit_original_wording",
+        )
+    if (
+        full_group is not None
+        and role not in {*_QUALIFICATION_SECTIONS, "work_duty"}
+        and _is_work_field(text)
+    ):
+        return replace(
+            item, category="work_arrangement", employer_strength="not_applicable",
+            qualifier="not_applicable", evidence_basis="explicit_original_wording",
+        )
+    if item.evidence_basis == "original_section_context" and (
+        (role == "context" and item.category in {"benefit", "work_arrangement"})
+        or (
+            item.category == "work_arrangement" and full_group is not None
+            and not full_group.in_list and _INVITATION.fullmatch(text)
+        )
+    ):
+        return replace(
+            item, category="context", employer_strength="not_applicable",
+            qualifier="not_applicable",
+            evidence_basis=(
+                "original_section_context" if role == "context" else "explicit_original_wording"
+            ),
         )
     if role == "benefit" and item.category == "candidate_qualification":
         return replace(
@@ -108,9 +148,14 @@ def _in_section(item: SourceItemCandidate, role: str) -> SourceItemCandidate:
             item, employer_strength="preferred", qualifier="positive_explicit",
             evidence_basis="explicit_original_wording",
         )
-    if role not in _QUALIFICATION_SECTIONS or item.category not in {
+    inherited_benefit = (
+        item.category == "benefit" and item.evidence_basis == "original_section_context"
+    )
+    if role not in _QUALIFICATION_SECTIONS or _BEHAVIOR.match(text):
+        return item
+    if not inherited_benefit and item.category not in {
         "candidate_qualification", "context", "unresolved", "work_duty",
-    } or _BEHAVIOR.match(text):
+    }:
         return item
     if optional:
         strength, qualifier, basis = "unresolved", "negative_explicit", "explicit_original_wording"
@@ -148,11 +193,11 @@ def brief_items(
             sections.append((heading, role, holds_previous_strength))
             previous_role = role
     starts = [heading.char_start for heading, _, _ in sections]
-    # Older classifiers can mistake a short waiver with a qualification word
-    # for a header. Recover that original block before projecting roles.
+    # Older classifiers can mistake a short waiver or a labeled value for a
+    # header. Recover the exact block when no existing item covers it.
     source_items = list(candidate.items)
     for group in dom:
-        if not _is_education_waiver(group.exact_text):
+        if not (_is_education_waiver(group.exact_text) or _is_work_field(group.exact_text)):
             continue
         if any(
             item.anchor.char_start < group.char_end and group.char_start < item.anchor.char_end
@@ -163,9 +208,10 @@ def brief_items(
             anchor=bind_original_source_span(
                 source, char_start=group.char_start, char_end=group.char_end
             ),
-            category="candidate_qualification", employer_strength="unresolved",
-            evidence_basis="explicit_original_wording", heading=None, qualifier="negative_explicit",
+            category="unresolved", employer_strength="unresolved",
+            evidence_basis="explicit_original_wording", heading=None, qualifier="unresolved",
         ))
+    full_groups = {(group.char_start, group.char_end): group for group in dom}
     items = []
     for item in sorted(source_items, key=lambda item: item.anchor.char_start):
         start, end = item.anchor.char_start, item.anchor.char_end
@@ -188,7 +234,7 @@ def brief_items(
                 item, category="unresolved", employer_strength="unresolved",
                 qualifier="unresolved", evidence_basis="explicit_original_wording",
             )
-        items.append((_in_section(item, role), heading))
+        items.append((_in_section(item, role, full_group=full_groups.get((start, end))), heading))
     return items
 
 
@@ -205,6 +251,11 @@ def _is_education_waiver(text: str) -> bool:
     text = _BULLET.sub("", text).strip().replace("ي", "ی").replace("ك", "ک")
     match = _EDUCATION_WAIVER.match(text)
     return bool(match and not _CONDITION.search(text, match.end()))
+
+
+def _is_work_field(text: str) -> bool:
+    text = _BULLET.sub("", text).strip().replace("ي", "ی").replace("ك", "ک")
+    return bool(_WORK_FIELD.match(text))
 
 
 def education_waiver(item: SourceItemCandidate) -> bool:

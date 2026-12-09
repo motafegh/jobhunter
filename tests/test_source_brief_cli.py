@@ -140,6 +140,70 @@ def test_missing_source_brief_refuses_implicit_fetch(tmp_path):
         source_brief(db, "unknown")
 
 
+@pytest.mark.parametrize(
+    "language, headings, location, hours, invitation, benefit, introduction, qualification",
+    [
+        (
+            "fa",
+            ("شرایط همکاری و محل فعالیت:", "مزایا", "معرفی شرکت", "مهارت‌های مورد نیاز:"),
+            "موقعیت مکانی شرکت: شیراز",
+            "ساعات کاری: ۸ تا ۱۶",
+            "اگر به ساخت ابزارهای داده علاقه‌مند هستید و از پژوهش لذت می‌برید، "
+            "خوشحال می‌شویم با شما همکاری کنیم.",
+            "کمک‌هزینه آموزش",
+            "ما ابزارهای پژوهشی برای آزمایشگاه‌ها می‌سازیم.",
+            "آشنایی با Python",
+        ),
+        (
+            "en",
+            ("Working conditions", "Benefits", "About the company", "Must Have"),
+            "Location: Bristol",
+            "Working hours: 10–18",
+            "If you enjoy working on measurement tools, we would love to hear from you.",
+            "Training allowance",
+            "We build sensors for water networks.",
+            "Experience with Python.",
+        ),
+    ],
+)
+def test_source_brief_separates_conditions_benefits_and_company_context(
+    tmp_path, language, headings, location, hours, invitation, benefit, introduction, qualification
+):
+    conditions, benefits, about, required = headings
+    body = (
+        f"<h2>{conditions}</h2><p>{location}</p><p>{hours}</p><p>{invitation}</p>"
+        f"<h2>{benefits}</h2><ul><li>{benefit}</li></ul>"
+        f"<h2>{about}</h2><p>{introduction}</p>"
+        f"<h2>{required}</h2><ul><li>{qualification}</li></ul>"
+    )
+    db, _ = _original_job(tmp_path, body=body, language=language)
+    result = source_brief(db, "demo123", all_evidence=True)
+    items = {
+        group["category"]: {item["original_text"]: item for item in group["visible"]}
+        for group in result["groups"]
+    }
+
+    assert set(items["work_arrangement"]) == {location, hours}
+    for text in (location, hours):
+        assert items["work_arrangement"][text]["section_anchor"]["exact_text"] == conditions
+    assert set(items["benefit"]) == {benefit}
+    assert set(items["context"]) == {invitation, introduction}
+    assert items["context"][introduction]["section_anchor"]["exact_text"] == about
+    assert set(items["qualification_required"]) == {qualification}
+
+
+def test_source_brief_keeps_schedule_evidence_in_conditional_recruiting_language(tmp_path):
+    schedule = "If you can work evenings, we would love to hear from you."
+    db, _ = _original_job(
+        tmp_path, body=f"<h2>Working conditions</h2><p>{schedule}</p>"
+    )
+    result = source_brief(db, "demo123", all_evidence=True)
+    conditions = next(
+        group for group in result["groups"] if group["category"] == "work_arrangement"
+    )
+    assert [item["original_text"] for item in conditions["visible"]] == [schedule]
+
+
 def test_source_brief_pins_bilingual_options_to_their_own_sections(tmp_path):
     body = (
         "<p><b>| شرح مسئولیت‌ها:</b></p><p>• ساخت ابزارهای تست با Python</p>"
