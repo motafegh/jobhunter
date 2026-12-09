@@ -14,7 +14,7 @@ from jobhunter.source_span_identity import OriginalSourceAnchor, bind_original_s
 from jobhunter.translation_store import TranslationSourceVersion
 
 _REQUIRED_HEADING = re.compile(
-    r"(?:مهارت(?:[‌ ]*های|[‌ ]*ها و (?:توانمندی|تجربه)[‌ ]*های) مورد[‌ ]*نیاز|"
+    r"(?:شرایط احراز|مهارت(?:[‌ ]*های|[‌ ]*ها و (?:توانمندی|تجربه)[‌ ]*های) مورد[‌ ]*نیاز|"
     r"مهارت[‌ ]*ها و تجربیات مورد[‌ ]*نیاز|مهارت[‌ ]*ها و الزامات فنی)",
 )
 _PREFERRED_HEADING = re.compile(
@@ -22,6 +22,11 @@ _PREFERRED_HEADING = re.compile(
     r"موارد زیر امتیاز مثبت محسوب می[‌ ]*شوند)",
 )
 _DUTIES_HEADING = re.compile(r"شرح مسئولیت[‌ ]*ها")
+_GENERAL_SKILLS_HEADING = re.compile(r"مهارت[‌ ]*های (?:فنی(?: و تخصصی)?|تخصصی)")
+_EXPECTATIONS_HEADING = re.compile(
+    r"ویژگی[‌ ]*های (?:(?:فردی )?مورد انتظار|فردی و مدیریتی)"
+)
+_EXPERIENCE_OPEN = re.compile(r"^(?:experience with|experience in|تجربه|سابقه)(?!\w)", re.I)
 _EDUCATION_HEADING = re.compile(r"(?:تحصیلات|education)", re.I)
 _BENEFITS_HEADING = re.compile(r"مزایای همکاری با .{1,60}")
 _COMPANY_HEADING = re.compile(r"معرفی (?:شرکت|سازمان)")
@@ -77,6 +82,8 @@ def _section_role(group: DomOriginalGroup, following: DomOriginalGroup | None) -
     for role, pattern in (
         ("required_qualification", _REQUIRED_HEADING),
         ("preferred_qualification", _PREFERRED_HEADING),
+        ("candidate_qualification", _GENERAL_SKILLS_HEADING),
+        ("behavioral_expectation", _EXPECTATIONS_HEADING),
         ("work_duty", _DUTIES_HEADING),
         ("education", _EDUCATION_HEADING),
         ("benefit", _BENEFITS_HEADING),
@@ -141,6 +148,15 @@ def _in_section(
         (additional_advantage or bool(_PREFERRED.search(text))) and not negated_advantage
     )
     if (
+        role == "behavioral_expectation"
+        and item.category in {"behavioral_expectation", "unresolved"}
+        and _EXPERIENCE_OPEN.match(text)
+    ):
+        return replace(
+            item, category="candidate_qualification", employer_strength="unresolved",
+            qualifier="unresolved", evidence_basis="explicit_original_wording",
+        )
+    if (
         item.category == "candidate_qualification" and additional_advantage
         and explicitly_preferred and not optional
     ):
@@ -148,6 +164,21 @@ def _in_section(
             item, employer_strength="preferred", qualifier="positive_explicit",
             evidence_basis="explicit_original_wording",
         )
+    if role == "candidate_qualification" and item.category == "candidate_qualification":
+        if optional:
+            return replace(
+                item, employer_strength="unresolved", qualifier="negative_explicit",
+                evidence_basis="explicit_original_wording",
+            )
+        if item.evidence_basis == "original_section_context":
+            # A general skills heading identifies the topic. The item wording
+            # or a more specific section must support a strength label.
+            if explicitly_preferred:
+                return replace(
+                    item, employer_strength="preferred", qualifier="positive_explicit",
+                    evidence_basis="explicit_original_wording",
+                )
+            return replace(item, employer_strength="unresolved", qualifier="unresolved")
     inherited_benefit = (
         item.category == "benefit" and item.evidence_basis == "original_section_context"
     )
@@ -188,7 +219,8 @@ def brief_items(
                 source, char_start=group.char_start, char_end=group.char_end
             )
             holds_previous_strength = (
-                role == "unresolved" and previous_role in _QUALIFICATION_SECTIONS
+                role in {"unresolved", "behavioral_expectation"}
+                and previous_role in _QUALIFICATION_SECTIONS
             )
             sections.append((heading, role, holds_previous_strength))
             previous_role = role

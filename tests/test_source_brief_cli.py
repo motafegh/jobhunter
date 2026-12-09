@@ -204,6 +204,56 @@ def test_source_brief_keeps_schedule_evidence_in_conditional_recruiting_language
     assert [item["original_text"] for item in conditions["visible"]] == [schedule]
 
 
+def test_source_brief_uses_explicit_eligibility_and_stops_at_expectations(tmp_path):
+    general = "آشنایی با مفاهیم ذخیره‌سازی (مانند Redis یا Memcached)"
+    eligibility = "تجربه عملی کار با سامانه‌های صف"
+    preference = "آشنایی با NATS"
+    leadership = "تجربه هدایت تیم یا آموزش اعضای آن"
+    body = (
+        f"<h2>مهارت‌های تخصصی</h2><ul><li>{general}</li></ul>"
+        f"<p><strong>شرایط احراز</strong></p><ul><li>{eligibility}</li></ul>"
+        f"<p><strong>مزیت محسوب می‌شود</strong></p><ul><li>{preference}</li></ul>"
+        "<h2>ویژگی‌های مورد انتظار</h2><ul><li>وقت‌شناسی</li>"
+        f"<li>{leadership}</li></ul>"
+    )
+    db, _ = _original_job(tmp_path, body=body, language="fa")
+    result = source_brief(db, "demo123", all_evidence=True)
+    items = {
+        item["original_text"]: (group["category"], item)
+        for group in result["groups"]
+        for item in group["visible"]
+    }
+
+    assert items[general][0] == "qualification_other"
+    assert items[general][1]["option_wording"] == "illustrative_examples"
+    category, item = items[eligibility]
+    assert category == "qualification_required"
+    assert item["section_anchor"]["exact_text"] == "شرایط احراز"
+    assert items[preference][0] == "qualification_preferred"
+    assert "ویژگی‌های مورد انتظار" not in items
+    category, item = items[leadership]
+    assert category == "qualification_other"
+    assert item["section_anchor"]["exact_text"] == "ویژگی‌های مورد انتظار"
+    assert item["option_wording"] == "alternatives_in_original_wording"
+
+
+def test_source_brief_preserves_direct_obligation_in_a_generic_skills_section(tmp_path):
+    required = "A safety certificate is required."
+    optional = "Familiarity with Bash is optional."
+    db, _ = _original_job(
+        tmp_path,
+        body=f"<h2>Technical skills</h2><ul><li>{required}</li><li>{optional}</li></ul>",
+    )
+    result = source_brief(db, "demo123", all_evidence=True)
+    items = {
+        item["original_text"]: (group["category"], item["qualifier"])
+        for group in result["groups"]
+        for item in group["visible"]
+    }
+    assert items[required][0] == "qualification_required"
+    assert items[optional] == ("qualification_other", "negative_explicit")
+
+
 def test_source_brief_pins_bilingual_options_to_their_own_sections(tmp_path):
     body = (
         "<p><b>| شرح مسئولیت‌ها:</b></p><p>• ساخت ابزارهای تست با Python</p>"
