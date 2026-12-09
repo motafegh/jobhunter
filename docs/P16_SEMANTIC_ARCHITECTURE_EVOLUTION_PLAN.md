@@ -1,5 +1,7 @@
 # P1.6 Semantic Architecture Evolution and Reliability — execution checklist
 
+**2026-12-09 qualification-strength follow-up.** Ten retained postings delivered their opt-in briefs and passed 26 scoped checks. The review corrected both unsupported required labels and missed required labels. The ten postings stay exposed, and independent verification remains open. [Replay and scope](working-memory/2026-12-09_P16_SOURCE_BRIEF_QUALIFICATION_STRENGTH.md).
+
 **2026-12-09 conditions and context follow-up.** Fabricated bilingual controls and the ten retained postings verify the scoped changes to working conditions, recruiting invitations and company context. The independent cohort decision remains open. [Scoped result](working-memory/2026-12-09_P16_SOURCE_BRIEF_CONDITIONS_AND_CONTEXT.md).
 
 **2026-12-08 ten-ad audit follow-up.** [Source-first job brief execution plan](working-memory/2026-12-08_P16_TEN_AD_SOURCE_BRIEF_EXECUTION_PLAN.md) specifies the three-case offline implementation and the subsequent ten-ad regression. Existing Stage B and E3 gates govern evaluation and promotion.

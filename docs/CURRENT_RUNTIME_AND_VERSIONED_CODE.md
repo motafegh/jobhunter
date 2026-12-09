@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-09 original-source brief qualification strength.** The opt-in brief distinguishes explicit eligibility sections from general skills headings and preserves experience alternatives separately from behavioral expectations. [Exposed replay](working-memory/2026-12-09_P16_SOURCE_BRIEF_QUALIFICATION_STRENGTH.md).
+
 **2026-12-09 original-source brief context.** The opt-in brief recognizes labeled location and hours, company-introduction headings, and standalone recruiting invitations in the verified original markup. [Fabricated checks and replay boundary](working-memory/2026-12-09_P16_SOURCE_BRIEF_CONDITIONS_AND_CONTEXT.md).
 
 **2026-12-08 original-source job brief.** The opt-in `jobs source-brief` command shows revision-bound headings, source wording for alternatives, and separate board fields and prose waivers. [Usage and exposed replay](working-memory/2026-12-08_P16_TEN_AD_SOURCE_BRIEF_RECEIPT.md).

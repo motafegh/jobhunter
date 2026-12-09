@@ -25,3 +25,5 @@ After WSL reconnected, code commit `14a99c0` produced all ten briefs and passed 
 Across the ten briefs, 65 duty items and 164 qualification items kept their roles and strength labels. Board eligibility fields and alternative counts matched the baseline. The item count moved from 305 to 304 because the company heading now appears as section evidence. The captures and full outputs remain private on WSL.
 
 Ambiguous source prose still needs interpretation. Qualification-strength review and the independent gate remain open under [Stage B](../P16_STAGE_B_SOURCE_GROUNDED_BILINGUAL_IMPLEMENTATION_PLAN.md#b5--fresh-independent-verification-do-not-tune-on-this-cohort).
+
+**Qualification-strength follow-up.** The [subsequent replay](2026-12-09_P16_SOURCE_BRIEF_QUALIFICATION_STRENGTH.md) records the exposed strength corrections and the successor checks.
