@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Review job requirements · JobHunter{% endblock %}
+{% block heading %}Review job requirements{% endblock %}
+{% block eyebrow %}Original-source preview · read only{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}">Back to saved posting</a>{% endblock %}
+{% macro passages(group) %}
+  <ul class="reading-list">
+    {% for item in group.visible %}
+    <li>
+      <p class="long-copy" dir="auto">{{ item.original_text }}</p>
+      {% if item.section_anchor %}<p class="field-help">Original section: <bdi>{{ item.section_anchor.exact_text }}</bdi></p>{% endif %}
+      {% if item.option_wording == 'alternatives_in_original_wording' %}<p class="field-help">Alternative wording retained; scope is unreviewed.</p>{% elif item.option_wording == 'illustrative_examples' %}<p class="field-help">The passage uses examples.</p>{% endif %}
+      {% if item.qualifier == "negative_explicit" %}<p class="field-help">Explicit non-requirement or optional wording; read the passage.</p>{% endif %}
+      <small class="technical-ref">Source {{ item.source_anchor_id }}</small>
+    </li>
+    {% else %}
+    <li class="muted">No items identified in this section of the extracted evidence. This does not establish absence.</li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+{% block content %}
+<section class="panel">
+  <p class="technical-ref">Jobinja reference {{ source_job_id }}</p>
+  {% if brief %}<h2><bdi>{{ brief.source_metadata_verbatim.title or source_job_id }}</bdi></h2>{% endif %}
+  <p class="muted">Review original passages without translation, model analysis or personal matching. These labels are provisional, not accepted analysis or a complete interpretation of the job.</p>
+  {% if brief %}
+  <div class="badge-row"><span class="badge good">Retained HTML verified</span><span class="badge">Source revision {{ brief.source_version_id }}</span><span class="badge">{{ brief.extracted_source_item_count }} extracted passages</span></div>
+  <p class="field-help">Current locally retained revision at read time; live availability and freshness are not checked.</p>
+  {% endif %}
+</section>
+{% if error %}
+<section class="panel">
+  <div class="notice warn-notice"><strong>Preview unavailable.</strong> {{ error }}</div>
+  <p>No older evidence, model output or guessed requirements are shown. Nothing was fetched or changed. <a class="text-link" href="/jobs/{{ source_job_id|urlencode }}">Return to the saved posting</a>.</p>
+</section>
+{% else %}
+<section class="panel" id="board-fields">
+  <div class="panel-header"><div><p class="eyebrow">Structured source fields</p><h2>Job-board fields</h2></div></div>
+  <p class="muted">These are board values, separate from the employer's description below. They can contradict the prose; neither automatically overrides the other.</p>
+  <dl class="metadata-list">
+    {% for field, evidence in brief.board_eligibility_evidence.items() %}
+    <div><dt>{{ field.replace('_', ' ') }}</dt><dd><bdi>{{ evidence.value or '—' }}</bdi> <span class="badge">{{ evidence.value_state.replace('_', ' ') }}</span></dd></div>
+    {% endfor %}
+    {% for field, value in brief.source_metadata_verbatim.items() if field not in brief.board_eligibility_evidence %}
+    <div><dt>{{ field.replace('_', ' ') }}</dt><dd><bdi>{{ value }}</bdi></dd></div>
+    {% endfor %}
+  </dl>
+  {% if brief.education_context_state == 'different_board_and_prose' %}
+  <div class="notice warn-notice"><strong>Education needs a source check.</strong> The board lists a value and the prose waives it. Review both; no conflict has been resolved.</div>
+  {% endif %}
+</section>
+<section class="panel" id="employer-wording">
+  <div class="panel-header"><div><p class="eyebrow">Original employer wording</p><h2>Work and qualifications</h2></div></div>
+  <p class="muted">Read each passage in its own section. Required and preferred are candidate labels based on the wording and headings; unclear includes unspecified strength or explicit non-requirements.</p>
+  {% for item in brief.prose_education_waivers %}
+  <div class="document-section"><h3>Employer wording · education waiver</h3><blockquote class="source-excerpt" dir="auto">{{ item.original_text }}</blockquote><small class="technical-ref">Source {{ item.source_anchor_id }}</small></div>
+  {% endfor %}
+  {% set labels = {'work_duty': 'Duties', 'qualification_required': 'Required qualifications', 'qualification_preferred': 'Preferred qualifications', 'qualification_other': 'Unclear / other qualifications'} %}
+  <div class="understanding-grid">
+    {% for group in brief.groups if group.category in labels %}
+    <div class="document-section" id="{{ group.category }}">
+      <h3>{{ labels[group.category] }} · {{ group.candidate_count }}</h3>
+      {{ passages(group) }}
+    </div>
+    {% endfor %}
+  </div>
+  <details class="disclosure-panel">
+    <summary class="panel-summary"><strong>Other original passages (conditions, expectations, context and unresolved wording)</strong></summary>
+    <div class="disclosure-body">
+      {% for group in brief.groups if group.category not in labels and group.candidate_count %}
+      <div class="document-section"><h3>{{ group.label }} · {{ group.candidate_count }}</h3>{{ passages(group) }}</div>
+      {% else %}<p class="muted">No additional passages identified.</p>{% endfor %}
+    </div>
+  </details>
+  <p><a class="text-link" href="/jobs/{{ source_job_id|urlencode }}#original-job-description">Read the original description on the job page</a></p>
+  <details class="disclosure-panel">
+    <summary class="panel-summary"><strong>Evidence identity</strong></summary>
+    <dl class="metadata-list"><div><dt>Source semantic SHA-256</dt><dd class="mono-small">{{ brief.original_source_semantic_sha256 }}</dd></div><div><dt>Retained HTML SHA-256</dt><dd class="mono-small">{{ brief.original_source_html_sha256 }}</dd></div></dl>
+  </details>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,5 +1,7 @@
 # JobHunter Working Memory / Handoff
 
+**2026-12-09 opt-in web requirements preview.** [Implementation and fabricated replay](working-memory/2026-12-09_WEB_SOURCE_REQUIREMENTS_PREVIEW.md). Local job detail links to a revision-bound, read-only rendering of the existing source brief; board and prose evidence remain separate, missing/stale sources fail closed, and default analysis and semantic gates are unchanged.
+
 **2026-12-05 private ledger review.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_LEDGER_REVIEW.md). Loopback-only English and Persian text search across current revisions, with an explicit Withdrawn filter and access to revision history. Search adds no stored state.
 
 **2026-12-05 encrypted private ledger backups:** [Workflow and verification](working-memory/2026-12-05_PRIVATE_LEDGER_BACKUP_RESTORE.md#encrypted-backups). Optional offline passphrase encryption with authenticated inspection and validate-first restore to a fresh plaintext database.

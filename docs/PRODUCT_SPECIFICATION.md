@@ -281,6 +281,7 @@ Neither projection becomes runtime authority.
 - filtered job catalog with offline English and Persian phrase search in retained original descriptions;
 - private saved catalog searches with explicit review and a comparison against the previously reviewed results;
 - source/English/P1.6 job detail views;
+- opt-in original-source requirements preview from local job detail, with provisional duties and qualification strengths, exact passages, separate board/prose evidence, and revision-bound refusal;
 - Capability Intelligence views;
 - experimental Blueprint review views clearly separated from authority;
 - source-check/lifecycle state;

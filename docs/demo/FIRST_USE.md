@@ -30,6 +30,22 @@ configuration and database are outside the demo.
    select **Bring back**. Weekly planning shows the task and the original
    date again, with the deadline still flagged for recheck.
 
+## Review job requirements
+
+After step 1, open either posting from **Shortlist**, then choose
+**Review job requirements** on its detail page. The preview shows the
+retained original passages grouped into duties, required, preferred,
+and unclear/other qualifications. Other original passages are expandable.
+The English posting intentionally has a board education value
+(Bachelor's degree) and prose that says a degree is not required.
+The Persian posting retains its required experience-or-familiarity wording.
+These labels are provisional, not accepted analysis; no model is called.
+
+After step 4, revisiting the earlier Persian preview URL refuses the stale
+source revision. Return to the detail page and reopen the preview to read
+the new revision. Missing or unverified retained HTML yields an explanation,
+not a new fetch. The demo never contacts the actual board.
+
 ## Search the original posting text
 
 In **Quick Add**, search for `demo python` with **Full details** set to **6**

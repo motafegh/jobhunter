@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-09 opt-in web requirements preview.** [Implementation and fabricated replay](working-memory/2026-12-09_WEB_SOURCE_REQUIREMENTS_PREVIEW.md). Local job detail links to a revision-bound, read-only rendering of the existing source brief; board and prose evidence remain separate, missing/stale sources fail closed, and default analysis and semantic gates are unchanged.
+
 **2026-12-09 original-source brief qualification strength.** The opt-in brief distinguishes explicit eligibility sections from general skills headings and preserves experience alternatives separately from behavioral expectations. [Exposed replay](working-memory/2026-12-09_P16_SOURCE_BRIEF_QUALIFICATION_STRENGTH.md).
 
 **2026-12-09 original-source brief context.** The opt-in brief recognizes labeled location and hours, company-introduction headings, and standalone recruiting invitations in the verified original markup. [Fabricated checks and replay boundary](working-memory/2026-12-09_P16_SOURCE_BRIEF_CONDITIONS_AND_CONTEXT.md).

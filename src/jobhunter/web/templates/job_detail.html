@@ -46,6 +46,9 @@
       {% endif %}
     </form>
     {% endif %}
+    {% if source_change_enabled %}
+    <a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}/requirements?source_version={{ detail.version_id if detail and detail.version_id else 0 }}">Review job requirements</a>
+    {% endif %}
     <a class="button ghost" href="#review-checklist">Review checklist</a>
     {% if source_change_enabled and workflow.triage_state == 'review_later' %}
     <a class="button ghost" href="/jobs/{{ source_job_id|urlencode }}/employer-deadline">Employer deadline</a>

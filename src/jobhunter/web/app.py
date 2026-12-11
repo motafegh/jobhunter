@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import secrets
+import sqlite3
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
@@ -627,6 +628,65 @@ def create_app(
                 ),
                 translation_enabled=settings.translation_enabled,
                 analysis_model=model,
+            ),
+        )
+
+    @app.get("/jobs/{source_job_id}/requirements", response_class=HTMLResponse)
+    def job_requirements(
+        request: Request,
+        source_job_id: str,
+        source_version: Annotated[int, Query(ge=0)],
+    ):
+        # A separate GET avoids the ordinary detail page's store initialization
+        # and analysis/translation read services. Do not initialize any stores here.
+        require_private_checklist(request, "Review job requirements")
+        from jobhunter.source_brief_cli import source_brief
+
+        brief = None
+        error = None
+        try:
+            brief = source_brief(
+                settings.database_path,
+                source_job_id,
+                all_evidence=True,
+                expected_source_version=source_version,
+            )
+        except ValueError as exc:
+            # Expose only known, actionable source failures, not internal paths
+            # or exception details from untrusted retained markup.
+            message = str(exc)
+            if message == "Retained source revision changed; reopen the brief before reviewing":
+                error = (
+                    "This link refers to a stale source revision. "
+                    "Return to the job and reopen the preview."
+                )
+            elif message == "No currently parsed source exists for this job ID":
+                error = (
+                    "No currently parsed source is retained for this job. "
+                    "An older revision is not substituted."
+                )
+            elif message == "Retained original HTML is unavailable for this source revision":
+                error = "The retained original HTML is missing or unreadable for this revision."
+            elif message == "Original source HTML integrity mismatch":
+                error = "The retained original HTML does not match its stored hash."
+            elif message in (
+                "Missing frozen original description",
+                "B2v4 DOM candidate requires original JobPosting HTML description",
+            ):
+                error = "No verifiable original description is retained for this revision."
+            else:
+                error = "The retained source could not be verified against its stored description."
+        except sqlite3.Error:
+            error = "The local source database could not be read. No preview was generated."
+        return _TEMPLATES.TemplateResponse(
+            request=request,
+            name="job_requirements.html",
+            context=_template_context(
+                request,
+                page="jobs",
+                source_job_id=source_job_id,
+                brief=brief,
+                error=error,
             ),
         )
 

@@ -79,6 +79,35 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
         assert 'href="/jobs?triage=review_later">Compare saved postings offline' in ordinary_compare
         for job in ("demo-en", "demo-fa"):
             assert submit(f"/jobs/{job}/shortlist", shortlist_action="save").status_code == 303
+        # Follow the detail-page opt-in link; existing default analysis does
+        # not render any candidate requirement groups.
+        previews = {}
+        for job in ("demo-en", "demo-fa"):
+            detail = client.get(f"/jobs/{job}").text
+            assert 'id="qualification_required"' not in detail
+            link = re.search(
+                r'href="([^"]+/requirements\?source_version=\d+)">Review job requirements',
+                detail,
+            )
+            assert link is not None
+            previews[job] = link[1]
+            response = client.get(link[1])
+            assert response.status_code == 200
+            assert "Retained HTML verified" in response.text
+            assert "Duties · 1" in response.text
+            assert "Required qualifications · 1" in response.text
+            assert "Preferred qualifications · 1" in response.text
+            unclear = 2 if job == "demo-en" else 1
+            assert f"Unclear / other qualifications · {unclear}" in response.text
+            assert "not accepted analysis" in response.text
+        en = client.get(previews["demo-en"]).text
+        assert "Education needs a source check." in en
+        assert "Bachelor&#39;s degree" in en and "A degree is not required." in en
+        assert "Experience with SQL." in en and "Familiarity with Git." in en
+        fa_preview = client.get(previews["demo-fa"]).text
+        assert "تجربه یا آشنایی با pytest" in fa_preview
+        assert "آشنایی با Docker" in fa_preview and "آشنایی با Git" in fa_preview
+        assert "Alternative wording retained" in fa_preview
         shortlist = client.get("/jobs?triage=review_later").text
         assert 'form="shortlist-compare" name="job" value="demo-fa"' in shortlist
         compare = client.get("/compare?from_shortlist=1&job=demo-en&job=demo-fa").text
@@ -108,6 +137,9 @@ def test_fabricated_first_use_walkthrough(tmp_path: Path, monkeypatch):
 
         assert submit(f"{fa}/shortlist-planning", planning_action="set_aside").status_code == 303
         _quick_add(client, csrf, "demo python update")
+        stale = client.get(previews["demo-fa"]).text
+        assert "stale source revision" in stale
+        assert "تجربه یا آشنایی با pytest" not in stale
         search = client.get("/jobs", params={"source_q": "تركيبي"}).text
         assert "1 matching jobs" in search and "<mark>ترکیبی</mark>" in search
         assert f'href="{fa}#original-job-description"' in search

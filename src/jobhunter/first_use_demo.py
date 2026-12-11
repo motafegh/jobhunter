@@ -37,7 +37,10 @@ _EXTRA_POSTINGS = {
 _JOB_PATHS = ("/jobs/demo-en", "/jobs/demo-fa", *(f"/jobs/{job}" for job in _EXTRA_POSTINGS))
 
 
-def _posting(title: str, description: str | None, deadline: date | None = None) -> str:
+def _posting(
+    title: str, description: str | None, deadline: date | None = None,
+    *, education: str | None = None,
+) -> str:
     fields = {
         "@context": "https://schema.org",
         "@type": "JobPosting",
@@ -45,6 +48,8 @@ def _posting(title: str, description: str | None, deadline: date | None = None) 
         "description": description,
         "hiringOrganization": {"@type": "Organization", "name": _COMPANY},
     }
+    if education is not None:
+        fields["educationRequirements"] = education
     if deadline is not None:
         fields["validThrough"] = deadline.isoformat()
     return (
@@ -55,19 +60,32 @@ def _posting(title: str, description: str | None, deadline: date | None = None) 
 
 def _sample_transport(today: date) -> httpx.MockTransport:
     sunday = today + timedelta(days=6 - today.weekday())
+    fa_duties = "<h2>شرح مسئولیت‌ها</h2><p>با پایتون گزارش‌های هفتگی تهیه کنید.</p>"
+    fa_requirements = (
+        "<h2>مهارت‌های مورد نیاز</h2><ul><li>تجربه یا آشنایی با pytest</li></ul>"
+        "<h2>مزیت محسوب می‌شود</h2><ul><li>آشنایی با Docker</li></ul>"
+        "<h2>مهارت‌های تخصصی</h2><ul><li>آشنایی با Git</li></ul>"
+    )
     original = _posting(
         "کارشناس خودکارسازی پایتون",
-        "با پایتون گزارش‌های هفتگی تهیه کنید. کار به‌صورت حضوری است.",
+        fa_duties + fa_requirements + "<h2>شرایط همکاری</h2><p>محل کار: کار به‌صورت حضوری است.</p>",
         sunday,
     )
     edited = _posting(
         "کارشناس خودکارسازی پایتون",
-        "با پایتون گزارش‌های هفتگی تهیه کنید. اکنون کار به‌صورت ترکیبی است.",
+        fa_duties + fa_requirements
+        + "<h2>شرایط همکاری</h2><p>محل کار: اکنون کار به‌صورت ترکیبی است.</p>",
         sunday + timedelta(days=7),
     )
     english = _posting(
         "Python Reporting Associate",
-        "Maintain a small Python reporting pipeline. The team works remotely.",
+        "<h2>Responsibilities</h2><p>Maintain a small Python reporting pipeline.</p>"
+        "<h2>Must Have</h2><ul><li>Experience with SQL.</li></ul>"
+        "<h2>Nice to Have</h2><ul><li>Familiarity with Docker.</li></ul>"
+        "<h2>Technical skills</h2><ul><li>Familiarity with Git.</li></ul>"
+        "<h2>Education</h2><p>A degree is not required.</p>"
+        "<h2>Working conditions</h2><p>Work location: The team works remotely.</p>",
+        education="Bachelor's degree",
     )
     extras = {
         f"/companies/fable-workshop/jobs/{job}": _posting(title, description)
@@ -134,6 +152,7 @@ def create_demo_app(profile: Path) -> FastAPI:
         "/", "/jobs", "/compare", "/compare/saved", "/weekly-planning",
         "/shortlist/set-aside", "/employer-deadlines", "/operations", "/saved-searches",
         *_JOB_PATHS, *(f"{job}/employer-deadline" for job in _JOB_PATHS),
+        *(f"{job}/requirements" for job in _JOB_PATHS),
     }
     write_paths = {
         "/actions/quick-add", "/compare/note", "/saved-searches",

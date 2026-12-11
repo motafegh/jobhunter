@@ -556,6 +556,8 @@ No Node/npm build or runtime CDN is required.
 
 The browser covers repeated-use workflows across overview/reporting, job inspection, source/translation/analysis state, semantic review, Capability Intelligence, Work Intelligence, Canonical Registry review, acquisition/search operations, and experimental Blueprint inspection where explicitly labeled.
 
+The job detail links to a separate opt-in, loopback-only GET requirements preview. The link pins the displayed source revision; the handler calls the existing `source_brief_cli.source_brief(..., all_evidence=True, expected_source_version=...)` from read-only SQLite plus verified retained HTML. The view renders candidate group labels and original passages as escaped data, keeps board values separate from prose, and does not initialize stores, invoke providers, export, or alter the default analysis.
+
 ### CLI
 
 The CLI remains a first-class technical surface for automation, debugging, acceptance, inspection, and advanced workflows.
