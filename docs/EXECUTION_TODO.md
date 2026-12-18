@@ -1,5 +1,7 @@
 # JobHunter Execution TODO
 
+**2026-12-18 integrated career intelligence:** [M0–M6 execution tracker](INTEGRATED_CAREER_INTELLIGENCE_EXECUTION_PLAN.md) — owner-approved product sequence; M0 engineering recovery active, M1 requirement-to-evidence workspace follows green baseline. Existing live E3/B5/B6 gates unchanged.
+
 **2026-12-09 opt-in web requirements preview.** [Implementation and fabricated replay](working-memory/2026-12-09_WEB_SOURCE_REQUIREMENTS_PREVIEW.md). Local job detail links to a revision-bound, read-only rendering of the existing source brief; board and prose evidence remain separate, missing/stale sources fail closed, and default analysis and semantic gates are unchanged.
 
 **2026-12-05 private ledger review.** [Fabricated demo](working-memory/2026-12-05_PRIVATE_LEDGER_REVIEW.md). Loopback-only English and Persian text search across current revisions, with an explicit Withdrawn filter and access to revision history. Search adds no stored state.

@@ -1,5 +1,7 @@
 # JobHunter Architecture
 
+**Source brief profile currentness:** [Living source-brief component profile](SOURCE_BRIEF_COMPONENT_PROFILE.md) preserves the December web-preview update; the November 26 DOC.3 file is a frozen historical design input.
+
 **Selected experimental design (DOC.5; proposed only):** [Implementation-facing maps and profiles](working-memory/2026-11-26_ARCHITECTURE_UNDERSTANDABILITY_DOC5_SELECTED_DESIGN.md) document isolated A0/A1/A2 and language comparisons. No production route or accepted authority changed; use current maps below for as-built behavior. [E2.6 requirements](working-memory/2026-11-27_p16_e2_freeze/E3_REQUIREMENTS_FREEZE.json) frozen; E3.1 offline implementation next, guards and execution seal precede model experiments.
 
 **Component profiles (DOC.3):** [Reusable profile standard](COMPONENT_PROFILE_STANDARD.md) and [verified P1.6 examples](working-memory/2026-11-26_ARCHITECTURE_UNDERSTANDABILITY_DOC3_COMPONENT_PROFILES.md) provide responsibility-oriented entrypoints, model/deterministic boundaries, persistence, failure, review/currentness and tests. Read alongside DOC.2; no selected research architecture is presented as implemented.

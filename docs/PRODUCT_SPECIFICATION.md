@@ -1,5 +1,7 @@
 # JobHunter Product Specification
 
+**2026-12-18 product execution:** [Integrated career intelligence M0–M6](INTEGRATED_CAREER_INTELLIGENCE_EXECUTION_PLAN.md) carries forward the source-first product workflow and its milestone gates; durable semantic/personal readiness authority remains separately gated.
+
 **Status:** Current product definition  
 **Date:** 2026-08-23  
 **Last reconciled:** 2026-10-26

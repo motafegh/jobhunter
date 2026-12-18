@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**Source brief profile currentness:** [Living source-brief component profile](SOURCE_BRIEF_COMPONENT_PROFILE.md) preserves the December web-preview update; the November 26 DOC.3 file is a frozen historical design input.
+
 **2026-12-09 opt-in web requirements preview.** [Implementation and fabricated replay](working-memory/2026-12-09_WEB_SOURCE_REQUIREMENTS_PREVIEW.md). Local job detail links to a revision-bound, read-only rendering of the existing source brief; board and prose evidence remain separate, missing/stale sources fail closed, and default analysis and semantic gates are unchanged.
 
 **2026-12-09 original-source brief qualification strength.** The opt-in brief distinguishes explicit eligibility sections from general skills headings and preserves experience alternatives separately from behavioral expectations. [Exposed replay](working-memory/2026-12-09_P16_SOURCE_BRIEF_QUALIFICATION_STRENGTH.md).
