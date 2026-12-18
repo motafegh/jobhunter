@@ -40,8 +40,8 @@ do not invent measurements or report match percentages.
 **Entry:** published main has failed CI; local primary main previously at 1bf5225.
 - [x] M0.1 Verify remote HEAD, local status and frozen design inputs; reproduce collection blocker.
 - [x] M0.2 Restore exact historical DOC.3 blob; preserve newer source-brief profile separately and link it; keep all freeze bytes and checks unchanged.
-- [ ] M0.3 Run dependency check, Ruff, full pytest and strict-warning suite in isolated checkout; report any unrelated failure without hiding it.
-- [ ] M0.4 Publish normal fast-forward, verify exact push CI; verify clean and safely fast-forward primary WSL checkout without touching runtime data or config. If either is unavailable record precisely.
+- [x] M0.3 Run dependency check, Ruff, full pytest and strict-warning suite in isolated checkout; report any unrelated failure without hiding it.
+- [x] M0.4 Publish normal fast-forward, verify exact push CI; verify clean and safely fast-forward primary WSL checkout without touching runtime data or config. If either is unavailable record precisely.
 **Exit:** current code and preview preserved, full green CI and local source alignment verified, or explicit blocked status. Never weaken the freeze.
 
 ## M1 — Requirement-to-Evidence Workspace
@@ -49,9 +49,9 @@ do not invent measurements or report match percentages.
 **Entry:** M0 green baseline. Existing source brief v2, user ledger and preparation checklist are the implementation owners.
 **Non-goals:** AI/CV matching, readiness/gap scoring, semantic candidate promotion, automatic mapping,
 new source collection, development of a parallel personal ledger or task store.
-- [ ] M1.1 Trace exact source-brief/item/section/revision identity, verified HTML, personal evidence revision/currentness, shortlist/task owners, private routes/CSRF/no-store, storage initialization, consumers and tests. Select smallest coherent contract; version private schema if necessary and preserve upgrades.
-- [ ] M1.2 From a shortlisted job's opt-in requirements preview, select a specific exact source passage with visible candidate category/strength and original wording. Show its context and alternatives without flattening logical groups or treating board values as employer prose.
-- [ ] M1.3 Add explicit private manual evidence association: inspect eligible ledger record and select its exact active revision, save association keyed to posting/source revision/anchor and ledger reference, list/open/unlink. Display self-reported vs user-reviewed, no inferred satisfaction. Allow unresolved requirements with no saved link; do not generate or rank evidence.
+- [x] M1.1 Trace exact source-brief/item/section/revision identity, verified HTML, personal evidence revision/currentness, shortlist/task owners, private routes/CSRF/no-store, storage initialization, consumers and tests. Select smallest coherent contract; version private schema if necessary and preserve upgrades.
+- [x] M1.2 From a shortlisted job's opt-in requirements preview, select a specific exact source passage with visible candidate category/strength and original wording. Show its context and alternatives without flattening logical groups or treating board values as employer prose.
+- [x] M1.3 Add explicit private manual evidence association: inspect eligible ledger record and select its exact active revision, save association keyed to posting/source revision/anchor and ledger reference, list/open/unlink. Display self-reported vs user-reviewed, no inferred satisfaction. Allow unresolved requirements with no saved link; do not generate or rank evidence.
 - [ ] M1.4 Create a preparation task for a selected unresolved item through the existing checklist machinery; carry exact source reference and avoid duplicate/stale submission. User edits the proposed task, retains control. Preserve tasks when association changes. Reuse existing link/currentness semantics; no duplicate workflow.
 - [ ] M1.5 On changed or unavailable source, correction or withdrawal, make affected relations viewable as historical/recheck-required; no silent reassociation/carry-forward, explicit fresh review and unlink/relink. Reject fabricated anchors, stale form, wrong job/revision, wrong ledger reference, withdrawn evidence as new association, malformed inputs and cross-profile access.
 - [ ] M1.6 Prove end-to-end fabricated bilingual workflow, alternatives/ambiguous headings, no evidence, multiple distinct item links, correction/withdrawal, restart, source change/missing/tampered HTML, duplicate action, upgrade from previous schema, CSRF/loopback/no-store, escaped text, unchanged public exports and existing flows. Demonstrate installed loopback and document click path; run focused + full gates and publish exact CI.
@@ -114,4 +114,5 @@ where safe. Do not silently enable E3, use unapproved online APIs, or grant cand
 | Date | Milestone | Status / evidence |
 | --- | --- | --- |
 | 2026-12-18 | M0.1–2 | [Freeze repair and focused receipt](working-memory/2026-12-18_M0_FROZEN_INPUT_RECOVERY.md): 11/11 inputs match, 47 cells unchanged, 40 focused tests passed; full gate and local synchronization pending. |
-| 2026-12-18 | M1 | Approved; follows M0 green baseline. Owner/interface trace begun read-only. |
+| 2026-12-18 | M0.3–4 | Complete: 1,973 strict-warning tests passed, 57 skipped, Ruff and dependency check clean; exact main `9750da134093c5d45c3c3c9d0013e4ca9ceaa81d` [CI 50350240904](https://github.com/motafegh/jobhunter/actions/runs/50350240904) passed. Primary WSL source clean and fast-forwarded to that commit. |
+| 2026-12-18 | M1.1–3 | Implemented and 77 focused strict-warning tests passed; [implementation receipt](working-memory/2026-12-18_M1_REQUIREMENT_EVIDENCE_LINKS.md). M1 remains open: preparation task integration, additional lifecycle/backup qualification and installed end-to-end gate remain. |

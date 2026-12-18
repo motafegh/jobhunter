@@ -12,6 +12,9 @@
       {% if item.option_wording == 'alternatives_in_original_wording' %}<p class="field-help">Alternative wording retained; scope is unreviewed.</p>{% elif item.option_wording == 'illustrative_examples' %}<p class="field-help">The passage uses examples.</p>{% endif %}
       {% if item.qualifier == "negative_explicit" %}<p class="field-help">Explicit non-requirement or optional wording; read the passage.</p>{% endif %}
       <small class="technical-ref">Source {{ item.source_anchor_id }}</small>
+      {% if saved_for_review and group.category in ('work_duty','qualification_required','qualification_preferred','qualification_other') %}
+      <p><a class="text-link" href="/jobs/{{ source_job_id|urlencode }}/requirement-evidence?source_version={{ brief.source_version_id }}&amp;anchor={{ item.source_anchor_id }}">Review evidence for this passage</a></p>
+      {% endif %}
     </li>
     {% else %}
     <li class="muted">No items identified in this section of the extracted evidence. This does not establish absence.</li>
@@ -28,6 +31,7 @@
   <p class="field-help">Current locally retained revision at read time; live availability and freshness are not checked.</p>
   {% endif %}
 </section>
+{% if saved_for_review %}<p><a class="text-link" href="/jobs/{{ source_job_id|urlencode }}/requirement-evidence">Open requirement link history</a></p>{% endif %}
 {% if error %}
 <section class="panel">
   <div class="notice warn-notice"><strong>Preview unavailable.</strong> {{ error }}</div>

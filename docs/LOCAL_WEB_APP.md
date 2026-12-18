@@ -1,5 +1,7 @@
 # JobHunter Local Web Application
 
+**Private requirement evidence review (M1 partial):** on loopback, Shortlist → saved posting → Review job requirements → Review evidence for this passage → choose active ledger revision → Link selected revision. Open requirement link history to inspect pinned evidence or unlink without erasing history. No automatic assessment. Tasks are not yet integrated; ledger-only backups do not include these associations. [Receipt](working-memory/2026-12-18_M1_REQUIREMENT_EVIDENCE_LINKS.md).
+
 **Status:** Current browser architecture/surface guide  
 **Date:** 2026-08-23
 **Last reconciled:** 2026-10-15

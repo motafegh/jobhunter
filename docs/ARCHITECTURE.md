@@ -1,5 +1,7 @@
 # JobHunter Architecture
 
+**2026-12-18 requirement evidence links:** `requirement_review.RequirementEvidenceStore` owns additive private SQLite association history, and `web.requirement_review` owns loopback-only read/CSRF mutation. Reuses `source_brief`, shortlist state and exact `PersonalEvidenceStore` revisions. No default analysis, public projection or semantic authority changes. [Contract and limitations](working-memory/2026-12-18_M1_REQUIREMENT_EVIDENCE_LINKS.md).
+
 **Source brief profile currentness:** [Living source-brief component profile](SOURCE_BRIEF_COMPONENT_PROFILE.md) preserves the December web-preview update; the November 26 DOC.3 file is a frozen historical design input.
 
 **Selected experimental design (DOC.5; proposed only):** [Implementation-facing maps and profiles](working-memory/2026-11-26_ARCHITECTURE_UNDERSTANDABILITY_DOC5_SELECTED_DESIGN.md) document isolated A0/A1/A2 and language comparisons. No production route or accepted authority changed; use current maps below for as-built behavior. [E2.6 requirements](working-memory/2026-11-27_p16_e2_freeze/E3_REQUIREMENTS_FREEZE.json) frozen; E3.1 offline implementation next, guards and execution seal precede model experiments.

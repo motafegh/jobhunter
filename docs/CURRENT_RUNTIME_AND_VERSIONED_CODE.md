@@ -1,5 +1,7 @@
 # Current Runtime and Versioned Semantic Code
 
+**2026-12-18 manual requirement evidence review (M1 partial):** saved-job requirements preview links into exact passage review; link/unlink pins a personal ledger revision, not a match. Historical links do not transfer when source or evidence changes. [Fabricated checks and boundaries](working-memory/2026-12-18_M1_REQUIREMENT_EVIDENCE_LINKS.md).
+
 **Source brief profile currentness:** [Living source-brief component profile](SOURCE_BRIEF_COMPONENT_PROFILE.md) preserves the December web-preview update; the November 26 DOC.3 file is a frozen historical design input.
 
 **2026-12-09 opt-in web requirements preview.** [Implementation and fabricated replay](working-memory/2026-12-09_WEB_SOURCE_REQUIREMENTS_PREVIEW.md). Local job detail links to a revision-bound, read-only rendering of the existing source brief; board and prose evidence remain separate, missing/stale sources fail closed, and default analysis and semantic gates are unchanged.

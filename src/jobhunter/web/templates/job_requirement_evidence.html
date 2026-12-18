@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Requirement evidence review · JobHunter{% endblock %}
+{% block heading %}Requirement evidence review{% endblock %}
+{% block eyebrow %}Private · manual association{% endblock %}
+{% block topbar_actions %}<a class="button ghost" href="/jobs/{{ job|urlencode }}">Back to saved posting</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <p>Associate an exact source passage with a personal evidence revision you choose. This is not a qualification assessment, skill match or accepted employer interpretation.</p>
+  {% if error %}<div class="notice warn-notice">{{ error }} Historical links remain below.</div>{% endif %}
+  {% if item %}
+  <h2>Selected original passage</h2>
+  <blockquote class="source-excerpt" dir="auto">{{ item.original_text }}</blockquote>
+  {% if item.section_anchor %}<p>Section: <bdi>{{ item.section_anchor.exact_text }}</bdi></p>{% endif %}
+  <p class="field-help">Candidate: {{ item.group.replace('_',' ') }} · {{ item.obligation_candidate }}. Source revision {{ item.version }}.</p>
+  {% if item.option_wording == 'alternatives_in_original_wording' %}<p class="field-help">Alternative wording retained; do not treat one option as automatically sufficient.</p>{% endif %}
+  <p><a href="/jobs/{{ job|urlencode }}/requirements?source_version={{ item.version }}">Return to requirements</a></p>
+  {% if active %}
+    <p class="notice">A personal evidence revision is linked. Review its history below; unlink before selecting another.</p>
+  {% elif options %}
+  <form method="post" class="review-task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="source_version" value="{{ item.version }}">
+    <input type="hidden" name="anchor" value="{{ item.source_anchor_id }}">
+    <input type="hidden" name="last_id" value="{{ last_id }}">
+    <label for="selected">Select personal evidence</label>
+    <select name="selected" id="selected" required>
+      <option value="">Choose an existing active record</option>
+      {% for record in options %}<option dir="auto" value="{{ record.claim_id }}:{{ record.revision }}">{{ record.description.claim }} · {{ record.status.replace('_',' ') }} · revision {{ record.revision }}</option>{% endfor %}
+    </select>
+    <button class="button primary" name="action" value="link" type="submit">Link selected revision</button>
+  </form>
+  {% else %}<p>No active evidence selected. This is unresolved, not evidence that you lack the capability.</p>{% endif %}
+  <p><a href="/personal-evidence">Inspect your private evidence ledger</a></p>
+  {% else %}<p>Open the posting's requirements preview and select an original duty or qualification to associate evidence.</p>{% endif %}
+</section>
+<section class="panel">
+  <h2>Requirement link history</h2>
+  {% for link in links %}
+  <div class="document-section">
+    <p class="long-copy" dir="auto">{{ link.passage or 'Stored passage integrity unavailable' }}</p>
+    <p class="field-help">Recorded original passage · source revision {{ link.source_version_id }} · {% if link.source_state == 'different_revision' %}Source changed — recheck required{% else %}same retained revision ID (not a fresh integrity check){% endif %}</p>
+    {% if link.pinned %}
+    <p dir="auto">{{ link.pinned.description.claim }} · {{ link.pinned.status.replace('_',' ') }} · revision {{ link.evidence_revision }}</p>
+    {% endif %}
+    <p>Evidence state: {{ link.evidence_state }}{% if link.unlinked_at %} · Unlinked (historical){% endif %}</p>
+    {% if link.pinned %}
+    <form method="post" action="/personal-evidence/history">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="claim_id" value="{{ link.claim_id }}">
+      <input type="hidden" name="linked_revision" value="{{ link.evidence_revision }}">
+      <button class="button ghost" type="submit">Open linked revision</button>
+    </form>
+    {% endif %}
+    {% if not link.unlinked_at %}
+    <form method="post" action="/jobs/{{ job|urlencode }}/requirement-evidence">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="link_id" value="{{ link.id }}">
+      <button class="button ghost" name="action" value="unlink" type="submit">Unlink evidence</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}<p>No saved requirement evidence links.</p>{% endfor %}
+</section>
+{% endblock %}

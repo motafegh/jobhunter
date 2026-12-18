@@ -1,5 +1,7 @@
 # JobHunter Product Specification
 
+**2026-12-18 M1 partial delivery:** opted-in, private manual passage-to-personal-evidence associations on saved jobs, preserving exact source/ledger revisions and unlink history; no inferred qualification assessment. Requirement-linked preparation tasks and M1 closure remain open. [Receipt](working-memory/2026-12-18_M1_REQUIREMENT_EVIDENCE_LINKS.md).
+
 **2026-12-18 product execution:** [Integrated career intelligence M0–M6](INTEGRATED_CAREER_INTELLIGENCE_EXECUTION_PLAN.md) carries forward the source-first product workflow and its milestone gates; durable semantic/personal readiness authority remains separately gated.
 
 **Status:** Current product definition  

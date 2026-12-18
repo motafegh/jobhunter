@@ -420,6 +420,9 @@ def create_app(
     deadline_key = secrets.token_bytes(32)
     app.mount("/static", StaticFiles(directory=str(_WEB_DIR / "static")), name="static")
     register_saved_search_routes(app, settings.database_path, private_enabled=source_change_enabled)
+    from jobhunter.web.requirement_review import register_requirement_review_routes
+
+    register_requirement_review_routes(app, settings, enabled=source_change_enabled)
 
     @app.middleware("http")
     async def local_security_headers(request: Request, call_next):
@@ -640,6 +643,7 @@ def create_app(
         # A separate GET avoids the ordinary detail page's store initialization
         # and analysis/translation read services. Do not initialize any stores here.
         require_private_checklist(request, "Review job requirements")
+        from jobhunter.requirement_review import RequirementEvidenceStore
         from jobhunter.source_brief_cli import source_brief
 
         brief = None
@@ -687,6 +691,7 @@ def create_app(
                 source_job_id=source_job_id,
                 brief=brief,
                 error=error,
+                saved_for_review=RequirementEvidenceStore(settings.database_path).is_saved(source_job_id),
             ),
         )
 

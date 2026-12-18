@@ -1,6 +1,6 @@
 # JobHunter Working Memory / Handoff
 
-**2026-12-18 integrated career intelligence:** [M0–M6 execution tracker](INTEGRATED_CAREER_INTELLIGENCE_EXECUTION_PLAN.md) — owner-approved product sequence; M0 engineering recovery active, M1 requirement-to-evidence workspace follows green baseline. Existing live E3/B5/B6 gates unchanged.
+**2026-12-18 integrated career intelligence:** [M0–M6 execution tracker](INTEGRATED_CAREER_INTELLIGENCE_EXECUTION_PLAN.md) — owner-approved product sequence; M0 complete (exact CI 50350240904 and primary WSL alignment); M1.1–3 implemented and focused checks passed; M1.4 exact-passage preparation tasks and remaining lifecycle/install gates next. [M1 receipt](working-memory/2026-12-18_M1_REQUIREMENT_EVIDENCE_LINKS.md). Existing live E3/B5/B6 gates unchanged.
 
 **2026-12-09 opt-in web requirements preview.** [Implementation and fabricated replay](working-memory/2026-12-09_WEB_SOURCE_REQUIREMENTS_PREVIEW.md). Local job detail links to a revision-bound, read-only rendering of the existing source brief; board and prose evidence remain separate, missing/stale sources fail closed, and default analysis and semantic gates are unchanged.
 
